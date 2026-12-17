@@ -1,0 +1,59 @@
+/* CASEFILE design tokens — dependency-free CSS, compatible with modern browsers. */
+:root {
+  color-scheme: light;
+  --cf-ink: #111820;
+  --cf-paper: #F4F1E9;
+  --cf-archive: #D9D3C6;
+  --cf-signal: #B64A35;
+  --cf-evidence: #236B63;
+  --cf-reported: #9A6A22;
+  --cf-unknown: #66717C;
+  --cf-white: #FFFFFF;
+
+  --cf-font-sans: "IBM Plex Sans", Arial, Helvetica, sans-serif;
+  --cf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --cf-space-1: 0.25rem;
+  --cf-space-2: 0.5rem;
+  --cf-space-3: 0.75rem;
+  --cf-space-4: 1rem;
+  --cf-space-6: 1.5rem;
+  --cf-space-8: 2rem;
+  --cf-space-12: 3rem;
+
+  --cf-radius-sm: 2px;
+  --cf-radius-md: 6px;
+  --cf-rule: 1px solid var(--cf-archive);
+  --cf-content-width: 72rem;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--cf-ink);
+  background: var(--cf-paper);
+  font-family: var(--cf-font-sans);
+  line-height: 1.55;
+}
+code, pre, time, .cf-id, .cf-data {
+  font-family: var(--cf-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.cf-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  padding: .15em .5em;
+  border: 1px solid currentColor;
+  border-radius: var(--cf-radius-sm);
+  font: 600 .72rem/1.4 var(--cf-font-mono);
+  letter-spacing: .04em;
+}
+.cf-label--verified, .cf-label--documented { color: var(--cf-evidence); }
+.cf-label--reported, .cf-label--alleged { color: var(--cf-reported); }
+.cf-label--unknown, .cf-label--unverified { color: var(--cf-unknown); }
+.cf-label--disputed { color: var(--cf-signal); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

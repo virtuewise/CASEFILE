@@ -1,0 +1,67 @@
+name: Publish approved archive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "archive/**"
+      - ".github/workflows/publish-archive.yml"
+      - ".git-version"
+      - ".nvmrc"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: casefile-public-archive
+  cancel-in-progress: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: archive
+    steps:
+      - name: Install Git 2.56.1 from source
+        working-directory: .
+        run: |
+          set -eux
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev libcurl4-openssl-dev libexpat1-dev gettext zlib1g-dev
+          curl -fsSLO https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.gz
+          tar -xzf git-2.56.1.tar.gz
+          cd git-2.56.1
+          make prefix=/usr/local all
+          sudo make prefix=/usr/local install
+          hash -r
+          test "$(git --version)" = "git version 2.56.1"
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Verify repository Git pin
+        working-directory: .
+        run: test "$(tr -d '\n' < .git-version)" = "$(git --version | awk '{print $3}')"
+      - name: Set up Node.js 26.15.1
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: archive/package-lock.json
+      - name: Verify Node.js pin
+        run: test "$(node --version)" = "v$(cat ../.nvmrc)"
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Validate release candidates
+        run: node scripts/validate-publication.mjs src/data/investigations
+      - name: Run editorial engine tests
+        run: npm test
+      - name: Build static archive
+        run: npm run build
+      - name: Upload static archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: casefile-public-archive
+          path: archive/dist/
+          if-no-files-found: error
+          retention-days: 30

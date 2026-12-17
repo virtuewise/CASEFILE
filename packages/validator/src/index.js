@@ -2,7 +2,7 @@ const requiredStrings = ["id", "slug", "title", "status", "topic", "updated", "v
 const arrays = ["scope", "exclusions", "limitations", "sources", "evidence", "claims", "events", "relationships", "history", "corrections", "downloads"];
 const statuses = ["Draft", "Researching", "In review", "Approved", "Published", "Demonstration", "Archived"];
 const idPattern = /^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
-const datePattern = /^\\d{4}-\\d{2}-\\d{2}$/;
+const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export function releaseEligibilityIssues(dossier, name = "dossier") {
   const issues = [];
@@ -50,12 +50,12 @@ export function validateInvestigation(data, options = {}) {
 
   const sourceIds = new Set(data.sources.map((item) => item?.id).filter(Boolean));
   const evidenceIds = new Set(data.evidence.map((item) => item?.id).filter(Boolean));
-  const knownIds = new Set([...allIds.keys()]);
+  const knownIds = new Set(allIds.keys());
 
   for (const source of data.sources) {
     if (!source?.title) errors.push((source?.id ?? "Source") + " is missing a title");
     if (!source?.provenance) warnings.push((source?.id ?? "Source") + " has no provenance description");
-    if (source?.url && !/^https?:\\/\\//i.test(source.url)) errors.push(source.id + ": source URL must use http or https");
+    if (source?.url && !/^https?:\/\//i.test(source.url)) errors.push(source.id + ": source URL must use http or https");
   }
   for (const item of data.evidence) {
     if (!sourceIds.has(item?.sourceId)) errors.push((item?.id ?? "Evidence") + ": sourceId does not resolve to a source (" + item?.sourceId + ")");
@@ -72,7 +72,7 @@ export function validateInvestigation(data, options = {}) {
     if (claim.supportingEvidence.length === 0 && !/not supported|unsupported|rejected/i.test(claim.status ?? "")) {
       warnings.push(claim.id + ": no supporting evidence is linked; review whether this claim is publishable");
     }
-    if (/\\b(supported|verified|documented)\\b/i.test(claim.status ?? "") &&
+    if (/\b(supported|verified|documented)\b/i.test(claim.status ?? "") &&
       !/not supported|unsupported|not verified|not documented/i.test(claim.status ?? "") &&
       claim.supportingEvidence.length === 0) {
       errors.push(claim.id + ": claim is marked supported but has no supporting evidence");

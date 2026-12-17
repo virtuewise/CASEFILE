@@ -188,6 +188,9 @@ button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-s
 .register-item { min-width:0; border:1px solid #d0cbc0; padding:.8rem; background:#ffffffdf8; overflow-wrap:anywhere; }
 .register-item p { margin:.4rem 0; color:#59636c; font-size:.82rem; }
 .remove-record { margin-top:.45rem; border:1px solid #9b9a91; padding:.35rem .55rem; background:transparent; color:var(--cf-ink); cursor:pointer; font-size:.75rem; }
+.revision-history { margin-top:1rem; padding:1rem; border:1px solid #d0cbc0; }
+.revision-history > label { display:block; margin-bottom:.5rem; font-weight:700; }
+.revision-history select { width:100%; min-width:0; padding:.6rem; border:1px solid #9b9a91; background:#ffffff; color:var(--cf-ink); }
 @media (width <= 760px) {
   .research-progress { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .register-list { grid-template-columns:1fr; }

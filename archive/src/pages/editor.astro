@@ -93,7 +93,9 @@ const starter = JSON.stringify(template, null, 2);
       <form class="record-form" data-record-form="claims">
         <label>Stable ID<input name="id" required placeholder="CF-CLM-001" /></label><label>Claim type<input name="type" placeholder="Fact, allegation, inference…" /></label>
         <label class="wide">Claim text<textarea name="text" required rows="2"></textarea></label><label>Supporting evidence<select name="supportingEvidence" multiple size="4"></select></label>
-        <label>Status<input name="status" required placeholder="Supported, disputed, unverified…" /></label><label class="wide">Limiting evidence<textarea name="limitingEvidence" rows="2"></textarea></label>
+        <label>Status<input name="status" required placeholder="Supported, disputed, unverified…" /></label>
+        <label>Counter-evidence<select name="contradictingEvidence" multiple size="4"></select></label>
+        <label class="wide">Limiting evidence / unresolved issues<textarea name="limitingEvidence" rows="2"></textarea></label>
         <label class="wide">Careful publication wording<textarea name="publicationWording" rows="2"></textarea></label><button type="submit">Add claim</button>
       </form><div class="register-list" id="list-claims"></div>
     </section>
@@ -407,6 +409,12 @@ const starter = JSON.stringify(template, null, 2);
           const title = record.title || record.label || record.text || record.description || (record.from + " → " + record.to);
           appendText(card, "strong", (record.id || "Link") + " — " + title);
           const detail = record.provenance || record.supports || record.notes || record.type || record.date || "";
+          if (field === "claims") {
+            const supporting = Array.isArray(record.supportingEvidence) ? record.supportingEvidence : [];
+            const contradicting = Array.isArray(record.contradictingEvidence) ? record.contradictingEvidence : [];
+            appendText(card, "p", "Supporting evidence: " + (supporting.join(", ") || "None linked"));
+            appendText(card, "p", "Counter-evidence: " + (contradicting.join(", ") || "None recorded"));
+          }
           if (detail) appendText(card, "p", detail);
           if (record.id && field !== "relationships") {
             const edit = document.createElement("button");
@@ -435,6 +443,7 @@ const starter = JSON.stringify(template, null, 2);
       }
       fillSelect(document.querySelector('[name="sourceId"]'), data.sources || [], "Select a source");
       fillSelect(document.querySelector('[name="supportingEvidence"]'), data.evidence || []);
+      fillSelect(document.querySelector('[name="contradictingEvidence"]'), data.evidence || []);
       fillSelect(document.querySelector('[name="sourceIds"]'), data.sources || []);
       const all = [...(data.sources || []), ...(data.evidence || []), ...(data.claims || [])];
       fillSelect(document.querySelector('[name="from"]'), all, "Select a record");

@@ -1,5 +1,5 @@
 {
-  "name": "@casefile/validator",
+  "name": "@virtuewise/validator",
   "version": "0.1.0",
   "description": "Schema and evidence-reference validation for CASEFILE investigation dossiers.",
   "type": "module",
@@ -24,7 +24,7 @@
     "test": "node --test"
   },
   "publishConfig": {
-    "access": "public"
+    "registry": "https://npm.pkg.github.com"
   },
   "repository": {
     "type": "git",

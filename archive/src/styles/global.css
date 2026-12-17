@@ -110,3 +110,49 @@ button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-s
   .notice { background: #f1eee8 !important; border-left: 3px solid #333; print-color-adjust: exact; }
   .case-card { transform: none; }
 }
+
+
+/* Structured editorial diagnostics workspace */
+.editor-workspace { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(19rem,.85fr); gap:1.5rem; align-items:start; }
+.editor-pane, .diagnostics-pane { min-width:0; }
+.editor-actions { display:flex; flex-wrap:wrap; gap:.65rem; margin:1rem 0; }
+.diagnostics-pane { border:1px solid #b9b3a7; background:#fffdf8; padding:1rem; }
+.diagnostics-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; }
+.diagnostics-heading h2 { margin:.25rem 0 .5rem; font-size:1.25rem; }
+.readiness-pill { display:inline-block; border:1px solid #777; padding:.25rem .5rem; font:700 .65rem var(--cf-font-mono); text-transform:uppercase; white-space:nowrap; }
+.readiness-pill[data-state="error"], .readiness-pill[data-state="blocked"] { border-color:#a43f32; color:#8d3027; }
+.readiness-pill[data-state="warning"] { border-color:#8a641f; color:#765316; }
+.readiness-pill[data-state="success"], .readiness-pill[data-state="ready"] { border-color:#236b63; color:#18574f; }
+.diagnostics-summary { color:#48535d; font-size:.86rem; }
+.readiness-panel { padding:.85rem; margin:1rem 0; border-left:4px solid #777; background:#efede7; font-size:.84rem; }
+.readiness-panel p { margin:.35rem 0 0; }
+.readiness-panel[data-state="blocked"] { border-left-color:#a43f32; }
+.readiness-panel[data-state="ready"] { border-left-color:#236b63; }
+.diagnostic-counts { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; margin:1rem 0; }
+.diagnostic-counts div { padding:.65rem; border:1px solid #d0cbc0; display:flex; flex-direction:column; gap:.15rem; }
+.diagnostic-counts strong { font:700 1.35rem var(--cf-font-mono); }
+.diagnostic-counts span { color:#59636c; font-size:.7rem; text-transform:uppercase; }
+.diagnostic-group { border-top:1px solid #d0cbc0; padding-top:.65rem; margin-top:1rem; }
+.diagnostic-group h3 { display:flex; justify-content:space-between; margin:0 0 .5rem; font-size:.95rem; }
+.diagnostic-group h3 span { font: .75rem var(--cf-font-mono); color:#59636c; }
+.diagnostic-list { list-style:none; margin:0; padding:0; display:grid; gap:.6rem; }
+.diagnostic-item { padding:.7rem; border:1px solid #d0cbc0; border-left:3px solid #777; overflow-wrap:anywhere; }
+.diagnostic-item[data-severity="error"] { border-left-color:#a43f32; }
+.diagnostic-item[data-severity="warning"] { border-left-color:#8a641f; }
+.diagnostic-meta { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; }
+.diagnostic-severity { font:700 .62rem var(--cf-font-mono); letter-spacing:.06em; }
+.diagnostic-code { color:#59636c; font-size:.68rem; }
+.diagnostic-message { margin:.45rem 0; font-size:.84rem; }
+.diagnostic-record-link { display:inline-block; font-size:.76rem; font-weight:650; }
+.diagnostic-remediation { margin:.5rem 0 0; padding-top:.5rem; border-top:1px dashed #d0cbc0; font-size:.78rem; color:#48535d; }
+.diagnostic-empty { color:#59636c; font-size:.8rem; padding:.4rem 0; }
+.record-reference-map { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+.record-reference { min-width:0; padding:.85rem; background:#fffdf8; border:1px solid #c9c3b7; scroll-margin-top:1rem; }
+.record-reference:target { outline:3px solid var(--cf-signal); outline-offset:2px; }
+.record-reference-top { display:flex; justify-content:space-between; gap:.5rem; align-items:center; color:#59636c; font-size:.7rem; }
+.record-reference-top code { overflow-wrap:anywhere; }
+.record-type { font:700 .65rem var(--cf-font-mono); text-transform:uppercase; letter-spacing:.05em; }
+.record-reference h4 { margin:.65rem 0 .3rem; font-size:.9rem; overflow-wrap:anywhere; }
+.record-reference p { margin:.25rem 0 0; color:#59636c; font-size:.78rem; overflow-wrap:anywhere; }
+@media(max-width:900px) { .editor-workspace { grid-template-columns:1fr; } }
+@media(max-width:560px) { .record-reference-map { grid-template-columns:1fr; } .diagnostics-heading { flex-direction:column; } }

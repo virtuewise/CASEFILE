@@ -34,7 +34,9 @@ The editor is browser-only: it does not upload dossier contents to a CASEFILE se
 
 Browser storage is not encrypted case management. Do not store confidential, private, privileged, or unlawfully obtained material there. A green validation result is not editorial, legal, privacy, safety, or publication approval.
 
-The Research workspace provides structured forms for source, evidence, claim, event, and relationship records. Evidence records reference source IDs; claims can reference supporting evidence IDs; chronology entries can reference source IDs; relationship records connect existing source, evidence, and claim IDs.
+The Research workspace provides structured forms for source, evidence, claim, event, and relationship records. Evidence records reference source IDs; claims can reference supporting evidence IDs; chronology entries can reference source IDs; relationship records connect existing source, evidence, and claim IDs. Records with stable IDs can be edited without changing their identifiers. The workspace checks new IDs across registers and warns before removing records that other records reference. Chronology entries are sorted by their recorded date for display; the original date precision and stored order are not rewritten.
+
+Autosave retains the current working JSON in browser storage and keeps up to 15 recent valid JSON revisions for recovery. Revision history is local to the browser and is not encrypted case management. Invalid JSON remains in the working draft but is not added to revision history. Clear browser draft and history when using a shared device; export JSON backups independently.
 
 The Review panel updates status and review metadata but does not grant publication authorization.
 

@@ -23,15 +23,33 @@ jobs:
       run:
         working-directory: archive
     steps:
+      - name: Install Git 2.56.1 from source
+        working-directory: .
+        run: |
+          set -eux
+          sudo apt-get update
+          sudo apt-get install -y build-essential libssl-dev libcurl4-openssl-dev libexpat1-dev gettext zlib1g-dev
+          curl -fsSLO https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.gz
+          tar -xzf git-2.56.1.tar.gz
+          cd git-2.56.1
+          make prefix=/usr/local all
+          sudo make prefix=/usr/local install
+          hash -r
+          test "$(git --version)" = "git version 2.56.1"
       - name: Configure Git object format
         run: git config --global init.defaultObjectFormat sha256
         working-directory: .
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up Node.js
+      - name: Set up Node.js 26.15.1
         uses: actions/setup-node@v4
         with:
           node-version-file: archive/.nvmrc
+      - name: Verify pinned toolchain
+        run: |
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          test "$(git --version)" = "git version $(cat ../.git-version)"
+        working-directory: .
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Validate demonstration dossier

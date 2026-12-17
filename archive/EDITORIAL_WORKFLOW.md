@@ -127,4 +127,8 @@ The editor includes a claim-to-evidence traceability view. It brings together ea
 
 Investigators can search claims and filter the view by evidence coverage: no supporting evidence linked, supporting evidence only, counter-evidence only, or both supporting and counter-evidence. The summary reports how many claims have no supporting evidence linked and how many have counter-evidence recorded.
 
-These are workflow indicators, not findings about truth or completeness. A claim with no linked supporting evidence needs further assessment; it must not be presented as established. A blank counter-evidence list means only that none has been recorded in the dossier. It does not prove that contrary material does not exist, or that a comprehensive search has been completed. Investigators remain responsible for documenting search scope, source limitations and unresolved questions.
+These are workflow indicators, not findings about truth or completeness. A claim with no linked supporting evidence needs further assessment; it must not be presented as established.
+
+A blank counter-evidence list means only that none has been recorded in the dossier. It does not prove that contrary material does not exist, or that a comprehensive search has been completed.
+
+Investigators remain responsible for documenting search scope, source limitations and unresolved questions.

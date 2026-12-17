@@ -100,8 +100,17 @@ visibility. Change its GitHub package settings to public if public installation
 is intended. Consumers authenticate with a personal access token (classic)
 that has `read:packages`.
 
-The package is currently marked `UNLICENSED`; publication does not grant
-third parties permission to reuse, modify, or redistribute its code. Choose
-and add an appropriate license before inviting external contributions or reuse.
+## License and scope
+
+The validator software in this package is licensed under the Apache License,
+Version 2.0 (SPDX: `Apache-2.0`). The package includes the license, notice,
+and repository rights guide. See the repository's
+[LICENSES.md](https://github.com/virtuewise/CASEFILE/blob/main/LICENSES.md)
+for the precise scope.
+
+This license applies to the validator software; it does not license CASEFILE
+investigative dossiers, evidence, source material, reports, brand assets, or
+third-party content. Those materials retain their separate rights and terms.
+The CASEFILE name and marks are not granted for branding or endorsement.
 
 Repository: [virtuewise/CASEFILE](https://github.com/virtuewise/CASEFILE)

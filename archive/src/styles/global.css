@@ -90,3 +90,23 @@ td code { font-size: .75rem; overflow-wrap: anywhere; }
 .field textarea { width: 100%; min-height: 24rem; font: .82rem/1.5 var(--cf-font-mono); padding: 1rem; border: 1px solid #9b9a91; background: #fffdf8; color: var(--cf-ink); border-radius: 2px; }
 button, .button-like { font: 650 .88rem var(--cf-font-sans); }
 button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-signal); outline-offset: 3px; }
+
+@media print {
+  @page { margin: 16mm 14mm; }
+  body { background: #fff; color: #111; font-size: 10pt; }
+  .site-header nav, .site-footer, .case-sidebar, .back-link, .filters, button, .button-like { display: none !important; }
+  .site-header { border: 0; padding: 0 0 8mm; }
+  main { max-width: none; padding: 0; }
+  .case-hero { padding: 0 0 8mm; }
+  .case-layout { display: block; padding: 0; }
+  .case-content section { break-inside: auto; }
+  .case-content h2, .case-content h3 { break-after: avoid; }
+  .data-table-wrap { overflow: visible; border: 0; }
+  table { font-size: 8pt; }
+  th, td { min-width: 0; padding: 4pt; overflow-wrap: anywhere; }
+  .relationships { max-height: 180mm; }
+  a { color: #111; text-decoration: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 7pt; overflow-wrap: anywhere; }
+  .notice { background: #f1eee8 !important; border-left: 3px solid #333; print-color-adjust: exact; }
+  .case-card { transform: none; }
+}

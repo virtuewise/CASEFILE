@@ -134,3 +134,45 @@ test("CLI returns usage exit code when no file is supplied", () => {
   assert.equal(run.status, 2);
   assert.match(run.stderr, /Usage:/);
 });
+
+
+test("validation diagnostics include stable codes, severity, record IDs and remediation", () => {
+  const changed = structuredClone(demo);
+  changed.claims[0].supportingEvidence.push("DEMO-001-EV-MISSING");
+  const result = validateInvestigation(changed);
+  const diagnostic = result.diagnostics.find((item) => item.code === "CLAIM_EVIDENCE_REFERENCE_UNKNOWN");
+  assert.ok(diagnostic);
+  assert.equal(diagnostic.severity, "error");
+  assert.equal(diagnostic.recordId, changed.claims[0].id);
+  assert.match(diagnostic.message, /unknown supporting evidence/);
+  assert.match(diagnostic.remediation, /existing evidence ID/);
+});
+
+test("warnings include actionable remediation and warning severity", () => {
+  const changed = structuredClone(demo);
+  changed.sources[0].provenance = "";
+  const result = validateInvestigation(changed);
+  const diagnostic = result.diagnostics.find((item) => item.code === "SOURCE_PROVENANCE_MISSING");
+  assert.ok(diagnostic);
+  assert.equal(diagnostic.severity, "warning");
+  assert.equal(diagnostic.recordId, changed.sources[0].id);
+  assert.ok(diagnostic.remediation.length > 0);
+  assert.ok(result.warnings.includes(diagnostic.message));
+});
+
+test("publication candidate combines eligibility and validation diagnostics", () => {
+  const changed = structuredClone(demo);
+  changed.status = "Published";
+  changed.fictional = true;
+  const result = validatePublicationCandidate(changed);
+  assert.equal(result.eligible, false);
+  assert.ok(result.diagnostics.some((item) => item.code === "PUBLICATION_FICTIONAL_FLAG_REQUIRED"));
+  assert.ok(result.diagnostics.every((item) => ["error", "warning"].includes(item.severity)));
+});
+
+test("diagnostic codes are unique within a validation result", () => {
+  const changed = structuredClone(demo);
+  changed.updated = "not-a-date";
+  const result = validateInvestigation(changed);
+  assert.equal(result.diagnostics.filter((item) => item.code === "UPDATED_DATE_INVALID").length, 1);
+});

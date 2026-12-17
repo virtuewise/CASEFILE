@@ -355,15 +355,24 @@ const starter = JSON.stringify(template, null, 2);
           appendText(card, "strong", (record.id || "Link") + " — " + title);
           const detail = record.provenance || record.supports || record.notes || record.type || record.date || "";
           if (detail) appendText(card, "p", detail);
-          if (record.id) {
-            const remove = document.createElement("button");
-            remove.type = "button"; remove.className = "remove-record"; remove.textContent = "Remove";
-            remove.addEventListener("click", () => {
-              if (!window.confirm("Remove " + record.id + "? References to it may become invalid.")) return;
-              updateDossier((current) => { current[field] = current[field].filter((entry) => entry.id !== record.id); });
-            });
-            card.append(remove);
+          if (record.id && field !== "relationships") {
+            const edit = document.createElement("button");
+            edit.type = "button"; edit.className = "remove-record"; edit.textContent = "Edit";
+            edit.addEventListener("click", () => beginRecordEdit(field, record));
+            card.append(edit);
           }
+          const remove = document.createElement("button");
+          remove.type = "button"; remove.className = "remove-record"; remove.textContent = "Remove";
+          remove.addEventListener("click", () => {
+            const dependent = (data.evidence || []).some((item) => item.sourceId === record.id) ||
+              (data.claims || []).some((item) => (item.supportingEvidence || []).includes(record.id)) ||
+              (data.events || []).some((item) => (item.sourceIds || []).includes(record.id)) ||
+              (data.relationships || []).some((item) => item.from === record.id || item.to === record.id);
+            const warning = dependent ? " Other records refer to this ID and may become invalid." : "";
+            if (!window.confirm("Remove " + (record.id || "this relationship") + "?" + warning)) return;
+            updateDossier((current) => { current[field] = current[field].filter((entry) => entry.id !== record.id || field === "relationships"); });
+          });
+          card.append(remove);
           list.append(card);
         }
       }
@@ -393,18 +402,69 @@ const starter = JSON.stringify(template, null, 2);
         draftMessage.textContent = error.message || "Could not update the dossier.";
       }
     }
+    function clearRecordEdit(form) {
+      delete form.dataset.editingId;
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.textContent = "Add " + form.dataset.recordForm.slice(0, -1);
+      form.querySelector("[data-cancel-edit]")?.remove();
+    }
+    function beginRecordEdit(collection, record) {
+      const form = document.querySelector('[data-record-form="' + collection + '"]');
+      if (!form) return;
+      for (const field of form.elements) {
+        if (!field.name || !(field.name in record)) continue;
+        const value = record[field.name];
+        if (field instanceof HTMLSelectElement && field.multiple) {
+          const selected = new Set(Array.isArray(value) ? value : []);
+          for (const item of field.options) item.selected = selected.has(item.value);
+        } else if (value !== null && value !== undefined) {
+          field.value = String(value);
+        }
+      }
+      form.dataset.editingId = record.id;
+      const submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.textContent = "Save changes";
+      if (!form.querySelector("[data-cancel-edit]")) {
+        const cancel = document.createElement("button");
+        cancel.type = "button"; cancel.dataset.cancelEdit = "true"; cancel.className = "remove-record"; cancel.textContent = "Cancel edit";
+        cancel.addEventListener("click", () => { form.reset(); clearRecordEdit(form); });
+        submit?.after(cancel);
+      }
+      for (const tab of document.querySelectorAll("[data-tab]")) {
+        const active = tab.dataset.tab === collection;
+        tab.setAttribute("aria-selected", String(active));
+        document.querySelector("#research-" + tab.dataset.tab).hidden = !active;
+      }
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+      form.elements.id?.focus();
+      draftMessage.textContent = "Editing " + record.id + ". Save changes to update this record without changing its stable identifier.";
+    }
     for (const form of document.querySelectorAll("[data-record-form]")) {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         if (!form.reportValidity()) return;
         const collection = form.dataset.recordForm;
         const record = formValues(form);
+        const editingId = form.dataset.editingId;
         updateDossier((data) => {
           data[collection] = Array.isArray(data[collection]) ? data[collection] : [];
-          if (collection !== "relationships" && data[collection].some((item) => item.id === record.id)) throw new Error("That stable ID already exists in this register.");
-          data[collection].push(record);
+          if (editingId) {
+            const index = data[collection].findIndex((item) => item.id === editingId);
+            if (index < 0) throw new Error("The record being edited no longer exists. Reload the workspace and try again.");
+            if (record.id !== editingId) throw new Error("Stable record IDs cannot be changed during an edit.");
+            data[collection][index] = record;
+          } else {
+            if (collection !== "relationships") {
+              const allIds = ["sources", "evidence", "claims", "events", "history", "corrections"]
+                .flatMap((key) => Array.isArray(data[key]) ? data[key] : [])
+                .map((item) => item.id);
+              if (allIds.includes(record.id)) throw new Error("That stable ID is already used by another record. IDs must be unique across the dossier.");
+            }
+            data[collection].push(record);
+          }
         });
         form.reset();
+        clearRecordEdit(form);
         renderResearchWorkspace();
       });
     }

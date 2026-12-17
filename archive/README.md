@@ -34,7 +34,7 @@ The generated site is written to `dist/`. Deploy that directory to any static ho
 - Dependency-free command-line validator with cross-reference checks and a strict publication gate.
 - Node test suite for critical validation rules.
 - Version comparison report for changed dossiers.
-- Repeatable Markdown and CSV export scripts.
+- Repeatable Markdown, CSV, and presentation-outline export scripts, plus print-ready report styling for browser PDF output.
 - Editorial workflow and approval checklist in `EDITORIAL_WORKFLOW.md`.
 
 ## Current scope

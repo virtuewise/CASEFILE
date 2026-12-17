@@ -482,6 +482,8 @@ const starter = JSON.stringify(template, null, 2);
       appendText(readiness, "p", "Not assessed. Validation is not editorial approval.");
       renderRecords({});
       renderDiagnostics([]);
+      scheduleAutosave();
+      renderResearchWorkspace();
     });
     document.querySelector("#upload-json").addEventListener("change", async (event) => {
       const file = event.target.files?.[0];
@@ -491,6 +493,8 @@ const starter = JSON.stringify(template, null, 2);
         resultStatus.textContent = "Not checked";
         resultStatus.dataset.state = "idle";
         summary.textContent = "File loaded locally. Validate the dossier to inspect its structure.";
+        scheduleAutosave();
+        renderResearchWorkspace();
       }
     });
   </script>

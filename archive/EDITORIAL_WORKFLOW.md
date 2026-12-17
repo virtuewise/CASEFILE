@@ -112,4 +112,8 @@ Where practical, the person who approves publication should not be the sole auth
 
 Claim records may link evidence in two separate registers: `supportingEvidence` and `contradictingEvidence`. Each value is a list of stable evidence IDs. CASEFILE checks that every reference resolves to an evidence record. If the same evidence ID appears in both lists, the validator emits a warning so the investigator can explain or correct the analytical classification. Older dossiers that do not yet contain `contradictingEvidence` remain valid.
 
-The claim form exposes both registers independently. A blank counter-evidence list means that no counter-evidence has been recorded in the dossier. It does not mean a claim has been disproved, nor does it establish that a complete search for contrary material has been conducted. Investigators must document search scope and limitations. The absence of recorded counter-evidence must never be treated as proof.
+The claim form exposes both registers independently. A blank counter-evidence list means that no counter-evidence has been recorded in the dossier.
+
+It does not mean a claim has been disproved. Nor does it establish that a complete search for contrary material has been conducted.
+
+Investigators must document search scope and limitations. The absence of recorded counter-evidence must never be treated as proof.

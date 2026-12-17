@@ -56,9 +56,9 @@ The mock migration note says an older field named `record_date` was mapped to `c
 | Date       | Event                                                | Evidence |
 | ---------- | ---------------------------------------------------- | -------- |
 | c. 1984    | Approximate date assigned to the original photograph | EV-001   |
-| 2021-06-14 | Digitization recorded in the mock scan log            | EV-002   |
-| 2023-02-03 | Catalogue import recorded in the mock export          | EV-003   |
-| 2023-02-10 | Mock migration note documents a field mapping         | EV-004   |
+| 2021-06-14 | Digitization recorded in the mock scan log           | EV-002   |
+| 2023-02-03 | Catalogue import recorded in the mock export         | EV-003   |
+| 2023-02-10 | Mock migration note documents a field mapping        | EV-004   |
 
 The approximate date is deliberately shown as approximate. The table does not imply that the exact day or month is known.
 
@@ -80,6 +80,6 @@ See [source register](source-register.csv), [evidence register](evidence-registe
 
 ## 9. Change log
 
-| Version | Date       | Change                              |
-| ------- | ---------- | ----------------------------------- |
+| Version | Date       | Change                             |
+| ------- | ---------- | ---------------------------------- |
 | 1.0     | 2026-12-17 | Initial fictional training dossier |

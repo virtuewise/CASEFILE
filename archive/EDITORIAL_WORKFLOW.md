@@ -32,7 +32,9 @@ The diagnostics panel groups errors and warnings, displays stable diagnostic cod
 
 The editor is browser-only: it does not upload dossier contents to a CASEFILE server. It can autosave a working draft in the browser's local storage on that device. Use the clear control on shared devices and export JSON regularly for an independent backup. Browser storage is not encrypted case management. Do not store confidential, private, privileged, or unlawfully obtained material there. A green validation result is not editorial, legal, privacy, safety, or publication approval.
 
-The Research workspace provides structured forms for source, evidence, claim, event, and relationship records. Evidence records reference source IDs; claims can reference supporting evidence IDs; chronology entries can reference source IDs; relationship records connect existing source, evidence, and claim IDs. The Review panel updates status and review metadata but does not grant publication authorization.
+The Research workspace provides structured forms for source, evidence, claim, event, and relationship records. Evidence records reference source IDs; claims can reference supporting evidence IDs; chronology entries can reference source IDs; relationship records connect existing source, evidence, and claim IDs.
+
+The Review panel updates status and review metadata but does not grant publication authorization.
 
 ## 4. Editorial review
 

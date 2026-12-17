@@ -102,6 +102,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request.
 
 CASEFILE is a research and documentation project, not a law-enforcement agency, court, or substitute for professional legal advice. Publication does not establish criminal liability. All findings are limited to the evidence and scope described in each report.
 
-## License
+## Licensing
 
-Unless a file states otherwise, this repository's original written content and research materials are made available under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/). Third-party materials remain subject to their respective rights and terms. Code, if added, should carry its own explicit software license.
+No blanket license has been assigned yet. Unless a file states otherwise, all rights in original project material are reserved. Third-party materials remain subject to their respective rights and terms. Add an explicit license before inviting reuse or redistribution.

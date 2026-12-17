@@ -145,6 +145,18 @@ export function validateInvestigation(data, options = {}) {
         add("CLAIM_EVIDENCE_REFERENCE_UNKNOWN", "error", id, (id ?? "Claim") + ": unknown supporting evidence " + evidenceId, "Add the evidence record or replace this reference with an existing evidence ID.");
       }
     }
+    if (claim.contradictingEvidence !== undefined && !Array.isArray(claim.contradictingEvidence)) {
+      add("CLAIM_COUNTER_EVIDENCE_LIST_INVALID", "error", id, (id ?? "Claim") + ": contradictingEvidence must be an array", "Provide contradictingEvidence as an array of evidence IDs, or omit it for legacy dossiers.");
+    } else if (Array.isArray(claim.contradictingEvidence)) {
+      for (const evidenceId of claim.contradictingEvidence) {
+        if (!evidenceIds.has(evidenceId)) {
+          add("CLAIM_COUNTER_EVIDENCE_REFERENCE_UNKNOWN", "error", id, (id ?? "Claim") + ": unknown counter-evidence " + evidenceId, "Add the evidence record or replace this reference with an existing evidence ID.");
+        }
+        if (claim.supportingEvidence.includes(evidenceId)) {
+          add("CLAIM_EVIDENCE_ROLE_CONFLICT", "warning", id, (id ?? "Claim") + ": evidence " + evidenceId + " is classified as both supporting and contradicting", "Review the evidence assessment and assign a clear analytical role, or explain the different aspects it addresses.");
+        }
+      }
+    }
     if (claim.supportingEvidence.length === 0 && !/not supported|unsupported|rejected/i.test(claim.status ?? "")) {
       add("CLAIM_SUPPORT_MISSING", "warning", id, (id ?? "Claim") + ": no supporting evidence is linked; review whether this claim is publishable", "Link relevant evidence, or clearly classify the claim as unsupported, disputed, or unverified.");
     }

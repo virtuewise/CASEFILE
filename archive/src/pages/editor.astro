@@ -227,16 +227,19 @@ const starter = JSON.stringify(template, null, 2);
     }
 
     document.querySelector("#validate-json").addEventListener("click", validate);
+    let validationTimer;
     editor.addEventListener("input", () => {
       if (hasValidated) {
-        resultStatus.textContent = "Changes not revalidated";
+        resultStatus.textContent = "Updating diagnostics…";
         resultStatus.dataset.state = "idle";
-        summary.textContent = "The dossier has changed since the last validation. Run Validate dossier to refresh diagnostics.";
+        summary.textContent = "The dossier changed. Diagnostics will refresh automatically.";
         readiness.dataset.state = "idle";
         readiness.replaceChildren();
         appendText(readiness, "strong", "Publication readiness");
-        appendText(readiness, "p", "Not current. Revalidate the edited dossier before relying on this report.");
+        appendText(readiness, "p", "Rechecking the edited dossier. Wait for the updated report before relying on it.");
       }
+      clearTimeout(validationTimer);
+      validationTimer = setTimeout(validate, 450);
     });
     document.querySelector("#download-json").addEventListener("click", () => {
       try {

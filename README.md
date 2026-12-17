@@ -72,6 +72,7 @@ CASEFILE/
 ├── templates/            # Reusable investigation templates
 ├── brand/                # Identity guide, design tokens, and vector marks
 ├── production/           # Production workflow and reusable exhibit masters
+├── archive/              # Separate Astro public publishing application
 ├── visual-standards/     # Exhibit and publication guidance
 ├── published-reports/    # Final public-facing reports
 ├── CONTRIBUTING.md       # How to propose and contribute research

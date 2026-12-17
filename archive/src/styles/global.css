@@ -1,4 +1,4 @@
-@import "../../../brand/tokens.css";
+@import "./tokens.css";
 
 :root { --cf-content-width: 76rem; }
 html { scroll-behavior: smooth; }

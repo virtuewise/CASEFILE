@@ -40,6 +40,7 @@ jobs:
           test "$(node --version)" = "v26.15.1"
 
       - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
       - name: Install dependencies

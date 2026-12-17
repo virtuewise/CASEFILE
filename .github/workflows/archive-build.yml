@@ -23,6 +23,8 @@ jobs:
       run:
         working-directory: archive
     steps:
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
       - name: Check out repository
         uses: actions/checkout@v4
         with:

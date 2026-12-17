@@ -29,3 +29,8 @@ secrets*
 private/
 sensitive/
 raw-personal-data/
+
+# CASEFILE public archive build artifacts
+/archive/node_modules/
+/archive/dist/
+/archive/.astro/

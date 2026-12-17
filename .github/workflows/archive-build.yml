@@ -1,13 +1,6 @@
 name: Archive build
 
 on:
-  push:
-    paths:
-      - "archive/**"
-      - ".github/workflows/archive-build.yml"
-      - "brand/tokens.css"
-      - ".nvmrc"
-      - ".git-version"
   pull_request:
     paths:
       - "archive/**"

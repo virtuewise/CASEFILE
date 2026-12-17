@@ -1,5 +1,5 @@
 # CASEFILE
-### Independent Open-Source Investigations
+## Independent Open-Source Investigations
 
 **Investigate carefully. Verify transparently. Show the evidence.**
 
@@ -35,7 +35,13 @@ Every published case should include, where applicable:
 9. **Limitations and open questions** — gaps, contradictions, and unresolved points.
 10. **Change log** — corrections and material updates.
 
-Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md). See the [fictional end-to-end demonstration dossier](examples/README.md), [visual identity system](brand/README.md), [production system](production/README.md), and [public archive and editorial publishing workflow](archive/README.md) for the design language, evidence-board and chronology masters, publishing controls, and production templates. The pinned Node.js and Git versions are documented in [TOOLCHAIN.md](TOOLCHAIN.md).
+Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md).
+See the [fictional end-to-end demonstration dossier](examples/README.md),
+[visual identity system](brand/README.md), [production system](production/README.md),
+and [public archive and editorial publishing workflow](archive/README.md) for
+the design language, evidence-board and chronology masters, publishing controls,
+and production templates. The pinned Node.js and Git versions are documented
+in [TOOLCHAIN.md](TOOLCHAIN.md).
 
 ## Evidence language
 

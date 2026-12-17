@@ -2,11 +2,11 @@
 
 The repository uses exact toolchain releases to keep local work and GitHub Actions reproducible.
 
-| Tool    | Pinned version | Source of truth                          |
-| ------- | -------------: | --------------------------------------- |
-| Node.js |         26.15.1 | `.nvmrc`, `.tool-versions`               |
-| Git     |          2.56.1 | `.git-version`, `.tool-versions`         |
-| Astro   |           7.5.2 | `archive/package.json` and `archive/package-lock.json` |
+| Tool    | Pinned version | Source of truth                                        |
+| ------- | -------------: | ------------------------------------------------------ |
+| Node.js | 26.15.1        | `.nvmrc`, `.tool-versions`                             |
+| Git     | 2.56.1         | `.git-version`, `.tool-versions`                       |
+| Astro   | 7.5.2          | `archive/package.json` and `archive/package-lock.json` |
 
 The archive also carries its own `archive/.nvmrc` so developers entering that directory can run `nvm use`.
 

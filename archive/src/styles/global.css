@@ -181,7 +181,7 @@ button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-s
 .record-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem; padding:1rem; border:1px solid #d0cbc0; background:#ffffffdf8; }
 .record-form label { display:flex; flex-direction:column; gap:.35rem; font-size:.8rem; font-weight:650; }
 .record-form .wide { grid-column:1 / -1; }
-.record-form input, .record-form select, .record-form textarea { width:100%; min-width:0; border:1px solid #9b9a91; border-radius:2px; padding:.6rem .7rem; color:var(--cf-ink); background:#fff; font:400 .88rem var(--cf-font-sans); }
+.record-form input, .record-form select, .record-form textarea { width:100%; min-width:0; border:1px solid #9b9a91; border-radius:2px; padding:.6rem .7rem; color:var(--cf-ink); background:#ffffff; font:400 .88rem var(--cf-font-sans); }
 .record-form select[multiple] { min-height:7rem; }
 .record-form button { justify-self:start; border:1px solid var(--cf-ink); border-radius:2px; background:var(--cf-ink); color:var(--cf-paper); padding:.65rem .9rem; cursor:pointer; }
 .register-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin-top:1rem; }

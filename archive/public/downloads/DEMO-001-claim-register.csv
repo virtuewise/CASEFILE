@@ -1,0 +1,4 @@
+claim_id,claim,claim_type,supporting_evidence,contrary_or_limiting_evidence,status,publication_wording
+DEMO-001-CLM-001,The dates refer to different lifecycle events,Analytical conclusion,DEMO-001-EV-001;DEMO-001-EV-002;DEMO-001-EV-003,None in supplied mock set,SUPPORTED_WITHIN_EXERCISE,The fictional records describe an approximate photograph date a scan date and a catalogue import date
+DEMO-001-CLM-002,A field mapping contributed to the ambiguity,Analytical conclusion,DEMO-001-EV-004,No independent technical log in the exercise,QUALIFIED,The mock migration note describes a mapping that could explain the ambiguous display
+DEMO-001-CLM-003,The discrepancy proves misconduct,Unsupported allegation,None,All supplied records; scope limitations,NOT_SUPPORTED,Do not publish this claim

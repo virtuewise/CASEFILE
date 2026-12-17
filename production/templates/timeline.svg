@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">CASEFILE chronology timeline template</title>
+<desc id="desc">A blank three-event timeline with date precision, evidence labels, and source references.</desc>
+<rect width="1600" height="900" fill="#F4F1E9"/>
+<rect x="48" y="42" width="10" height="82" fill="#B64A35"/>
+<text x="82" y="82" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#111820" letter-spacing="3">CASEFILE / CHRONOLOGY</text>
+<text x="82" y="122" font-family="Arial,sans-serif" font-size="36" font-weight="700" fill="#111820">[CASE TITLE]</text>
+<text x="1518" y="78" text-anchor="end" font-family="monospace" font-size="18" fill="#66717C">CF-YYYY-NNN · v01</text>
+<path d="M120 430H1480" stroke="#111820" stroke-width="4"/>
+<g font-family="Arial,sans-serif">
+<g transform="translate(270 430)"><circle r="13" fill="#236B63"/><path d="M0 -15V-125" stroke="#236B63" stroke-width="2"/><rect x="-190" y="-310" width="380" height="180" fill="#fff" stroke="#D9D3C6" stroke-width="2"/><text x="-165" y="-270" font-size="18" font-weight="700" fill="#236B63">EVT-001 · DOCUMENTED</text><text x="-165" y="-226" font-size="25" font-weight="700" fill="#111820">[EVENT TITLE]</text><text x="-165" y="-190" font-size="17" fill="#66717C">[Description and date precision]</text><text x="-165" y="-158" font-family="monospace" font-size="14" fill="#66717C">SRC-___ · [PAGE / URL]</text><text x="0" y="54" text-anchor="middle" font-family="monospace" font-size="18" fill="#111820">[YYYY-MM-DD]</text></g>
+<g transform="translate(800 430)"><circle r="13" fill="#9A6A22"/><path d="M0 15V125" stroke="#9A6A22" stroke-width="2"/><rect x="-190" y="135" width="380" height="180" fill="#fff" stroke="#D9D3C6" stroke-width="2"/><text x="-165" y="175" font-size="18" font-weight="700" fill="#9A6A22">EVT-002 · REPORTED</text><text x="-165" y="219" font-size="25" font-weight="700" fill="#111820">[EVENT TITLE]</text><text x="-165" y="255" font-size="17" fill="#66717C">[Attribution / uncertainty]</text><text x="-165" y="287" font-family="monospace" font-size="14" fill="#66717C">SRC-___ · [PAGE / URL]</text><text x="0" y="-28" text-anchor="middle" font-family="monospace" font-size="18" fill="#111820">[YYYY-MM]</text></g>
+<g transform="translate(1330 430)"><circle r="13" fill="#66717C"/><path d="M0 -15V-125" stroke="#66717C" stroke-width="2"/><rect x="-190" y="-310" width="380" height="180" fill="#fff" stroke="#D9D3C6" stroke-width="2"/><text x="-165" y="-270" font-size="18" font-weight="700" fill="#66717C">EVT-003 · UNRESOLVED</text><text x="-165" y="-226" font-size="25" font-weight="700" fill="#111820">[EVENT TITLE]</text><text x="-165" y="-190" font-size="17" fill="#66717C">[What is not established]</text><text x="-165" y="-158" font-family="monospace" font-size="14" fill="#66717C">SRC-___ · [PAGE / URL]</text><text x="0" y="54" text-anchor="middle" font-family="monospace" font-size="18" fill="#111820">[DATE / RANGE]</text></g>
+</g>
+<path d="M48 820H1552" stroke="#D9D3C6" stroke-width="2"/>
+<text x="48" y="858" font-family="monospace" font-size="15" fill="#66717C">DATE PRECISION MUST BE EXPLICIT · SOLID MARKERS DO NOT IMPLY CAUSATION</text>
+<text x="1552" y="858" text-anchor="end" font-family="monospace" font-size="15" fill="#66717C">SOURCE REGISTER REQUIRED</text>
+</svg>

@@ -1,17 +1,23 @@
-const records = Object.values(
-  import.meta.glob("./investigations/*.json", { eager: true, import: "default" })
-) as Investigation[];
-
 export type Investigation = {
   id: string;
   slug: string;
   title: string;
+  subtitle?: string;
   status: string;
-  fictional: boolean;
+  topic: string;
   published: string | null;
-  review?: { status?: string };
-  [key: string]: unknown;
+  updated: string;
+  version: string;
+  fictional: boolean;
+  summary: string;
+  finding: string;
+  review?: { status?: string; reviewer?: string | null; reviewedAt?: string | null };
+  [key: string]: any;
 };
+
+const records = Object.values(
+  import.meta.glob("./investigations/*.json", { eager: true, import: "default" })
+) as Investigation[];
 
 // The public site is a release surface, not a research workspace.
 // Drafts, approved-but-not-yet-published dossiers, and fictional examples

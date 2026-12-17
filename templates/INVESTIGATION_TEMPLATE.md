@@ -18,41 +18,41 @@
 
 ## 3. Key findings
 
-| Finding ID | Finding | Status | Supporting evidence | Limitations |
-| --- | --- | --- | --- | --- |
-| F-001 | [Neutral statement] | [Label] | [E-IDs] | [Caveat] |
+| Finding ID | Finding             | Status  | Supporting evidence | Limitations |
+| ---------- | ------------------- | ------- | ------------------- | ----------- |
+| F-001      | [Neutral statement] | [Label] | [E-IDs]             | [Caveat]    |
 
 ## 4. Evidence register
 
-| Evidence ID | Description | Source / URL | Source type | Retrieved (UTC) | Integrity / notes |
-| --- | --- | --- | --- | --- | --- |
-| E-001 | [Describe item] | [URL] | Primary / Secondary / Tertiary | [Timestamp] | [Notes] |
+| Evidence ID | Description     | Source / URL | Source type                    | Retrieved (UTC) | Integrity / notes |
+| ----------- | --------------- | ------------ | ------------------------------ | --------------- | ----------------- |
+| E-001       | [Describe item] | [URL]        | Primary / Secondary / Tertiary | [Timestamp]     | [Notes]           |
 
 ## 5. Source register
 
-| Source ID | Title / publisher | URL | Published | Retrieved (UTC) | Relevance and limitations |
-| --- | --- | --- | --- | --- | --- |
-| S-001 | [Title] | [URL] | [Date / unknown] | [Date] | [Notes] |
+| Source ID | Title / publisher | URL   | Published        | Retrieved (UTC) | Relevance and limitations |
+| --------- | ----------------- | ----- | ---------------- | --------------- | ------------------------- |
+| S-001     | [Title]           | [URL] | [Date / unknown] | [Date]          | [Notes]                   |
 
 ## 6. Timeline
 
-| Date/time (include timezone) | Event | Evidence IDs | Confidence / uncertainty |
-| --- | --- | --- | --- |
-| [Date or range] | [Neutral description] | [E-001] | [Notes] |
+| Date/time (include timezone) | Event                 | Evidence IDs | Confidence / uncertainty |
+| ---------------------------- | --------------------- | ------------ | ------------------------ |
+| [Date or range]              | [Neutral description] | [E-001]      | [Notes]                  |
 
 ## 7. Entities and documented relationships
 
-| Entity ID | Entity type | Publicly documented role | Supporting evidence | Caveats |
-| --- | --- | --- | --- | --- |
-| N-001 | Organization / public body / website / other | [Role] | [E-IDs] | [Notes] |
+| Entity ID | Entity type                                  | Publicly documented role | Supporting evidence | Caveats |
+| --------- | -------------------------------------------- | ------------------------ | ------------------- | ------- |
+| N-001     | Organization / public body / website / other | [Role]                   | [E-IDs]             | [Notes] |
 
 Describe each relationship precisely. Association is not proof of participation in wrongdoing.
 
 ## 8. Visual exhibits
 
-| Exhibit ID | Title | File | Description | Sources |
-| --- | --- | --- | --- | --- |
-| X-001 | [Title] | [Path] | [What it shows and does not show] | [E-IDs] |
+| Exhibit ID | Title   | File   | Description                       | Sources |
+| ---------- | ------- | ------ | --------------------------------- | ------- |
+| X-001      | [Title] | [Path] | [What it shows and does not show] | [E-IDs] |
 
 ## 9. Contradictions and alternative explanations
 [Record credible competing accounts and evidence that does not fit the current interpretation.]
@@ -68,9 +68,9 @@ Describe each relationship precisely. Association is not proof of participation 
 
 ## 13. Change log
 
-| Date | Version | Change | Reason |
-| --- | --- | --- | --- |
-| [YYYY-MM-DD] | 0.1 | Initial draft | [Reason] |
+| Date         | Version | Change        | Reason   |
+| ------------ | ------- | ------------- | -------- |
+| [YYYY-MM-DD] | 0.1     | Initial draft | [Reason] |
 
 ## 14. References
 [Provide complete citations and archive links where available.]

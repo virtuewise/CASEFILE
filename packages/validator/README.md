@@ -51,7 +51,7 @@ The strict publication mode requires status `Approved` or `Published`, explicitl
 The JSON Schema Draft 2020-12 document is available at:
 
 ```js
-import schema from "@casefile/validator/schema";
+import schema from "@casefile/validator/schema" with { type: "json" };
 ```
 
 The schema describes dossier structure. Cross-register references, duplicate identifiers, publication readiness, and editorial requirements are checked by the JavaScript validator.

@@ -107,10 +107,13 @@ This creates a Markdown dossier, CSV registers for sources, evidence, claims, an
 
 Where practical, the person who approves publication should not be the sole author of consequential findings. Record conflicts and conditions. For sensitive investigations, obtain appropriate specialist legal and safety review outside this automated system.
 
-
 ## Claim support and counter-evidence
 
-Claim records may link evidence in two separate registers: `supportingEvidence` and `contradictingEvidence`. Each value is a list of stable evidence IDs. CASEFILE checks that every reference resolves to an evidence record. If the same evidence ID appears in both lists, the validator emits a warning so the investigator can explain or correct the analytical classification. Older dossiers that do not yet contain `contradictingEvidence` remain valid.
+Claim records may link evidence in two separate registers: `supportingEvidence` and `contradictingEvidence`. Each value is a list of stable evidence IDs.
+
+CASEFILE checks that every reference resolves to an evidence record. If the same evidence ID appears in both lists, the validator emits a warning. This prompts the investigator to explain or correct the analytical classification.
+
+Older dossiers that do not yet contain `contradictingEvidence` remain valid.
 
 The claim form exposes both registers independently. A blank counter-evidence list means that no counter-evidence has been recorded in the dossier.
 

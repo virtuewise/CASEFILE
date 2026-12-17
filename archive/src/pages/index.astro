@@ -29,7 +29,7 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
       <div class="card-bottom"><span class="status">{item.status}</span><span>{item.topic} ↗</span></div>
     </a>)}
   </div>
-  <p class="empty-state" id="empty-state" hidden>No investigations match those filters. Try a broader search.</p>
+  <p class="empty-state" id="empty-state" hidden>{investigations.length === 0 ? "No investigations have cleared CASEFILE publication review yet." : "No investigations match those filters. Try a broader search."}</p>
   <section class="rule-heading"><h2>How to read a CASEFILE</h2></section>
   <p>Source references identify where information comes from. Evidence records describe what a source supports. Claims state what the investigation concludes—and what it does not. Dates retain their stated precision; gaps and conflicts are not silently resolved.</p>
   <script>
@@ -39,6 +39,7 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
     const cards = [...document.querySelectorAll(".case-card")];
     const count = document.querySelector("#result-count");
     const empty = document.querySelector("#empty-state");
+    if (cards.length === 0) empty.hidden = false;
     function filterArchive() {
       const term = search.value.trim().toLowerCase();
       let visible = 0;

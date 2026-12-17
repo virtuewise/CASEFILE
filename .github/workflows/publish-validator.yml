@@ -1,0 +1,46 @@
+name: Publish validator to npm
+
+on:
+  push:
+    tags:
+      - "validator-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Test and publish validator
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+
+      - name: Verify Node.js version
+        run: |
+          node --version
+          test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Verify release tag matches package version
+        working-directory: packages/validator
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          test "$RELEASE_TAG" = "validator-$VERSION"
+
+      - name: Run package tests
+        working-directory: packages/validator
+        run: npm test
+
+      - name: Publish with provenance
+        working-directory: packages/validator
+        run: npm publish --access public --provenance

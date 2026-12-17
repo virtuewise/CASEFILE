@@ -1,0 +1,38 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = "Independent open-source investigations. Evidence first. Conclusions second." } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4f1e9" />
+    <title>{title} · CASEFILE</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="CASEFILE home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span><strong>CASEFILE</strong><small>INDEPENDENT OPEN-SOURCE INVESTIGATIONS</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="/" aria-current={currentPath === "/" ? "page" : undefined}>Archive</a>
+        <a href="/methodology/">Methodology</a>
+        <a href="https://github.com/virtuewise/CASEFILE" target="_blank" rel="noreferrer">Research repository ↗</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div><strong>CASEFILE</strong><p>Investigate carefully. Verify transparently. Show the evidence.</p></div>
+      <p>Independent research archive · Evidence first. Conclusions second.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+# @casefile/validator
+
+A dependency-free Node.js validator for structured CASEFILE investigation dossiers.
+
+## Requirements
+
+- Node.js 26.15.1 or newer
+
+## Install
+
+```sh
+npm install @casefile/validator
+```
+
+## JavaScript API
+
+```js
+import { readFile } from "node:fs/promises";
+import { validateInvestigation, validatePublicationCandidate } from "@casefile/validator";
+
+const dossier = JSON.parse(await readFile("./investigation.json", "utf8"));
+const result = validateInvestigation(dossier);
+
+if (!result.valid) {
+  console.error(result.errors);
+  process.exitCode = 1;
+}
+```
+
+For the stricter release gate:
+
+```js
+const release = validatePublicationCandidate(dossier);
+if (!release.eligible) console.error(release.errors);
+```
+
+Both APIs return structured results with `errors` and `warnings`. The publication helper deliberately skips non-approved records; it does not grant editorial approval.
+
+## CLI
+
+```sh
+npx @casefile/validator ./investigation.json
+npx @casefile/validator ./investigation.json --strict-publication
+npx @casefile/validator ./investigation.json --json
+```
+
+The strict publication mode requires status `Approved` or `Published`, explicitly non-fictional content, completed reviewer metadata, a publication date, and zero validation warnings or errors.
+
+## Schema
+
+The JSON Schema Draft 2020-12 document is available at:
+
+```js
+import schema from "@casefile/validator/schema";
+```
+
+The schema describes dossier structure. Cross-register references, duplicate identifiers, publication readiness, and editorial requirements are checked by the JavaScript validator.
+
+## Validation scope and limits
+
+Checks include required fields, allowed statuses, stable identifiers, duplicate IDs across source/evidence/claim/event registers, source URLs and provenance, evidence-to-source references, claim-to-evidence references, event source references, relationship endpoints, corrections, and review/publication metadata.
+
+A successful result is not fact-checking, legal advice, a safety review, or editorial approval. Human reviewers remain responsible for source authenticity, corroboration, fairness, privacy, defamation, copyright, and public-interest decisions.
+
+## Versioning and publishing
+
+This package follows semantic versioning. Releases are created from tags named `validator-vX.Y.Z`. The repository workflow publishes to the public npm registry using npm trusted publishing; maintainers must configure the matching GitHub Actions trusted publisher on npm before the first release.
+
+Repository: https://github.com/virtuewise/CASEFILE

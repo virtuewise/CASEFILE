@@ -82,3 +82,28 @@ test("publication candidate enforces strict dossier checks", () => {
   const result = validatePublicationCandidate(changed);
   assert.equal(result.eligible, true, result.errors.join("\\n"));
 });
+
+
+test("source URLs must be absolute HTTP or HTTPS URLs", () => {
+  for (const url of ["javascript:alert(1)", "https://", "/relative/path", "not a URL"]) {
+    const changed = structuredClone(demo);
+    changed.sources[0].url = url;
+    const result = validateInvestigation(changed);
+    assert.equal(result.valid, false, "Expected URL to be rejected: " + url);
+    assert.ok(result.errors.some((message) => message.includes("source URL")));
+  }
+});
+
+test("valid HTTPS source URLs are accepted", () => {
+  const changed = structuredClone(demo);
+  changed.sources[0].url = "https://example.org/reports/source";
+  const result = validateInvestigation(changed);
+  assert.equal(result.valid, true, result.errors.join("\\n"));
+});
+
+test("four-digit ISO dates in the first century are validated correctly", () => {
+  const changed = structuredClone(demo);
+  changed.updated = "0026-02-28";
+  const result = validateInvestigation(changed);
+  assert.equal(result.valid, true, result.errors.join("\\n"));
+});

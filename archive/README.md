@@ -27,6 +27,16 @@ npm run preview
 
 The generated site is written to `dist/`. Deploy that directory to any static host that supports directory-based routes.
 
+## Editorial engine
+
+- Browser-only dossier editor at `/editor/`; content is not uploaded or saved to a server.
+- JSON Schema reference at `schemas/investigation.schema.json`.
+- Dependency-free command-line validator with cross-reference checks and a strict publication gate.
+- Node test suite for critical validation rules.
+- Version comparison report for changed dossiers.
+- Repeatable Markdown and CSV export scripts.
+- Editorial workflow and approval checklist in `EDITORIAL_WORKFLOW.md`.
+
 ## Current scope
 
 - Responsive archive landing page.

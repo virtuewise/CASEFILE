@@ -48,9 +48,9 @@ The generated site is written to `dist/`.
 4. Record a reviewer, review date, and approval notes in the dossier only after human review.
 5. Set `fictional: false` and status `Approved` to pass the release gate.
 6. Set status `Published` and a publication date to include it in the public archive.
-7. On a push to `main`, GitHub Actions validates candidates, runs tests, builds the static site, and uploads the build as a workflow artifact.
+7. On a push to `main`, GitHub Actions validates candidates, runs tests, builds the static site, uploads the Pages artifact, and deploys it to GitHub Pages.
 
-The workflow does not deploy to a public host or domain. Hosting remains intentionally unconfigured pending an explicit deployment decision.
+The GitHub Pages deployment workflow is `.github/workflows/astro.yml`. In repository settings, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The workflow uses the official Pages build and deployment actions; deployment is considered complete only after both the build and deploy jobs succeed.
 
 ## Current content
 

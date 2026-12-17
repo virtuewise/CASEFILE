@@ -5,8 +5,7 @@ html { scroll-behavior: smooth; }
 body { min-width: 320px; }
 a { color: var(--cf-evidence); text-underline-offset: .2em; }
 a:hover { color: var(--cf-signal); }
-button, input, select { font: inherit; }
-button, select, input { min-height: 2.9rem; }
+button, input, select { font: inherit; min-height: 2.9rem; }
 :focus-visible { outline: 3px solid var(--cf-signal); outline-offset: 3px; }
 .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 10; background: var(--cf-ink); color: white; padding: .8rem 1rem; }
 .skip-link:focus { top: 1rem; }

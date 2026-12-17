@@ -3,6 +3,15 @@ import { readdir, readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { spawnSync } from "node:child_process";
 
+export function releaseEligibilityIssues(dossier, name = "dossier") {
+  const issues = [];
+  if (!["Approved", "Published"].includes(dossier.status)) return issues;
+  if (dossier.fictional !== false) issues.push(name + ": release candidates must explicitly set fictional=false");
+  if (dossier.review?.status !== "approved") issues.push(name + ": review.status must be approved");
+  if (!dossier.review?.reviewer || !dossier.review?.reviewedAt) issues.push(name + ": reviewer and reviewedAt are required");
+  return issues;
+}
+
 const directory = resolve(process.argv[2] ?? "src/data/investigations");
 const validator = resolve("scripts/validate-investigation.mjs");
 const files = (await readdir(directory)).filter((name) => name.endsWith(".json")).sort();
@@ -23,9 +32,7 @@ for (const name of files) {
     continue;
   }
   eligible++;
-  if (dossier.fictional !== false) errors.push(name + ": release candidates must explicitly set fictional=false");
-  if (dossier.review?.status !== "approved") errors.push(name + ": review.status must be 'approved'");
-  if (!dossier.review?.reviewer || !dossier.review?.reviewedAt) errors.push(name + ": reviewer and reviewedAt are required");
+  errors.push(...releaseEligibilityIssues(dossier, name));
 
   const result = spawnSync(process.execPath, [validator, path, "--strict-publication"], { encoding: "utf8" });
   if (result.stdout) process.stdout.write(result.stdout);

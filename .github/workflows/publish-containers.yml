@@ -101,6 +101,7 @@ jobs:
         with:
           subject-name: ghcr.io/virtuewise/casefile-validator
           subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
 
       - name: Attest validator SBOM
         if: github.event_name != 'pull_request'
@@ -198,6 +199,7 @@ jobs:
         with:
           subject-name: ghcr.io/virtuewise/casefile-archive
           subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
 
       - name: Attest archive SBOM
         if: github.event_name != 'pull_request'

@@ -10,8 +10,8 @@
   --cf-unknown: #66717C;
   --cf-white: #FFFFFF;
 
-  --cf-font-sans: "IBM Plex Sans", Arial, Helvetica, sans-serif;
-  --cf-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --cf-font-sans: "IBM Plex Sans", "Arial", "Helvetica", sans-serif;
+  --cf-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", "Consolas", monospace;
 
   --cf-space-1: 0.25rem;
   --cf-space-2: 0.5rem;
@@ -44,7 +44,7 @@ code, pre, time, .cf-id, .cf-data {
   align-items: center;
   gap: .4em;
   padding: .15em .5em;
-  border: 1px solid currentColor;
+  border: 1px solid currentcolor;
   border-radius: var(--cf-radius-sm);
   font: 600 .72rem/1.4 var(--cf-font-mono);
   letter-spacing: .04em;

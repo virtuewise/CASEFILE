@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">DEMO-001 exhibit 01 — three catalogue date fields</title>
+<desc id="desc">A fictional training exhibit comparing an approximate photograph date, a digitization date, and a catalogue import date. All records are synthetic.</desc>
+<rect width="1600" height="1000" fill="#F4F1E9"/>
+<rect x="54" y="44" width="10" height="86" fill="#B64A35"/>
+<text x="88" y="80" fill="#111820" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="3">CASEFILE / TRAINING EXHIBIT</text>
+<text x="88" y="125" fill="#111820" font-family="Arial,sans-serif" font-size="38" font-weight="700">Why the dates differ</text>
+<text x="1545" y="80" text-anchor="end" fill="#66717C" font-family="monospace" font-size="18">DEMO-001 · EX-001 · v01</text>
+<rect x="54" y="165" width="1492" height="62" fill="#111820"/>
+<text x="800" y="205" text-anchor="middle" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="20" font-weight="700" letter-spacing="2">FICTIONAL DATA — NOT A REAL CASE OR ARCHIVAL RECORD</text>
+<g font-family="Arial,sans-serif">
+<g transform="translate(70 285)"><rect width="450" height="390" fill="#FFFFFF" stroke="#D9D3C6" stroke-width="2"/><rect width="450" height="12" fill="#236B63"/><text x="32" y="66" font-size="18" font-weight="700" fill="#236B63">01 / CREATION PERIOD</text><text x="32" y="155" font-size="56" font-weight="700" fill="#111820">c. 1984</text><text x="32" y="215" font-size="22" fill="#111820">Approximate photograph date</text><text x="32" y="265" font-size="18" fill="#66717C">What the handling note describes</text><path d="M32 310H418" stroke="#D9D3C6" stroke-width="2"/><text x="32" y="350" font-family="monospace" font-size="16" fill="#66717C">SRC-001 · EV-001</text></g>
+<g transform="translate(575 285)"><rect width="450" height="390" fill="#FFFFFF" stroke="#D9D3C6" stroke-width="2"/><rect width="450" height="12" fill="#236B63"/><text x="32" y="66" font-size="18" font-weight="700" fill="#236B63">02 / DIGITIZATION</text><text x="32" y="155" font-size="48" font-weight="700" fill="#111820">2021-06-14</text><text x="32" y="215" font-size="22" fill="#111820">Scan completion date</text><text x="32" y="265" font-size="18" fill="#66717C">What the scan log records</text><path d="M32 310H418" stroke="#D9D3C6" stroke-width="2"/><text x="32" y="350" font-family="monospace" font-size="16" fill="#66717C">SRC-002 · EV-002</text></g>
+<g transform="translate(1080 285)"><rect width="450" height="390" fill="#FFFFFF" stroke="#D9D3C6" stroke-width="2"/><rect width="450" height="12" fill="#9A6A22"/><text x="32" y="66" font-size="18" font-weight="700" fill="#9A6A22">03 / CATALOGUE IMPORT</text><text x="32" y="155" font-size="48" font-weight="700" fill="#111820">2023-02-03</text><text x="32" y="215" font-size="22" fill="#111820">Catalogue import date</text><text x="32" y="265" font-size="18" fill="#66717C">What the export records</text><path d="M32 310H418" stroke="#D9D3C6" stroke-width="2"/><text x="32" y="350" font-family="monospace" font-size="16" fill="#66717C">SRC-003 · EV-003</text></g>
+</g>
+<rect x="70" y="725" width="1460" height="150" fill="#FFFFFF" stroke="#D9D3C6" stroke-width="2"/>
+<text x="102" y="775" fill="#111820" font-family="Arial,sans-serif" font-size="24" font-weight="700">Interpretation</text>
+<text x="102" y="820" fill="#111820" font-family="Arial,sans-serif" font-size="20">These dates describe different lifecycle events. The mock migration note documents a field-label mapping</text>
+<text x="102" y="850" fill="#111820" font-family="Arial,sans-serif" font-size="20">that could explain the ambiguity; it does not establish misconduct.</text>
+<text x="70" y="930" fill="#66717C" font-family="monospace" font-size="15">SOURCE IDS: DEMO-001-SRC-001 TO SRC-004 · PREPARED 2026-12-17 · ALL DATA SYNTHETIC</text>
+<text x="1530" y="930" text-anchor="end" fill="#66717C" font-family="monospace" font-size="15">CASEFILE / EX-001</text>
+</svg>

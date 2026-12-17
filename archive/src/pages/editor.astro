@@ -370,7 +370,11 @@ const starter = JSON.stringify(template, null, 2);
               (data.relationships || []).some((item) => item.from === record.id || item.to === record.id);
             const warning = dependent ? " Other records refer to this ID and may become invalid." : "";
             if (!window.confirm("Remove " + (record.id || "this relationship") + "?" + warning)) return;
-            updateDossier((current) => { current[field] = current[field].filter((entry) => entry.id !== record.id || field === "relationships"); });
+            updateDossier((current) => {
+              current[field] = current[field].filter((entry) => field === "relationships"
+                ? !(entry.from === record.from && entry.to === record.to && entry.type === record.type)
+                : entry.id !== record.id);
+            });
           });
           card.append(remove);
           list.append(card);

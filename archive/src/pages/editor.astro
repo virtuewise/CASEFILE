@@ -342,13 +342,16 @@ const starter = JSON.stringify(template, null, 2);
       const fields = ["sources", "evidence", "claims", "events", "relationships"];
       for (const field of fields) {
         const records = Array.isArray(data[field]) ? data[field] : [];
+        const displayRecords = field === "events"
+          ? [...records].sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")))
+          : records;
         const counter = document.querySelector("#progress-" + (field === "relationships" ? "links" : field));
         if (counter) counter.textContent = records.length;
         const list = document.querySelector("#list-" + field);
         if (!list) continue;
         list.replaceChildren();
         if (!records.length) { appendText(list, "p", "No " + field + " recorded yet.", "diagnostic-empty"); continue; }
-        for (const record of records) {
+        for (const record of displayRecords) {
           const card = document.createElement("article");
           card.className = "register-item";
           const title = record.title || record.label || record.text || record.description || (record.from + " → " + record.to);

@@ -28,6 +28,7 @@ jobs:
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SAVE_SUPER_LINTER_SUMMARY: true
+          CSS_FILE_NAME: stylelint.config.mjs
           VALIDATE_ALL_CODEBASE: true
           VALIDATE_CSS: true
           VALIDATE_HTML: true

@@ -30,6 +30,6 @@ if (jsonOutput) {
 } else {
   for (const message of result.errors) console.error("ERROR: " + message);
   for (const message of result.warnings) console.warn("WARNING: " + message);
-  console.log("\\n" + (dossier.id ?? "Investigation") + ": " + result.errors.length + " error(s), " + result.warnings.length + " warning(s).");
+  console.log("\n" + (dossier.id ?? "Investigation") + ": " + result.errors.length + " error(s), " + result.warnings.length + " warning(s).");
 }
 process.exit(result.valid === false || result.eligible === false ? 1 : 0);

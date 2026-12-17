@@ -4,7 +4,7 @@ const statuses = ["Draft", "Researching", "In review", "Approved", "Published", 
 const idPattern = /^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
 
 function isISODate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
@@ -61,7 +61,7 @@ export function validateInvestigation(data, options = {}) {
   for (const source of data.sources) {
     if (!source?.title) errors.push((source?.id ?? "Source") + " is missing a title");
     if (!source?.provenance) warnings.push((source?.id ?? "Source") + " has no provenance description");
-    if (source?.url && !/^https?:\\/\\//i.test(source.url)) errors.push(source.id + ": source URL must use http or https");
+    if (source?.url && !/^https?:\/\//i.test(source.url)) errors.push(source.id + ": source URL must use http or https");
   }
   for (const item of data.evidence) {
     if (!sourceIds.has(item?.sourceId)) errors.push((item?.id ?? "Evidence") + ": sourceId does not resolve to a source (" + item?.sourceId + ")");
@@ -78,7 +78,7 @@ export function validateInvestigation(data, options = {}) {
     if (claim.supportingEvidence.length === 0 && !/not supported|unsupported|rejected/i.test(claim.status ?? "")) {
       warnings.push(claim.id + ": no supporting evidence is linked; review whether this claim is publishable");
     }
-    if (/\\b(supported|verified|documented)\\b/i.test(claim.status ?? "") &&
+    if (/\b(supported|verified|documented)\b/i.test(claim.status ?? "") &&
       !/not supported|unsupported|not verified|not documented/i.test(claim.status ?? "") &&
       claim.supportingEvidence.length === 0) {
       errors.push(claim.id + ": claim is marked supported but has no supporting evidence");

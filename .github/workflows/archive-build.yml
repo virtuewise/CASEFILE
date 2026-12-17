@@ -6,6 +6,8 @@ on:
       - "archive/**"
       - ".github/workflows/archive-build.yml"
       - "brand/tokens.css"
+      - ".nvmrc"
+      - ".git-version"
   pull_request:
     paths:
       - "archive/**"
@@ -54,6 +56,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Validate demonstration dossier
         run: npm run validate -- src/data/investigations/demo-001.json
+      - name: Validate publication gate
+        run: npm run validate:publication
       - name: Run editorial engine tests
         run: npm test
       - name: Build static archive

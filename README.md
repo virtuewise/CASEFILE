@@ -1,0 +1,107 @@
+# CASEFILE
+### Independent Open-Source Investigations
+
+**Investigate carefully. Verify transparently. Show the evidence.**
+
+CASEFILE is an independent, open-source research initiative documenting matters of public interest through lawful open-source research, source verification, evidence analysis, and clear visual explanation.
+
+We go beyond storytelling. Each investigation is structured so readers can understand **what is known, how it is known, what remains uncertain, and where the underlying sources can be examined**.
+
+> **Our standard:** Evidence first. Conclusions second.
+
+---
+
+## What we do
+
+- **Documented crime and unresolved cases** — examine credible records, public statements, court documents, and independently verifiable material.
+- **Digital investigations** — research publicly accessible websites, online scams, exposed claims, and digital activity without unauthorized access.
+- **Public-interest investigations** — analyze public records, institutional conduct, financial claims, and documented networks.
+- **Evidence reconstruction** — build sourced timelines, relationship maps, geospatial context, and claim-by-claim analyses.
+- **Visual intelligence** — produce evidence boards, explainers, infographics, documentary videos, and briefing presentations.
+- **Open archive** — preserve research notes, source references, methodology, corrections, and publication history.
+
+## How an investigation is presented
+
+Every published case should include, where applicable:
+
+1. **Case overview** — scope, context, and the questions being examined.
+2. **Executive summary** — concise findings and their evidentiary limits.
+3. **Evidence register** — numbered items with provenance and relevance.
+4. **Source register** — original URLs, publisher, publication/retrieval dates, and archive references where available.
+5. **Timeline** — events with source references and confidence notes.
+6. **Entity and relationship map** — only relationships supported by cited material.
+7. **Visual exhibits** — annotated images, diagrams, maps, charts, and presentation assets.
+8. **Findings** — what the evidence supports, separated from interpretation.
+9. **Limitations and open questions** — gaps, contradictions, and unresolved points.
+10. **Change log** — corrections and material updates.
+
+Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md).
+
+## Evidence language
+
+We use precise labels and explain them in context:
+
+| Label | Meaning |
+| --- | --- |
+| **Verified** | Independently corroborated by reliable evidence. |
+| **Documented** | Directly supported by an identified primary source. |
+| **Reported** | Attributed to a named publisher or source; not necessarily independently confirmed. |
+| **Unverified** | Not independently established at publication time. |
+| **Disputed** | Credible sources or evidence materially conflict. |
+| **Unknown** | Available evidence does not establish the answer. |
+
+These labels describe the status of a claim or item, not a person's guilt or innocence.
+
+## Research principles
+
+- **Lawful and ethical:** use public or properly authorized material. No unauthorized access, credential theft, intrusion, harassment, or circumvention.
+- **Source-led:** link claims to the closest available original source; distinguish primary evidence from commentary.
+- **Corroborated:** seek independent confirmation for consequential claims.
+- **Careful with people:** allegations are not findings of guilt. Avoid unnecessary personal data, doxxing, and speculation about private individuals.
+- **Transparent:** disclose uncertainty, conflicts, methods, and material limitations.
+- **Reproducible:** preserve enough methodological detail for another researcher to assess the work, without exposing sensitive data or creating security risks.
+- **Correctable:** document corrections openly and promptly.
+
+Read [ETHICS.md](ETHICS.md) and [METHODOLOGY.md](METHODOLOGY.md) before contributing.
+
+## Repository map
+
+```text
+CASEFILE/
+├── investigations/       # Published and active case folders
+├── templates/            # Reusable investigation and exhibit templates
+├── methodology/          # Research, verification, and visual standards
+├── visual-standards/     # Design and publication guidance
+├── published-reports/    # Final public-facing reports
+├── CONTRIBUTING.md       # How to propose and contribute research
+├── ETHICS.md             # Safety, privacy, and publication principles
+├── METHODOLOGY.md        # Investigation workflow and evidence handling
+└── README.md
+```
+
+## Case identifiers
+
+Published investigations use stable identifiers such as `CF-2026-001`. Identifiers are assigned sequentially and should not encode a suspect's name or sensitive personal information.
+
+## Status of a case
+
+Suggested workflow statuses:
+
+- **Scoping** — research question and public-interest rationale are being defined.
+- **Researching** — sources are being collected and assessed.
+- **Under review** — claims, evidence, legal and safety considerations are being checked.
+- **Published** — a public report is available.
+- **Updated** — a published report has received a material revision.
+- **Archived** — work is no longer active; the record remains available.
+
+## Get involved
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. Please do not submit private personal information, unlawfully obtained material, or unverified accusations.
+
+## Disclaimer
+
+CASEFILE is a research and documentation project, not a law-enforcement agency, court, or substitute for professional legal advice. Publication does not establish criminal liability. All findings are limited to the evidence and scope described in each report.
+
+## License
+
+Unless a file states otherwise, this repository's original written content and research materials are made available under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/). Third-party materials remain subject to their respective rights and terms. Code, if added, should carry its own explicit software license.

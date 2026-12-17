@@ -5,6 +5,10 @@ on:
     paths:
       - "archive/**"
       - ".github/workflows/archive-build.yml"
+      - ".nvmrc"
+      - ".git-version"
+      - ".tool-versions"
+      - "TOOLCHAIN.md"
       - "brand/tokens.css"
   workflow_dispatch:
 
@@ -35,16 +39,16 @@ jobs:
         run: git config --global init.defaultObjectFormat sha256
         working-directory: .
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
       - name: Set up Node.js 26.15.1
         uses: actions/setup-node@v7.2.0
         with:
-          node-version-file: archive/.nvmrc
+          node-version-file: .nvmrc
       - name: Verify pinned toolchain
+        working-directory: .
         run: |
           test "$(node --version)" = "v$(cat .nvmrc)"
-          test "$(git --version)" = "git version $(cat ../.git-version)"
-        working-directory: .
+          test "$(git --version)" = "git version $(cat .git-version)"
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Validate demonstration dossier

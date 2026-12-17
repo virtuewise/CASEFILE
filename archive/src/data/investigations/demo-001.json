@@ -265,6 +265,11 @@
       "label": "Chronology (CSV)",
       "file": "/downloads/DEMO-001-chronology.csv",
       "format": "CSV"
+    },
+    {
+      "label": "Presentation outline (Markdown)",
+      "file": "/downloads/DEMO-001-presentation-outline.md",
+      "format": "MD"
     }
   ],
   "review": {

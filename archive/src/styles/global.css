@@ -85,3 +85,8 @@ td code { font-size: .75rem; overflow-wrap: anywhere; }
 }
 @media (max-width: 420px) { .filters { grid-template-columns: 1fr; } .filters .field:first-child { grid-column: auto; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .case-card { transition: none; } }
+
+/* Editorial workspace controls */
+.field textarea { width: 100%; min-height: 24rem; font: .82rem/1.5 var(--cf-font-mono); padding: 1rem; border: 1px solid #9b9a91; background: #fffdf8; color: var(--cf-ink); border-radius: 2px; }
+button, .button-like { font: 650 .88rem var(--cf-font-sans); }
+button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-signal); outline-offset: 3px; }

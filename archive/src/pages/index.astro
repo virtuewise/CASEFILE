@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { investigations } from "../data/investigations";
+import "../styles/global.css";
+const topics = [...new Set(investigations.map((item) => item.topic))].sort();
+const statuses = [...new Set(investigations.map((item) => item.status))].sort();
+---
+<BaseLayout title="Public Archive" description="Explore CASEFILE investigations, source registers, evidence, timelines, and corrections.">
+  <section class="hero">
+    <span class="eyebrow">Independent open-source investigations / Public archive</span>
+    <h1>Evidence first.<br />Conclusions second.</h1>
+    <p>Investigations built for scrutiny. Explore the records, follow the chronology, examine how claims are supported, and see what remains uncertain.</p>
+  </section>
+  <div class="notice">
+    <strong>PUBLICATION STANDARD</strong>
+    Every case should distinguish documented material from analytical conclusions, disclose limitations, and preserve a visible correction history.
+  </div>
+  <div class="rule-heading"><h2>Investigation archive</h2><span class="results-count" id="result-count" aria-live="polite">{investigations.length} RECORD</span></div>
+  <div class="filters" role="search">
+    <div class="field"><label for="archive-search">Search the archive</label><input id="archive-search" type="search" placeholder="Title, identifier, topic or keyword" autocomplete="off" /></div>
+    <div class="field"><label for="topic-filter">Topic</label><select id="topic-filter"><option value="">All topics</option>{topics.map((topic) => <option value={topic}>{topic}</option>)}</select></div>
+    <div class="field"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option>{statuses.map((status) => <option value={status}>{status}</option>)}</select></div>
+  </div>
+  <div class="case-grid" id="case-grid">
+    {investigations.map((item) => <a class="case-card" href={`/investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status}>
+      <div class="card-top"><span>{item.id}</span><span>{item.published}</span></div>
+      <h3>{item.title}</h3>
+      <p>{item.summary}</p>
+      <div class="card-bottom"><span class="status">{item.status}</span><span>{item.topic} ↗</span></div>
+    </a>)}
+  </div>
+  <p class="empty-state" id="empty-state" hidden>No investigations match those filters. Try a broader search.</p>
+  <section class="rule-heading"><h2>How to read a CASEFILE</h2></section>
+  <p>Source references identify where information comes from. Evidence records describe what a source supports. Claims state what the investigation concludes—and what it does not. Dates retain their stated precision; gaps and conflicts are not silently resolved.</p>
+  <script>
+    const search = document.querySelector("#archive-search");
+    const topic = document.querySelector("#topic-filter");
+    const status = document.querySelector("#status-filter");
+    const cards = [...document.querySelectorAll(".case-card")];
+    const count = document.querySelector("#result-count");
+    const empty = document.querySelector("#empty-state");
+    function filterArchive() {
+      const term = search.value.trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const match = card.dataset.search.includes(term) &&
+          (!topic.value || card.dataset.topic === topic.value) &&
+          (!status.value || card.dataset.status === status.value);
+        card.hidden = !match;
+        if (match) visible++;
+      }
+      count.textContent = `${visible} ${visible === 1 ? "RECORD" : "RECORDS"}`;
+      empty.hidden = visible !== 0;
+    }
+    search.addEventListener("input", filterArchive);
+    topic.addEventListener("change", filterArchive);
+    status.addEventListener("change", filterArchive);
+  </script>
+</BaseLayout>

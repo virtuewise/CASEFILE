@@ -112,4 +112,18 @@ CASEFILE is a research and documentation project, not a law-enforcement agency, 
 
 ## Licensing
 
-No blanket license has been assigned yet. Unless a file states otherwise, all rights in original project material are reserved. Third-party materials remain subject to their respective rights and terms. Add an explicit license before inviting reuse or redistribution.
+CASEFILE's designated software components are licensed under the
+[Apache License 2.0](LICENSE). This includes the validator and archive
+application software, within the scope defined in [LICENSES.md](LICENSES.md).
+
+**The software license does not cover investigative content.** Original
+dossiers, reports, research notes, evidence, exhibits, photographs, recordings,
+editorial writing, templates, brand assets, and third-party materials remain
+all rights reserved unless a separate file or written license expressly says
+otherwise. Public availability or inclusion in the archive does not grant
+permission to reproduce or redistribute that material.
+
+The CASEFILE name, logo, and wordmark are not licensed for use as another
+project's branding or to imply endorsement. See [NOTICE](NOTICE) and
+[LICENSES.md](LICENSES.md) for the detailed scope, exclusions, and contribution
+terms.

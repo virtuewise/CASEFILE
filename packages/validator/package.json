@@ -1,0 +1,29 @@
+{
+  "name": "@casefile/validator",
+  "version": "0.1.0",
+  "description": "Schema and evidence-reference validation for CASEFILE investigation dossiers.",
+  "type": "module",
+  "engines": { "node": ">=26.15.1" },
+  "exports": {
+    ".": "./src/index.js",
+    "./schema": "./schema/investigation.schema.json"
+  },
+  "bin": {
+    "casefile-validate": "./bin/casefile-validate.js"
+  },
+  "files": ["bin/", "schema/", "src/", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test",
+    "validate:demo": "node ./bin/casefile-validate.js ../../examples/DEMO-001/investigation.json"
+  },
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/virtuewise/CASEFILE.git",
+    "directory": "packages/validator"
+  },
+  "homepage": "https://github.com/virtuewise/CASEFILE/tree/main/packages/validator",
+  "bugs": { "url": "https://github.com/virtuewise/CASEFILE/issues" },
+  "keywords": ["casefile", "investigations", "evidence", "validation", "open-source"],
+  "license": "UNLICENSED"
+}

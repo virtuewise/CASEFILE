@@ -462,7 +462,7 @@ const starter = JSON.stringify(template, null, 2);
     function clearRecordEdit(form) {
       delete form.dataset.editingId;
       const submit = form.querySelector('button[type="submit"]');
-      if (submit) submit.textContent = "Add " + form.dataset.recordForm.slice(0, -1);
+      if (submit) submit.textContent = "Add record";
       form.querySelector("[data-cancel-edit]")?.remove();
     }
     function beginRecordEdit(collection, record) {
@@ -546,6 +546,7 @@ const starter = JSON.stringify(template, null, 2);
     });
     document.querySelector("#clear-local").addEventListener("click", () => {
       if (!window.confirm("Delete the saved draft from this browser? The editor contents will remain.")) return;
+      clearTimeout(autosaveTimer);
       localStorage.removeItem(draftKey); localStorage.removeItem(revisionKey); renderRevisionHistory(); autosaveStatus.textContent = "Local draft and history cleared"; draftMessage.textContent = "Browser-stored draft and revision history cleared. Current editor contents remain.";
     });
     revisionSelect.addEventListener("change", () => {

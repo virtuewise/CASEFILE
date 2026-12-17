@@ -35,7 +35,7 @@ Every published case should include, where applicable:
 9. **Limitations and open questions** — gaps, contradictions, and unresolved points.
 10. **Change log** — corrections and material updates.
 
-Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md).
+Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md). See the [visual identity system](brand/README.md) and [production system](production/README.md) for the design language, evidence-board and chronology masters, presentation outline, and documentary-video graphics specification.
 
 ## Evidence language
 
@@ -69,9 +69,10 @@ Read [ETHICS.md](ETHICS.md) and [METHODOLOGY.md](METHODOLOGY.md) before contribu
 ```text
 CASEFILE/
 ├── investigations/       # Published and active case folders
-├── templates/            # Reusable investigation and exhibit templates
-├── methodology/          # Research, verification, and visual standards
-├── visual-standards/     # Design and publication guidance
+├── templates/            # Reusable investigation templates
+├── brand/                # Identity guide, design tokens, and vector marks
+├── production/           # Production workflow and reusable exhibit masters
+├── visual-standards/     # Exhibit and publication guidance
 ├── published-reports/    # Final public-facing reports
 ├── CONTRIBUTING.md       # How to propose and contribute research
 ├── ETHICS.md             # Safety, privacy, and publication principles

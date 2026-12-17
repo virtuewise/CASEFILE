@@ -1,20 +1,21 @@
 # CASEFILE Public Archive
 
-A separate, static-first publishing application for CASEFILE. The research repository remains the source of truth; this application presents approved publication data.
+A separate, static-first publishing application for CASEFILE. Research files remain the source of truth; the public archive includes only dossiers that have passed the explicit publication gate.
 
-## Stack
+## Pinned toolchain
 
+- Node.js **26.15.1**, pinned in the repository-root and archive `.nvmrc` files.
+- Git **2.56.1**, recorded in `.git-version` and installed from source in GitHub Actions.
 - Astro 7.5.2, pinned exactly.
-- Node.js 22.23.4 minimum, matching the current Astro installation guidance.
-- Static output; no server, database, analytics, or runtime API required.
-- Native browser JavaScript and SVG for filtering and evidence relationships.
-- No UI framework or additional runtime dependencies.
+- npm dependencies are locked in `package-lock.json`.
 
 ## Run locally
 
+From `archive/`:
+
 ```sh
 nvm use
-npm install
+npm ci
 npm run dev
 ```
 
@@ -25,40 +26,40 @@ npm run build
 npm run preview
 ```
 
-The generated site is written to `dist/`. Deploy that directory to any static host that supports directory-based routes.
+The generated site is written to `dist/`.
 
 ## Editorial engine
 
 - Browser-only dossier editor at `/editor/`; content is not uploaded or saved to a server.
 - JSON Schema reference at `schemas/investigation.schema.json`.
-- Dependency-free command-line validator with cross-reference checks and a strict publication gate.
-- Node test suite for critical validation rules.
-- Version comparison report for changed dossiers.
-- Repeatable Markdown, CSV, and presentation-outline export scripts, plus print-ready report styling for browser PDF output.
-- Editorial workflow and approval checklist in `EDITORIAL_WORKFLOW.md`.
+- Dependency-free validator with stable identifier, duplicate ID, source, evidence, claim, chronology, and relationship checks.
+- Strict release validation that fails on warnings and errors.
+- Publication candidate gate: only explicitly non-fictional, human-approved `Approved` or `Published` dossiers can pass release validation.
+- Public archive filtering: only `Published`, `fictional: false`, `review.status: approved` records enter the generated website.
+- Pull request editorial checklist and GitHub Actions validation.
+- Version comparison and correction/history records.
+- Repeatable Markdown, CSV, and presentation-outline exports, plus print-ready report styling for browser PDF output.
 
-## Current scope
+## Publication workflow
 
-- Responsive archive landing page.
-- Search by title, identifier, summary, and topic.
-- Filters by topic and publication status.
-- Individual investigation pages.
-- Source, evidence, and claim registers.
-- Chronology and an accessible evidence-to-claim relationship diagram.
-- Downloadable Markdown and CSV dossier materials.
-- Version and corrections history.
-- Fictional DEMO-001 training dossier only.
+1. Create a dossier from `templates/investigation.template.json`.
+2. Work in `Draft`, `Researching`, or `In review`; these statuses never appear on the public site.
+3. Submit changes through a pull request and complete the editorial checklist.
+4. Record a reviewer, review date, and approval notes in the dossier only after human review.
+5. Set `fictional: false` and status `Approved` to pass the release gate.
+6. Set status `Published` and a publication date to include it in the public archive.
+7. On a push to `main`, GitHub Actions validates candidates, runs tests, builds the static site, and uploads the build as a workflow artifact.
 
-## Content model
+The workflow does not deploy to a public host or domain. Hosting remains intentionally unconfigured pending an explicit deployment decision.
 
-The initial content lives in `src/data/investigations/demo-001.json`. Keep the data model explicit and preserve stable identifiers. Add future cases as separate JSON files and register them in `src/data/investigations.ts`.
+## Current content
 
-Only publish material that has passed CASEFILE's research, editorial, legal, privacy, and safety review. The archive is a presentation layer, not a substitute for the source registers or review process.
+`DEMO-001` is a fictional training dossier. It remains in the repository for demonstrations and tests but is deliberately excluded from the public archive.
 
 ## Dependency policy
 
-Keep dependencies minimal. Update Astro only after checking its current stable release, Node compatibility, security advisories, and migration notes. Commit the generated package lockfile after installing dependencies in a Node-enabled environment; do not hand-author one.
+Keep dependencies minimal. Update Astro only after checking its current stable release, Node compatibility, security advisories, and migration notes. Commit the generated package lockfile after installing dependencies with the pinned Node.js/npm toolchain; do not hand-author it.
 
-## Deployment
+## Editorial and legal standard
 
-This project intentionally does not assume a hosting provider, custom domain, analytics vendor, or backend. Configure those only after the deployment target and privacy requirements have been selected.
+A passing script is not editorial, legal, or factual approval. Every consequential claim requires human scrutiny. Preserve provenance, limitations, uncertainty, correction history, privacy, and safety safeguards.

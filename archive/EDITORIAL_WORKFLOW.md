@@ -28,7 +28,7 @@ Warnings require human review. Automation cannot determine whether a source is t
 
 Open the archive's **Dossier editor** to author or inspect a JSON dossier locally. The editor uses the same `@casefile/validator` source module as the command-line package and refreshes diagnostics as the JSON changes.
 
-The diagnostics panel groups errors and warnings, displays stable diagnostic codes and suggested remediation, and links findings to the affected source, evidence, claim, event, or other register record in the record reference map. The publication-readiness panel applies the strict release gate to records marked `Approved` or `Published`. Drafts remain ineligible regardless of whether their structural checks pass.
+The diagnostics panel groups errors and warnings, displays stable diagnostic codes and suggested remediation. It links findings to the affected source, evidence, claim, event, or other register record in the record reference map.
 
 The editor is browser-only: it does not upload or persist dossier contents to a CASEFILE server. Download the JSON to keep a copy. A green validation result is not an editorial, legal, privacy, safety, or publication approval.
 

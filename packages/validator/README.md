@@ -68,8 +68,8 @@ After publication:
 
 ```sh
 npx --registry=https://npm.pkg.github.com @virtuewise/validator ./investigation.json
-npx @virtuewise/validator ./investigation.json --strict-publication
-npx @virtuewise/validator ./investigation.json --json
+npx --registry=https://npm.pkg.github.com @virtuewise/validator ./investigation.json --strict-publication
+npx --registry=https://npm.pkg.github.com @virtuewise/validator ./investigation.json --json
 ```
 
 The strict publication mode requires status `Approved` or `Published`, explicitly non-fictional content, completed reviewer metadata, a valid publication date, and zero validation warnings or errors.

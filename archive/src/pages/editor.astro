@@ -55,6 +55,77 @@ const starter = JSON.stringify(template, null, 2);
       </section>
     </aside>
   </section>
+  <section class="research-workspace" aria-labelledby="research-workspace-heading">
+    <div class="rule-heading"><h2 id="research-workspace-heading">Research workspace</h2><span class="results-count" id="autosave-status">Browser autosave ready</span></div>
+    <p class="small-note">Structured forms update the dossier JSON above. Drafts are stored only in this browser; nothing is uploaded to CASEFILE.</p>
+    <div class="research-progress">
+      <div><strong id="progress-sources">0</strong><span>Sources</span></div><div><strong id="progress-evidence">0</strong><span>Evidence</span></div><div><strong id="progress-claims">0</strong><span>Claims</span></div><div><strong id="progress-events">0</strong><span>Events</span></div><div><strong id="progress-links">0</strong><span>Links</span></div>
+    </div>
+    <div class="research-tabs" role="tablist" aria-label="Research workspace">
+      <button type="button" role="tab" aria-selected="true" aria-controls="research-sources" id="tab-sources" data-tab="sources">Sources</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="research-evidence" id="tab-evidence" data-tab="evidence">Evidence</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="research-claims" id="tab-claims" data-tab="claims">Claims</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="research-events" id="tab-events" data-tab="events">Chronology</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="research-relationships" id="tab-relationships" data-tab="relationships">Relationships</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="research-review" id="tab-review" data-tab="review">Review</button>
+    </div>
+    <section class="research-panel" id="research-sources" role="tabpanel" aria-labelledby="tab-sources">
+      <h3>Source register</h3><p class="small-note">Record where each source came from, how it was obtained and its limitations.</p>
+      <form class="record-form" data-record-form="sources">
+        <label>Stable ID<input name="id" required placeholder="CF-SRC-001" /></label><label>Title<input name="title" required /></label>
+        <label>Type<input name="type" required placeholder="Official record, interview, report…" /></label><label>Origin date<input name="originDate" placeholder="YYYY-MM-DD or approximate" /></label>
+        <label>Accessed date<input name="accessedDate" placeholder="YYYY-MM-DD" /></label><label>Public URL<input name="url" type="url" placeholder="https://" /></label>
+        <label class="wide">Provenance<textarea name="provenance" required rows="2"></textarea></label><label class="wide">Limitations<textarea name="limitations" rows="2"></textarea></label>
+        <button type="submit">Add source</button>
+      </form><div class="register-list" id="list-sources"></div>
+    </section>
+    <section class="research-panel" id="research-evidence" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+      <h3>Evidence register</h3><p class="small-note">Each evidence item must reference an existing source. Describe what it supports, not what you hope it proves.</p>
+      <form class="record-form" data-record-form="evidence">
+        <label>Stable ID<input name="id" required placeholder="CF-EV-001" /></label><label>Source<select name="sourceId" required></select></label>
+        <label class="wide">Description<textarea name="description" required rows="2"></textarea></label><label class="wide">What it supports<textarea name="supports" required rows="2"></textarea></label>
+        <label>Status<input name="status" required placeholder="Documented, reported, disputed…" /></label><label>Confidence<input name="confidence" placeholder="High, medium, low, not assessed" /></label>
+        <label class="wide">Notes / limitations<textarea name="notes" rows="2"></textarea></label><button type="submit">Add evidence</button>
+      </form><div class="register-list" id="list-evidence"></div>
+    </section>
+    <section class="research-panel" id="research-claims" role="tabpanel" aria-labelledby="tab-claims" hidden>
+      <h3>Claim assessment</h3><p class="small-note">Keep supporting and limiting evidence separate. Unsupported claims must remain clearly identified.</p>
+      <form class="record-form" data-record-form="claims">
+        <label>Stable ID<input name="id" required placeholder="CF-CLM-001" /></label><label>Claim type<input name="type" placeholder="Fact, allegation, inference…" /></label>
+        <label class="wide">Claim text<textarea name="text" required rows="2"></textarea></label><label>Supporting evidence<select name="supportingEvidence" multiple size="4"></select></label>
+        <label>Status<input name="status" required placeholder="Supported, disputed, unverified…" /></label><label class="wide">Limiting evidence<textarea name="limitingEvidence" rows="2"></textarea></label>
+        <label class="wide">Careful publication wording<textarea name="publicationWording" rows="2"></textarea></label><button type="submit">Add claim</button>
+      </form><div class="register-list" id="list-claims"></div>
+    </section>
+    <section class="research-panel" id="research-events" role="tabpanel" aria-labelledby="tab-events" hidden>
+      <h3>Chronology</h3><p class="small-note">Preserve the date precision in the source. Do not turn an approximate date into an exact one.</p>
+      <form class="record-form" data-record-form="events">
+        <label>Stable ID<input name="id" required placeholder="CF-EVT-001" /></label><label>Date / range<input name="date" required placeholder="YYYY, YYYY-MM or YYYY-MM-DD" /></label>
+        <label>Precision<input name="precision" required placeholder="Year, month, exact, approximate…" /></label><label>Event label<input name="label" required /></label>
+        <label>Source references<select name="sourceIds" multiple size="4"></select></label><label>Status<input name="status" placeholder="Documented, reported, disputed…" /></label>
+        <label class="wide">Notes<textarea name="notes" rows="2"></textarea></label><button type="submit">Add event</button>
+      </form><div class="register-list" id="list-events"></div>
+    </section>
+    <section class="research-panel" id="research-relationships" role="tabpanel" aria-labelledby="tab-relationships" hidden>
+      <h3>Evidence relationships</h3><p class="small-note">Connect source, evidence and claim IDs. A link records an analytical relationship; it is not independent proof.</p>
+      <form class="record-form" data-record-form="relationships">
+        <label>From record<select name="from" required></select></label><label>Relationship type<input name="type" required placeholder="supports, contradicts, qualifies…" /></label>
+        <label>To record<select name="to" required></select></label><button type="submit">Add relationship</button>
+      </form><div class="register-list" id="list-relationships"></div>
+    </section>
+    <section class="research-panel" id="research-review" role="tabpanel" aria-labelledby="tab-review" hidden>
+      <h3>Investigation progress and editorial review</h3>
+      <form id="review-form" class="record-form">
+        <label>Investigation status<select name="status"><option>Draft</option><option>Researching</option><option>In review</option><option>Approved</option><option>Published</option><option>Demonstration</option><option>Archived</option></select></label>
+        <label>Review status<select name="reviewStatus"><option value="not-reviewed">Not reviewed</option><option value="in-review">In review</option><option value="approved">Approved</option><option value="training-only">Training only</option></select></label>
+        <label>Reviewer identifier<input name="reviewer" placeholder="Use an appropriate non-sensitive identifier" /></label><label>Review date<input name="reviewedAt" type="date" /></label>
+        <label class="wide">Review notes<textarea name="notes" rows="3"></textarea></label><button type="submit">Update review metadata</button>
+      </form>
+      <div class="notice"><strong>HUMAN APPROVAL REQUIRED</strong>A status change does not establish accuracy, fairness, legality or safety. Publication still requires an authorized human decision.</div>
+    </section>
+    <div class="editor-actions"><button id="save-local" type="button">Save draft in this browser</button><button id="clear-local" type="button">Clear browser draft</button></div>
+    <p class="small-note" id="draft-message" aria-live="polite">Browser autosave is enabled after editing. Export JSON regularly for an independent backup.</p>
+  </section>
   <section class="record-reference-section" aria-labelledby="record-reference-heading">
     <div class="rule-heading"><h2 id="record-reference-heading">Record reference map</h2><span id="record-count" class="results-count">No records indexed</span></div>
     <p class="small-note">Validation findings link to the affected record below. This map is a navigation aid, not a substitute for inspecting the original source material.</p>
@@ -225,6 +296,150 @@ const starter = JSON.stringify(template, null, 2);
       }
       hasValidated = true;
     }
+
+    const draftKey = "casefile-research-draft-v1";
+    const autosaveStatus = document.querySelector("#autosave-status");
+    const draftMessage = document.querySelector("#draft-message");
+    let restoringDraft = false;
+    let autosaveTimer;
+
+    function formValues(form) {
+      const result = Object.fromEntries(new FormData(form).entries());
+      for (const select of form.querySelectorAll("select[multiple]")) result[select.name] = [...select.selectedOptions].map((option) => option.value);
+      return result;
+    }
+    function scheduleAutosave() {
+      if (restoringDraft) return;
+      clearTimeout(autosaveTimer);
+      autosaveStatus.textContent = "Saving locally…";
+      autosaveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(draftKey, editor.value);
+          autosaveStatus.textContent = "Saved in this browser";
+          draftMessage.textContent = "A local copy is saved on this device. Export JSON for a separate backup.";
+        } catch {
+          autosaveStatus.textContent = "Local save unavailable";
+          draftMessage.textContent = "Browser storage is unavailable or full. Download the JSON to keep your work.";
+        }
+      }, 500);
+    }
+    function option(value, label) {
+      const node = document.createElement("option");
+      node.value = value;
+      node.textContent = label || value;
+      return node;
+    }
+    function fillSelect(select, records, placeholder) {
+      const selected = new Set([...select.selectedOptions].map((item) => item.value));
+      select.replaceChildren();
+      if (placeholder) select.append(option("", placeholder));
+      for (const record of records) select.append(option(record.id, record.id + " — " + (record.title || record.label || record.text || record.description || "")));
+      for (const item of select.options) item.selected = selected.has(item.value);
+    }
+    function renderResearchWorkspace() {
+      let data;
+      try { data = parseDossier(); } catch { return; }
+      const fields = ["sources", "evidence", "claims", "events", "relationships"];
+      for (const field of fields) {
+        const records = Array.isArray(data[field]) ? data[field] : [];
+        const counter = document.querySelector("#progress-" + (field === "relationships" ? "links" : field));
+        if (counter) counter.textContent = records.length;
+        const list = document.querySelector("#list-" + field);
+        if (!list) continue;
+        list.replaceChildren();
+        if (!records.length) { appendText(list, "p", "No " + field + " recorded yet.", "diagnostic-empty"); continue; }
+        for (const record of records) {
+          const card = document.createElement("article");
+          card.className = "register-item";
+          const title = record.title || record.label || record.text || record.description || (record.from + " → " + record.to);
+          appendText(card, "strong", (record.id || "Link") + " — " + title);
+          const detail = record.provenance || record.supports || record.notes || record.type || record.date || "";
+          if (detail) appendText(card, "p", detail);
+          if (record.id) {
+            const remove = document.createElement("button");
+            remove.type = "button"; remove.className = "remove-record"; remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+              if (!window.confirm("Remove " + record.id + "? References to it may become invalid.")) return;
+              updateDossier((current) => { current[field] = current[field].filter((entry) => entry.id !== record.id); });
+            });
+            card.append(remove);
+          }
+          list.append(card);
+        }
+      }
+      fillSelect(document.querySelector('[name="sourceId"]'), data.sources || [], "Select a source");
+      fillSelect(document.querySelector('[name="supportingEvidence"]'), data.evidence || []);
+      fillSelect(document.querySelector('[name="sourceIds"]'), data.sources || []);
+      const all = [...(data.sources || []), ...(data.evidence || []), ...(data.claims || [])];
+      fillSelect(document.querySelector('[name="from"]'), all, "Select a record");
+      fillSelect(document.querySelector('[name="to"]'), all, "Select a record");
+      const form = document.querySelector("#review-form");
+      form.elements.status.value = data.status || "Draft";
+      form.elements.reviewStatus.value = data.review?.status || "not-reviewed";
+      form.elements.reviewer.value = data.review?.reviewer || "";
+      form.elements.reviewedAt.value = data.review?.reviewedAt || "";
+      form.elements.notes.value = data.review?.notes || "";
+    }
+    function updateDossier(mutator) {
+      try {
+        const data = parseDossier();
+        mutator(data);
+        editor.value = JSON.stringify(data, null, 2);
+        hasValidated = true;
+        validate();
+        renderResearchWorkspace();
+        scheduleAutosave();
+      } catch (error) {
+        draftMessage.textContent = error.message || "Could not update the dossier.";
+      }
+    }
+    for (const form of document.querySelectorAll("[data-record-form]")) {
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const collection = form.dataset.recordForm;
+        const record = formValues(form);
+        updateDossier((data) => {
+          data[collection] = Array.isArray(data[collection]) ? data[collection] : [];
+          if (collection !== "relationships" && data[collection].some((item) => item.id === record.id)) throw new Error("That stable ID already exists in this register.");
+          data[collection].push(record);
+        });
+        form.reset();
+        renderResearchWorkspace();
+      });
+    }
+    document.querySelector("#review-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const values = formValues(event.currentTarget);
+      updateDossier((data) => {
+        data.status = values.status;
+        data.review = { status: values.reviewStatus, reviewer: values.reviewer || null, reviewedAt: values.reviewedAt || null, notes: values.notes || "" };
+      });
+    });
+    for (const tab of document.querySelectorAll("[data-tab]")) tab.addEventListener("click", () => {
+      for (const button of document.querySelectorAll("[data-tab]")) {
+        const active = button === tab;
+        button.setAttribute("aria-selected", String(active));
+        document.querySelector("#research-" + button.dataset.tab).hidden = !active;
+      }
+    });
+    document.querySelector("#save-local").addEventListener("click", () => {
+      try { localStorage.setItem(draftKey, editor.value); autosaveStatus.textContent = "Saved in this browser"; draftMessage.textContent = "Draft saved locally on this device."; }
+      catch { draftMessage.textContent = "Could not save in browser storage. Download the JSON instead."; }
+    });
+    document.querySelector("#clear-local").addEventListener("click", () => {
+      if (!window.confirm("Delete the saved draft from this browser? The editor contents will remain.")) return;
+      localStorage.removeItem(draftKey); autosaveStatus.textContent = "Local draft cleared"; draftMessage.textContent = "Browser-stored copy cleared. Current editor contents remain.";
+    });
+    try {
+      const saved = localStorage.getItem(draftKey);
+      if (saved && window.confirm("A saved CASEFILE draft exists in this browser. Restore it?")) {
+        JSON.parse(saved); restoringDraft = true; editor.value = saved; restoringDraft = false;
+        autosaveStatus.textContent = "Restored browser draft"; draftMessage.textContent = "Previous local draft restored. Review it and export a backup.";
+      }
+    } catch { autosaveStatus.textContent = "Saved draft unavailable"; draftMessage.textContent = "A saved draft could not be read; the starter dossier remains loaded."; }
+    renderResearchWorkspace();
+    editor.addEventListener("input", scheduleAutosave);
 
     document.querySelector("#validate-json").addEventListener("click", validate);
     let validationTimer;

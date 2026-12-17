@@ -6,6 +6,13 @@ on:
     paths:
       - "archive/**"
       - ".github/workflows/astro.yml"
+      - ".nvmrc"
+      - ".git-version"
+      - ".tool-versions"
+      - "brand/tokens.css"
+      - "TOOLCHAIN.md"
+      - ".github/workflows/archive-build.yml"
+      - ".github/workflows/publish-archive.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,20 +35,21 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7.2.0
         with:
-          node-version-file: archive/.nvmrc
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: archive/package-lock.json
 
       - name: Verify toolchain
-        working-directory: archive
         run: |
           node --version
           npm --version
-          test "$(node --version)" = "v26.15.1"
+          test "$(node --version)" = "v$(cat .nvmrc)"
 
       - name: Configure GitHub Pages
         id: pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
+        with:
+          enablement: true
 
       - name: Install dependencies
         working-directory: archive
@@ -62,18 +70,21 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: archive/dist
 
   deploy:
     name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
-    runs-on: ubuntu-latest
     steps:
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v5.0.1

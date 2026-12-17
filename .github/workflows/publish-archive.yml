@@ -9,6 +9,9 @@ on:
       - ".git-version"
       - ".nvmrc"
       - "brand/tokens.css"
+      - ".tool-versions"
+      - "TOOLCHAIN.md"
+      - ".github/workflows/archive-build.yml"
   workflow_dispatch:
 
 permissions:

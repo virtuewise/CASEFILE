@@ -37,10 +37,13 @@ jobs:
           curl -fsSLO https://www.kernel.org/pub/software/scm/git/git-2.56.1.tar.gz
           tar -xzf git-2.56.1.tar.gz
           cd git-2.56.1
-          make prefix=/usr/local all
+          make -j2 prefix=/usr/local all
           sudo make prefix=/usr/local install
           hash -r
           test "$(git --version)" = "git version 2.56.1"
+      - name: Configure Git object format
+        run: git config --global init.defaultObjectFormat sha256
+        working-directory: .
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Verify repository Git pin

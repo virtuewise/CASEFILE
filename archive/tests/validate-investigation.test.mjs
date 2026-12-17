@@ -1,24 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const demo = new URL("../src/data/investigations/demo-001.json", import.meta.url);
-const validator = new URL("../scripts/validate-investigation.mjs", import.meta.url);
+const demo = fileURLToPath(new URL("../src/data/investigations/demo-001.json", import.meta.url));
+const validator = fileURLToPath(new URL("../scripts/validate-investigation.mjs", import.meta.url));
 const data = JSON.parse(await readFile(demo, "utf8"));
 
-function run(value, strict = false) {
-  const { writeFile, mkdtemp, rm } = awaitableFs;
-  return (async () => {
-    const dir = await mkdtemp(new URL("../../.casefile-test-", import.meta.url));
-    const file = new URL("case.json", dir.endsWith("/") ? dir : dir + "/");
-    try {
-      await writeFile(file, JSON.stringify(value));
-      return spawnSync(process.execPath, [validator.pathname, file.pathname, ...(strict ? ["--strict-publication"] : [])], { encoding: "utf8" });
-    } finally { await rm(dir, { recursive: true, force: true }); }
-  })();
+async function run(value, strict = false) {
+  const dir = await mkdtemp(join(tmpdir(), "casefile-test-"));
+  const file = join(dir, "case.json");
+  try {
+    await writeFile(file, JSON.stringify(value));
+    return spawnSync(process.execPath, [validator, file, ...(strict ? ["--strict-publication"] : [])], { encoding: "utf8" });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
-const awaitableFs = await import("node:fs/promises");
 
 test("fictional demonstration dossier passes structural validation", async () => {
   const result = await run(data);

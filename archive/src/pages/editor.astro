@@ -123,7 +123,15 @@ const starter = JSON.stringify(template, null, 2);
       </form>
       <div class="notice"><strong>HUMAN APPROVAL REQUIRED</strong>A status change does not establish accuracy, fairness, legality or safety. Publication still requires an authorized human decision.</div>
     </section>
-    <div class="editor-actions"><button id="save-local" type="button">Save draft in this browser</button><button id="clear-local" type="button">Clear browser draft</button></div>
+    <div class="editor-actions"><button id="save-local" type="button">Save draft in this browser</button><button id="clear-local" type="button">Clear browser draft and history</button></div>
+    <div class="revision-history">
+      <label for="revision-select">Local revision history</label>
+      <div class="editor-actions">
+        <select id="revision-select" aria-label="Saved local revisions"><option value="">No saved revisions yet</option></select>
+        <button id="restore-revision" type="button" disabled>Restore selected revision</button>
+      </div>
+      <p class="small-note">Up to 15 recent valid JSON revisions are retained in this browser only. Download independent backups for long-term preservation.</p>
+    </div>
     <p class="small-note" id="draft-message" aria-live="polite">Browser autosave is enabled after editing. Export JSON regularly for an independent backup.</p>
   </section>
   <section class="record-reference-section" aria-labelledby="record-reference-heading">
@@ -298,10 +306,51 @@ const starter = JSON.stringify(template, null, 2);
     }
 
     const draftKey = "casefile-research-draft-v1";
+    const revisionKey = "casefile-research-revisions-v1";
     const autosaveStatus = document.querySelector("#autosave-status");
     const draftMessage = document.querySelector("#draft-message");
+    const revisionSelect = document.querySelector("#revision-select");
+    const restoreRevisionButton = document.querySelector("#restore-revision");
     let restoringDraft = false;
     let autosaveTimer;
+
+    function readRevisions() {
+      try {
+        const revisions = JSON.parse(localStorage.getItem(revisionKey) || "[]");
+        return Array.isArray(revisions) ? revisions.filter((item) => item && typeof item.content === "string") : [];
+      } catch { return []; }
+    }
+    function renderRevisionHistory() {
+      const revisions = readRevisions();
+      const selected = revisionSelect.value;
+      revisionSelect.replaceChildren();
+      if (!revisions.length) revisionSelect.append(option("", "No saved revisions yet"));
+      revisions.forEach((revision, index) => {
+        const date = new Date(revision.savedAt);
+        const timestamp = Number.isNaN(date.getTime()) ? "Unknown date" : date.toLocaleString();
+        const title = revision.title || revision.id || "Untitled dossier";
+        revisionSelect.append(option(String(index), timestamp + " — " + title));
+      });
+      revisionSelect.value = revisions.some((item, index) => String(index) === selected) ? selected : "";
+      restoreRevisionButton.disabled = !revisions.length || revisionSelect.value === "";
+    }
+    function saveRevisionSnapshot(content) {
+      try {
+        const dossier = JSON.parse(content);
+        const revisions = readRevisions();
+        if (revisions[0]?.content === content) return;
+        revisions.unshift({
+          savedAt: new Date().toISOString(),
+          id: dossier.id || "",
+          title: dossier.title || "",
+          content
+        });
+        localStorage.setItem(revisionKey, JSON.stringify(revisions.slice(0, 15)));
+        renderRevisionHistory();
+      } catch {
+        // Invalid JSON remains in the working draft but is not promoted to a recoverable revision.
+      }
+    }
 
     function formValues(form) {
       const result = Object.fromEntries(new FormData(form).entries());
@@ -315,6 +364,7 @@ const starter = JSON.stringify(template, null, 2);
       autosaveTimer = setTimeout(() => {
         try {
           localStorage.setItem(draftKey, editor.value);
+          saveRevisionSnapshot(editor.value);
           autosaveStatus.textContent = "Saved in this browser";
           draftMessage.textContent = "A local copy is saved on this device. Export JSON for a separate backup.";
         } catch {
@@ -491,13 +541,29 @@ const starter = JSON.stringify(template, null, 2);
       }
     });
     document.querySelector("#save-local").addEventListener("click", () => {
-      try { localStorage.setItem(draftKey, editor.value); autosaveStatus.textContent = "Saved in this browser"; draftMessage.textContent = "Draft saved locally on this device."; }
+      try { localStorage.setItem(draftKey, editor.value); saveRevisionSnapshot(editor.value); autosaveStatus.textContent = "Saved in this browser"; draftMessage.textContent = "Draft and valid JSON revision saved locally on this device."; }
       catch { draftMessage.textContent = "Could not save in browser storage. Download the JSON instead."; }
     });
     document.querySelector("#clear-local").addEventListener("click", () => {
       if (!window.confirm("Delete the saved draft from this browser? The editor contents will remain.")) return;
-      localStorage.removeItem(draftKey); autosaveStatus.textContent = "Local draft cleared"; draftMessage.textContent = "Browser-stored copy cleared. Current editor contents remain.";
+      localStorage.removeItem(draftKey); localStorage.removeItem(revisionKey); renderRevisionHistory(); autosaveStatus.textContent = "Local draft and history cleared"; draftMessage.textContent = "Browser-stored draft and revision history cleared. Current editor contents remain.";
     });
+    revisionSelect.addEventListener("change", () => {
+      restoreRevisionButton.disabled = revisionSelect.value === "";
+    });
+    restoreRevisionButton.addEventListener("click", () => {
+      const index = Number(revisionSelect.value);
+      const revision = readRevisions()[index];
+      if (!revision || !window.confirm("Restore this saved revision? Current editor contents will be replaced.")) return;
+      editor.value = revision.content;
+      validate();
+      renderResearchWorkspace();
+      localStorage.setItem(draftKey, editor.value);
+      autosaveStatus.textContent = "Revision restored";
+      draftMessage.textContent = "A previous revision was restored. Export JSON to preserve a separate backup.";
+      renderRevisionHistory();
+    });
+    renderRevisionHistory();
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved && window.confirm("A saved CASEFILE draft exists in this browser. Restore it?")) {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://casefile.invalid/schemas/investigation.schema.json",
+  "$id": "urn:casefile:schema:investigation:1.0",
   "title": "CASEFILE Investigation",
   "description": "Structured publication record. Automated schema validation does not constitute editorial approval.",
   "type": "object",

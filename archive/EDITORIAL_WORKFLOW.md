@@ -30,9 +30,11 @@ Open the archive's **Dossier editor** to author or inspect a JSON dossier locall
 
 The diagnostics panel groups errors and warnings, displays stable diagnostic codes and suggested remediation. It links findings to the affected source, evidence, claim, event, or other register record in the record reference map.
 
-The editor is browser-only: it does not upload or persist dossier contents to a CASEFILE server. Download the JSON to keep a copy. A green validation result is not an editorial, legal, privacy, safety, or publication approval.
+The editor is browser-only: it does not upload dossier contents to a CASEFILE server. It can autosave a working draft in the browser's local storage on that device; use the explicit clear control on shared devices and export JSON regularly for an independent backup. Browser storage is not encrypted case management and should not hold confidential, private, privileged, or unlawfully obtained material. A green validation result is not an editorial, legal, privacy, safety, or publication approval.
 
-## 3. Editorial review
+The Research workspace provides structured forms for source, evidence, claim, event, and relationship records. Evidence records reference source IDs; claims can reference supporting evidence IDs; chronology entries can reference source IDs; relationship records connect existing source, evidence, and claim IDs. The Review panel updates status and review metadata but does not grant publication authorization.
+
+## 4. Editorial review
 
 Move the record to `In review`. Review source authenticity and provenance, independent corroboration, consequential claims and limiting evidence, distinctions between facts and allegations, privacy, safety, defamation, copyright, accessibility, visual accuracy, and unresolved questions.
 
@@ -49,7 +51,7 @@ The reviewer records approval only after completing human review:
 
 Keep reviewer identity details appropriate to the project's privacy policy.
 
-## 4. Release gate
+## 5. Release gate
 
 For a real investigation, set `fictional: false`, status `Approved` or `Published`, provide a publication date, and complete the review object. Run:
 
@@ -61,11 +63,11 @@ This checks every JSON dossier in the investigations directory. Non-approved dra
 
 The generated public archive applies a second independent filter: only `Published` dossiers with `fictional: false`, `review.status: approved`, and a publication date are rendered. The fictional `DEMO-001` remains excluded.
 
-## 5. Pull request review
+## 6. Pull request review
 
 Submit dossier changes through a GitHub pull request. Complete the repository pull request template, including evidence, editorial, legal, privacy, safety, and correction checks. Automated CI is a gate, not a substitute for reviewer judgement. Repository administrators should configure branch protection to require successful checks and human review before merging.
 
-## 6. Compare and record changes
+## 7. Compare and record changes
 
 Before changing a published dossier:
 
@@ -75,7 +77,7 @@ npm run compare -- previous.json current.json
 
 Review the report. For material changes, increment the version, update the date, and add a correction/history entry recording what changed, why, and whether conclusions were affected. Never silently overwrite a published finding.
 
-## 7. Export publication materials
+## 8. Export publication materials
 
 ```sh
 npm run export -- src/data/investigations/<case>.json ./exports

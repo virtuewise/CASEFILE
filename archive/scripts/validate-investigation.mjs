@@ -44,12 +44,11 @@ const registries = [
 ];
 const allIds = new Map();
 for (const [name, key] of registries) {
-  const seen = new Set();
   for (const [index, item] of data[name].entries()) {
     const id = item?.[key];
     if (typeof id !== "string" || !idPattern.test(id)) errors.push(`${name}[${index}] has missing or malformed stable identifier`);
-    else if (seen.has(id)) errors.push(`Duplicate identifier in ${name}: ${id}`);
-    else { seen.add(id); allIds.set(id, name); }
+    else if (allIds.has(id)) errors.push(`Duplicate identifier across registers: ${id} (${allIds.get(id)} and ${name})`);
+    else allIds.set(id, name);
   }
 }
 const sourceIds = new Set(data.sources.map((x) => x?.id).filter(Boolean));

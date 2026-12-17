@@ -1,0 +1,102 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import template from "../templates/investigation.template.json";
+import "../styles/global.css";
+const starter = JSON.stringify(template, null, 2);
+---
+<BaseLayout title="Dossier editor" description="A local browser-only structured investigation authoring tool.">
+  <section class="hero">
+    <span class="eyebrow">Editorial tools / Local authoring</span>
+    <h1>Build a dossier.</h1>
+    <p>Draft and validate structured investigation data in your browser. Your work stays in this browser session until you download it. Nothing is uploaded or saved to a CASEFILE server.</p>
+  </section>
+  <div class="notice"><strong>LOCAL TOOL — NOT A PUBLICATION APPROVAL</strong>This editor performs basic structural checks only. Run the command-line validator and complete independent editorial, legal, privacy, and safety review before publication. Do not paste confidential, private, or unlawfully obtained material here.</div>
+  <div class="field"><label for="dossier-json">Investigation JSON</label><textarea id="dossier-json" rows="24" spellcheck="false" style="width:100%;font: .82rem/1.5 var(--cf-font-mono);padding:1rem;border:1px solid #9b9a91;background:#fffdf8;color:var(--cf-ink);">{starter}</textarea></div>
+  <div style="display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0">
+    <button id="validate-json" type="button">Validate dossier</button>
+    <button id="download-json" type="button">Download JSON</button>
+    <button id="reset-json" type="button">Load blank template</button>
+    <label class="button-like" for="upload-json">Open JSON file</label><input id="upload-json" type="file" accept="application/json,.json" hidden />
+  </div>
+  <div id="validation-result" class="notice" aria-live="polite" role="status">Ready. Validate your dossier to check its structure and cross-references.</div>
+  <p class="small-note">The local editor does not verify the truth of sources, legal rights, public interest, or whether a claim is fair. Those remain human responsibilities.</p>
+  <style>
+    button,.button-like { display:inline-flex;align-items:center;justify-content:center;min-height:2.8rem;padding:.6rem .9rem;border:1px solid var(--cf-ink);border-radius:2px;background:var(--cf-ink);color:white;font-weight:650;cursor:pointer;text-decoration:none }
+    button:hover,.button-like:hover { background:var(--cf-evidence);border-color:var(--cf-evidence) }
+    #validation-result[data-state="error"] { border-left-color:#b64a35 }
+    #validation-result[data-state="success"] { border-left-color:#236b63 }
+    #validation-result ul { margin:.5rem 0 0;padding-left:1.2rem }
+  </style>
+  <script define:vars={{ starter }}>
+    const editor = document.querySelector("#dossier-json");
+    const result = document.querySelector("#validation-result");
+    const parse = () => JSON.parse(editor.value);
+    const arrays = ["sources","evidence","claims","events","relationships","history","corrections","downloads","scope","exclusions","limitations"];
+    function validate() {
+      const errors = [];
+      const warnings = [];
+      let dossier;
+      try { dossier = parse(); } catch (error) { return { errors: ["Invalid JSON: " + error.message], warnings }; }
+      for (const field of ["id","slug","title","status","topic","version","summary","finding"]) if (typeof dossier[field] !== "string" || !dossier[field].trim()) errors.push("Missing required field: " + field);
+      for (const field of arrays) if (!Array.isArray(dossier[field])) errors.push(field + " must be an array");
+      if (errors.length) return { errors, warnings };
+      const sources = new Set(dossier.sources.map(x => x.id));
+      const evidence = new Set(dossier.evidence.map(x => x.id));
+      const all = new Set([...sources, ...evidence, ...dossier.claims.map(x => x.id), ...dossier.events.map(x => x.id)]);
+      const seen = new Set();
+      for (const field of ["sources","evidence","claims","events"]) for (const row of dossier[field]) {
+        if (!row.id) errors.push(field + " contains a record without an ID");
+        else if (seen.has(row.id)) errors.push("Duplicate ID: " + row.id);
+        else seen.add(row.id);
+      }
+      for (const row of dossier.evidence) if (!sources.has(row.sourceId)) errors.push(row.id + " references unknown source " + row.sourceId);
+      for (const row of dossier.claims) {
+        if (!Array.isArray(row.supportingEvidence)) errors.push(row.id + " must include supportingEvidence array");
+        else {
+          for (const id of row.supportingEvidence) if (!evidence.has(id)) errors.push(row.id + " references unknown evidence " + id);
+          if (!row.supportingEvidence.length && !/not supported|unsupported|rejected/i.test(row.status || "")) warnings.push(row.id + " has no supporting evidence");
+        }
+      }
+      for (const row of dossier.events) for (const id of row.sourceIds || []) if (!sources.has(id)) errors.push(row.id + " references unknown source " + id);
+      for (const row of dossier.relationships) if (!all.has(row.from) || !all.has(row.to)) errors.push("Relationship has an unknown endpoint: " + row.from + " → " + row.to);
+      if (!dossier.limitations.length) warnings.push("No limitations are recorded");
+      if (!dossier.history.length) warnings.push("No version history is recorded");
+      if (["Approved","Published"].includes(dossier.status)) {
+        if (dossier.review?.status !== "approved" || !dossier.review?.reviewer || !dossier.review?.reviewedAt) errors.push("Approved/Published dossiers require reviewer, reviewedAt, and review.status='approved'");
+        if (!dossier.published) errors.push("Approved/Published dossiers require a publication date");
+      }
+      return { errors, warnings };
+    }
+    document.querySelector("#validate-json").addEventListener("click", () => {
+      const { errors, warnings } = validate();
+      result.dataset.state = errors.length ? "error" : "success";
+      result.replaceChildren();
+      const heading = document.createElement("strong");
+      heading.textContent = errors.length ? "Validation failed" : warnings.length ? "Structure valid — review warnings" : "Structural checks passed";
+      result.append(heading);
+      const list = document.createElement("ul");
+      for (const message of [...errors.map(x => "ERROR: " + x), ...warnings.map(x => "WARNING: " + x)]) {
+        const li = document.createElement("li"); li.textContent = message; list.append(li);
+      }
+      if (errors.length || warnings.length) result.append(list);
+      else { const p = document.createElement("p"); p.textContent = "No structural errors or warnings detected. This is not editorial approval."; result.append(p); }
+    });
+    document.querySelector("#download-json").addEventListener("click", () => {
+      try {
+        const data = parse();
+        const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = (data.id || "casefile-dossier") + ".json"; a.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        result.dataset.state = "error"; result.textContent = "Cannot download: " + error.message;
+      }
+    });
+    document.querySelector("#reset-json").addEventListener("click", () => { editor.value = starter; result.textContent = "Blank template loaded."; });
+    document.querySelector("#upload-json").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (file) editor.value = await file.text();
+    });
+  </script>
+</BaseLayout>

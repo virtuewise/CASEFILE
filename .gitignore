@@ -1,0 +1,31 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temporary and working files
+*.tmp
+*.temp
+*.log
+.cache/
+.tmp/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*
+secrets*
+
+# Private or sensitive working material — do not commit
+private/
+sensitive/
+raw-personal-data/

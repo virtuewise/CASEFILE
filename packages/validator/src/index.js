@@ -6,7 +6,9 @@ const idPattern = /^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
 function isISODate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
@@ -61,7 +63,19 @@ export function validateInvestigation(data, options = {}) {
   for (const source of data.sources) {
     if (!source?.title) errors.push((source?.id ?? "Source") + " is missing a title");
     if (!source?.provenance) warnings.push((source?.id ?? "Source") + " has no provenance description");
-    if (source?.url && !/^https?:\/\//i.test(source.url)) errors.push(source.id + ": source URL must use http or https");
+    if (source?.url !== undefined && source.url !== null && source.url !== "") {
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(source.url);
+      } catch {
+        errors.push((source?.id ?? "Source") + ": source URL must be a valid absolute URL");
+      }
+      if (parsedUrl && !["http:", "https:"].includes(parsedUrl.protocol)) {
+        errors.push((source?.id ?? "Source") + ": source URL must use http or https");
+      } else if (parsedUrl && !parsedUrl.hostname) {
+        errors.push((source?.id ?? "Source") + ": source URL must include a hostname");
+      }
+    }
   }
   for (const item of data.evidence) {
     if (!sourceIds.has(item?.sourceId)) errors.push((item?.id ?? "Evidence") + ": sourceId does not resolve to a source (" + item?.sourceId + ")");

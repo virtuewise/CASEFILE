@@ -21,16 +21,17 @@ Use the mark alone only where the CASEFILE name is already visible.
 
 ## Color system
 
-| Token | Hex | Role |
+| Token | Hex      | Role                      |
+| ----- | -------- | ------------------------- |
 |---|---|---|
 | Ink | `#111820` | Primary text, dark surfaces |
-| Paper | `#F4F1E9` | Main light canvas |
+| Paper | `#F4F1E9` | Main light canvas          |
 | Archive | `#D9D3C6` | Rules, secondary surfaces |
-| Signal | `#B64A35` | Primary accent, warnings |
+| Signal | `#B64A35` | Primary accent, warnings   |
 | Evidence | `#236B63` | Verified / documented evidence |
 | Reported | `#9A6A22` | Reported / attributed material |
-| Unknown | `#66717C` | Unresolved / unknown |
-| White | `#FFFFFF` | Reverse type and cards |
+| Unknown | `#66717C` | Unresolved / unknown        |
+| White | `#FFFFFF` | Reverse type and cards     |
 
 Color is never the sole carrier of meaning. Always pair status colors with text labels or symbols. Check contrast for each actual foreground/background pairing.
 

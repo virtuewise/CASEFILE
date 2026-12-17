@@ -1,0 +1,38 @@
+{
+  "id": "CF-YYYY-001",
+  "slug": "replace-with-lowercase-hyphenated-slug",
+  "title": "Investigation title",
+  "subtitle": "A concise, factual subtitle",
+  "status": "Draft",
+  "topic": "Topic",
+  "published": null,
+  "updated": "YYYY-MM-DD",
+  "version": "0.1.0",
+  "fictional": false,
+  "summary": "A concise summary of the research question and current state.",
+  "finding": "State only what the current evidence supports. Use 'No finding yet' while drafting.",
+  "scope": [],
+  "exclusions": [],
+  "limitations": [],
+  "review": {
+    "status": "not-reviewed",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": ""
+  },
+  "sources": [],
+  "evidence": [],
+  "claims": [],
+  "events": [],
+  "relationships": [],
+  "history": [
+    {
+      "version": "0.1.0",
+      "date": "YYYY-MM-DD",
+      "type": "Initial draft",
+      "detail": "Draft created; not approved for publication."
+    }
+  ],
+  "corrections": [],
+  "downloads": []
+}

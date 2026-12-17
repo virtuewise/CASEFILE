@@ -1,0 +1,40 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - automation
+
+  - package-ecosystem: npm
+    directory: /archive
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:15"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - javascript
+
+  - package-ecosystem: npm
+    directory: /packages/validator
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:30"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - javascript

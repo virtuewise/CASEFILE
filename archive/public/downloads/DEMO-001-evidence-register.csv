@@ -1,0 +1,5 @@
+evidence_id,source_id,description,what_it_supports,status,confidence,notes
+DEMO-001-EV-001,DEMO-001-SRC-001,Photograph date described as circa 1984,Approximate creation period,DOCUMENTED,Medium,Mock note only; date is approximate
+DEMO-001-EV-002,DEMO-001-SRC-002,Scan completion recorded as 2021-06-14,Digitization event date,DOCUMENTED,High,Mock log only
+DEMO-001-EV-003,DEMO-001-SRC-003,Catalogue import recorded as 2023-02-03,Catalogue import event date,DOCUMENTED,High,Mock export only
+DEMO-001-EV-004,DEMO-001-SRC-004,Legacy record_date field mapped to catalogue_import_date,Field mapping explanation,DOCUMENTED,Medium,Mock migration note; not independently corroborated

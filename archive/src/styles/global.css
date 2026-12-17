@@ -161,3 +161,7 @@ button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-s
 @media (width <= 900px) { .editor-workspace { grid-template-columns:1fr; } }
 
 @media (width <= 560px) { .record-reference-map { grid-template-columns:1fr; } .diagnostics-heading { flex-direction:column; } }
+
+.case-actions { margin-top: 1rem; }
+.case-actions button { border: 1px solid var(--cf-ink); border-radius: 2px; background: var(--cf-ink); color: var(--cf-paper); padding: .65rem .9rem; cursor: pointer; }
+.case-actions button:hover { background: var(--cf-evidence); }

@@ -70,7 +70,7 @@ for (const claim of data.claims) {
   if (!Array.isArray(claim.supportingEvidence)) { errors.push(`${claim.id}: supportingEvidence must be an array`); continue; }
   for (const evidenceId of claim.supportingEvidence) if (!evidenceIds.has(evidenceId)) errors.push(`${claim.id}: unknown supporting evidence ${evidenceId}`);
   if (claim.supportingEvidence.length === 0 && !/not supported|unsupported|rejected/i.test(claim.status ?? "")) warnings.push(`${claim.id}: no supporting evidence is linked; review whether this claim is publishable`);
-  if (/supported|verified|documented/i.test(claim.status ?? "") && claim.supportingEvidence.length === 0) errors.push(`${claim.id}: claim is marked supported but has no supporting evidence`);
+  if (/\b(supported|verified|documented)\b/i.test(claim.status ?? "") && !/not supported|unsupported|not verified|not documented/i.test(claim.status ?? "") && claim.supportingEvidence.length === 0) errors.push(`${claim.id}: claim is marked supported but has no supporting evidence`);
 }
 for (const event of data.events) {
   for (const sourceId of event.sourceIds ?? []) if (!sourceIds.has(sourceId)) errors.push(`${event.id}: unknown source reference ${sourceId}`);

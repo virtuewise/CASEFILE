@@ -1,4 +1,4 @@
-name: Publish validator to npm
+name: Publish validator to GitHub Packages
 
 on:
   push:
@@ -7,11 +7,10 @@ on:
 
 permissions:
   contents: read
-  id-token: write
+  packages: write
 
 jobs:
   publish:
-    if: vars.NPM_PUBLISH_ENABLED == 'true'
     name: Test and publish validator
     runs-on: ubuntu-latest
     steps:
@@ -22,7 +21,8 @@ jobs:
         uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
-          registry-url: https://registry.npmjs.org
+          registry-url: https://npm.pkg.github.com
+          scope: "@virtuewise"
 
       - name: Verify Node.js version
         run: |
@@ -41,6 +41,12 @@ jobs:
         working-directory: packages/validator
         run: npm test
 
-      - name: Publish with provenance
+      - name: Verify package contents
         working-directory: packages/validator
-        run: npm publish --access public --provenance
+        run: npm pack --dry-run
+
+      - name: Publish to GitHub Packages
+        working-directory: packages/validator
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish

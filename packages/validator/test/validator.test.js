@@ -176,3 +176,25 @@ test("diagnostic codes are unique within a validation result", () => {
   const result = validateInvestigation(changed);
   assert.equal(result.diagnostics.filter((item) => item.code === "UPDATED_DATE_INVALID").length, 1);
 });
+
+test("unknown counter-evidence references are rejected", () => {
+  const changed = structuredClone(demo);
+  changed.claims[0].contradictingEvidence = ["DEMO-001-EV-999"];
+  const result = validateInvestigation(changed);
+  assert.equal(result.valid, false);
+  assert.ok(result.diagnostics.some((item) => item.code === "CLAIM_COUNTER_EVIDENCE_REFERENCE_UNKNOWN"));
+});
+
+test("evidence cannot silently occupy supporting and contradicting roles", () => {
+  const changed = structuredClone(demo);
+  changed.claims[0].contradictingEvidence = [changed.claims[0].supportingEvidence[0]];
+  const result = validateInvestigation(changed);
+  assert.ok(result.warnings.some((message) => message.includes("classified as both supporting and contradicting")));
+});
+
+test("claims without counter-evidence arrays remain backward compatible", () => {
+  const changed = structuredClone(demo);
+  delete changed.claims[0].contradictingEvidence;
+  const result = validateInvestigation(changed);
+  assert.equal(result.valid, true, result.errors.join("\\n"));
+});

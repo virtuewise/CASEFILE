@@ -80,16 +80,24 @@ The JSON Schema Draft 2020-12 document is available as the `@virtuewise/validato
 
 ## Validation scope and limits
 
-Checks include required fields, allowed statuses, stable identifiers, duplicate IDs across source/evidence/claim/event registers, source URLs and provenance, evidence-to-source references, claim-to-evidence references, event source references, relationship endpoints, corrections, and review/publication metadata. Each finding includes a stable diagnostic code, severity, affected record ID where available, and actionable remediation guidance. Calendar dates are checked rather than merely matching a date-shaped string.
+Checks include required fields, allowed statuses, stable identifiers, and duplicate IDs across registers. It also checks source URLs and provenance, evidence-to-source references, claim-to-evidence references, event source references, relationship endpoints, corrections, and review/publication metadata. Each finding includes a stable diagnostic code, severity, affected record ID where available, and actionable remediation guidance. Calendar dates are validated, not merely matched against a date-shaped string.
 
 A successful result is not fact-checking, legal advice, a safety review, or editorial approval. Human reviewers remain responsible for source authenticity, corroboration, fairness, privacy, defamation, copyright, and public-interest decisions.
 
 ## Versioning and publishing
 
-This package follows semantic versioning. Releases are created from tags named `validator-vX.Y.Z`. The GitHub Actions release workflow publishes to the GitHub npm registry at `https://npm.pkg.github.com` using the repository-scoped `GITHUB_TOKEN`; no npmjs.com account or npm publishing token is required.
+This package follows semantic versioning. Releases use tags named `validator-vX.Y.Z`.
 
-The package is scoped to `@virtuewise`, matching the GitHub account that owns the repository. The first publication may create the package with private visibility. Review the package's settings on GitHub and explicitly change visibility to public if public installation is intended. GitHub Packages consumers authenticate with a personal access token (classic) that has `read:packages`.
+The GitHub Actions release workflow publishes to the GitHub npm registry at
+`https://npm.pkg.github.com` using the repository-scoped `GITHUB_TOKEN`. No
+npmjs.com account or npm publishing token is required.
+
+The package is scoped to `@virtuewise`, matching the GitHub account that owns
+the repository. The first publication may create the package with private
+visibility. Change its GitHub package settings to public if public installation
+is intended. Consumers authenticate with a personal access token (classic)
+that has `read:packages`.
 
 The package is currently marked `UNLICENSED`; publication does not grant third parties permission to reuse, modify, or redistribute its code. Choose and add an appropriate license before inviting external contributions or reuse.
 
-Repository: https://github.com/virtuewise/CASEFILE
+Repository: [virtuewise/CASEFILE](https://github.com/virtuewise/CASEFILE)

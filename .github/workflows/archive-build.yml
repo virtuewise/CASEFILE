@@ -25,11 +25,17 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: archive/.nvmrc
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Validate demonstration dossier
+        run: npm run validate -- src/data/investigations/demo-001.json
+      - name: Run editorial engine tests
+        run: npm test
       - name: Build static archive
         run: npm run build

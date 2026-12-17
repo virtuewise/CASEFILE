@@ -56,6 +56,23 @@ test("approved dossiers require non-fictional and complete review metadata", () 
   assert.deepEqual(issues, []);
 });
 
+test("invalid calendar dates are rejected", () => {
+  const changed = structuredClone(demo);
+  changed.updated = "2026-02-30";
+  const result = validateInvestigation(changed);
+  assert.ok(result.errors.some((message) => message.includes("updated must be a valid ISO date")));
+});
+
+test("invalid review and publication dates disqualify a release candidate", () => {
+  const issues = releaseEligibilityIssues({
+    status: "Approved",
+    fictional: false,
+    published: "2026-13-01",
+    review: { status: "approved", reviewer: "editor-01", reviewedAt: "2026-02-30" }
+  });
+  assert.equal(issues.length, 2);
+});
+
 test("publication candidate enforces strict dossier checks", () => {
   const changed = structuredClone(demo);
   changed.status = "Published";

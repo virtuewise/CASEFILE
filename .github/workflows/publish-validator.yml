@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   publish:
+    if: vars.NPM_PUBLISH_ENABLED == 'true'
     name: Test and publish validator
     runs-on: ubuntu-latest
     steps:

@@ -35,7 +35,7 @@ Every published case should include, where applicable:
 9. **Limitations and open questions** — gaps, contradictions, and unresolved points.
 10. **Change log** — corrections and material updates.
 
-Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md). See the [fictional end-to-end demonstration dossier](examples/README.md), the [visual identity system](brand/README.md) and [production system](production/README.md) for the design language, evidence-board and chronology masters, presentation outline, and documentary-video graphics specification.
+Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md). See the [fictional end-to-end demonstration dossier](examples/README.md), the [visual identity system](brand/README.md), [production system](production/README.md), and [public archive and editorial publishing workflow](archive/README.md). The pinned Node.js and Git versions are documented in [TOOLCHAIN.md](TOOLCHAIN.md). The [visual identity system](brand/README.md) and [production system](production/README.md) for the design language, evidence-board and chronology masters, presentation outline, and documentary-video graphics specification.
 
 ## Evidence language
 

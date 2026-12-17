@@ -8,6 +8,7 @@ on:
       - ".github/workflows/publish-archive.yml"
       - ".git-version"
       - ".nvmrc"
+      - "brand/tokens.css"
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { validateInvestigation, validatePublicationCandidate, releaseEligibilityIssues } from "../src/index.js";
+
+const demoUrl = new URL("../../../archive/src/data/investigations/demo-001.json", import.meta.url);
+const demo = JSON.parse(await readFile(demoUrl, "utf8"));
+
+test("fictional training dossier passes structural validation", () => {
+  const result = validateInvestigation(demo);
+  assert.equal(result.valid, true, result.errors.join("\\n"));
+});
+
+test("unknown evidence references are rejected", () => {
+  const changed = structuredClone(demo);
+  changed.claims[0].supportingEvidence.push("DEMO-001-EV-999");
+  const result = validateInvestigation(changed);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((message) => message.includes("unknown supporting evidence")));
+});
+
+test("duplicate identifiers across registers are rejected", () => {
+  const changed = structuredClone(demo);
+  changed.evidence[0].id = changed.sources[0].id;
+  const result = validateInvestigation(changed);
+  assert.ok(result.errors.some((message) => message.includes("Duplicate identifier")));
+});
+
+test("supported claim without evidence is rejected", () => {
+  const changed = structuredClone(demo);
+  changed.claims[0].supportingEvidence = [];
+  changed.claims[0].status = "verified";
+  const result = validateInvestigation(changed);
+  assert.ok(result.errors.some((message) => message.includes("marked supported")));
+});
+
+test("strict publication rejects training dossiers", () => {
+  const result = validateInvestigation(demo, { strictPublication: true });
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((message) => message.includes("requires status Approved or Published")));
+});
+
+test("drafts are skipped by publication candidate validation", () => {
+  const result = validatePublicationCandidate({ status: "Draft", fictional: true });
+  assert.equal(result.skipped, true);
+  assert.equal(result.eligible, false);
+});
+
+test("approved dossiers require non-fictional and complete review metadata", () => {
+  const issues = releaseEligibilityIssues({
+    status: "Approved",
+    fictional: false,
+    published: "2026-12-17",
+    review: { status: "approved", reviewer: "editor-01", reviewedAt: "2026-12-17" }
+  });
+  assert.deepEqual(issues, []);
+});
+
+test("publication candidate enforces strict dossier checks", () => {
+  const changed = structuredClone(demo);
+  changed.status = "Published";
+  changed.fictional = false;
+  changed.published = "2026-12-17";
+  changed.review = { status: "approved", reviewer: "editor-01", reviewedAt: "2026-12-17" };
+  const result = validatePublicationCandidate(changed);
+  assert.equal(result.eligible, true, result.errors.join("\\n"));
+});

@@ -24,6 +24,14 @@ The validator checks required fields, stable identifiers, duplicate IDs, cross-r
 
 Warnings require human review. Automation cannot determine whether a source is truthful, a claim is fair, an allegation is defamatory, or publication is in the public interest.
 
+## 3. Browser-based dossier editor
+
+Open the archive's **Dossier editor** to author or inspect a JSON dossier locally. The editor uses the same `@casefile/validator` source module as the command-line package and refreshes diagnostics as the JSON changes.
+
+The diagnostics panel groups errors and warnings, displays stable diagnostic codes and suggested remediation, and links findings to the affected source, evidence, claim, event, or other register record in the record reference map. The publication-readiness panel applies the strict release gate to records marked `Approved` or `Published`. Drafts remain ineligible regardless of whether their structural checks pass.
+
+The editor is browser-only: it does not upload or persist dossier contents to a CASEFILE server. Download the JSON to keep a copy. A green validation result is not an editorial, legal, privacy, safety, or publication approval.
+
 ## 3. Editorial review
 
 Move the record to `In review`. Review source authenticity and provenance, independent corroboration, consequential claims and limiting evidence, distinctions between facts and allegations, privacy, safety, defamation, copyright, accessibility, visual accuracy, and unresolved questions.

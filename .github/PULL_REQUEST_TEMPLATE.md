@@ -1,4 +1,4 @@
-## CASEFILE change summary
+# CASEFILE change summary
 
 <!-- What changed, and why? -->
 
@@ -28,4 +28,5 @@
 - [ ] In editorial review.
 - [ ] Approved for publication (reviewer and review date recorded in dossier).
 
-**Important:** passing automated checks is not editorial, legal, or factual approval. Never set a dossier to Published without documented human review.
+**Important:** passing automated checks is not editorial, legal, or factual approval.
+Never set a dossier to Published without documented human review.

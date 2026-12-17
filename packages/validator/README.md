@@ -80,7 +80,9 @@ The JSON Schema Draft 2020-12 document is available as the `@virtuewise/validato
 
 ## Validation scope and limits
 
-Checks include required fields, allowed statuses, stable identifiers, and duplicate IDs across registers. It also checks source URLs and provenance, evidence-to-source references, claim-to-evidence references, event source references, relationship endpoints, corrections, and review/publication metadata. Each finding includes a stable diagnostic code, severity, affected record ID where available, and actionable remediation guidance. Calendar dates are validated, not merely matched against a date-shaped string.
+Checks include required fields, allowed statuses, stable identifiers, and duplicate IDs across registers. It also checks source URLs and provenance, evidence-to-source references, claim-to-evidence references, event source references, relationship endpoints, corrections, and review/publication metadata.
+
+Each finding includes a stable diagnostic code, severity, affected record ID where available, and actionable remediation guidance. Calendar dates are validated, not merely matched against a date-shaped string.
 
 A successful result is not fact-checking, legal advice, a safety review, or editorial approval. Human reviewers remain responsible for source authenticity, corroboration, fairness, privacy, defamation, copyright, and public-interest decisions.
 

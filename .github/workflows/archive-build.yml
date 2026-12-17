@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -34,6 +34,16 @@ jobs:
           node-version-file: archive/.nvmrc
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Commit generated dependency lockfile once
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "Add archive dependency lockfile"
+            git push origin HEAD:main
+          fi
       - name: Validate demonstration dossier
         run: npm run validate -- src/data/investigations/demo-001.json
       - name: Run editorial engine tests

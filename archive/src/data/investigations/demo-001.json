@@ -29,47 +29,248 @@
     "The example does not establish the history of any real collection."
   ],
   "sources": [
-    {"id":"DEMO-001-SRC-001","title":"Collection handling note","type":"Mock internal note","originDate":"2023-02-01","accessedDate":"2026-12-17","provenance":"Created solely for CASEFILE training example","limitations":"Not a real archive record","url":null},
-    {"id":"DEMO-001-SRC-002","title":"Digitization batch log","type":"Mock operational log","originDate":"2021-06-14","accessedDate":"2026-12-17","provenance":"Created solely for CASEFILE training example","limitations":"Not a real archive record","url":null},
-    {"id":"DEMO-001-SRC-003","title":"Catalogue export excerpt","type":"Mock database export","originDate":"2023-02-03","accessedDate":"2026-12-17","provenance":"Created solely for CASEFILE training example","limitations":"Not a real database export","url":null},
-    {"id":"DEMO-001-SRC-004","title":"Migration mapping note","type":"Mock technical note","originDate":"2023-02-10","accessedDate":"2026-12-17","provenance":"Created solely for CASEFILE training example","limitations":"Not a real system migration record","url":null}
+    {
+      "id": "DEMO-001-SRC-001",
+      "title": "Collection handling note",
+      "type": "Mock internal note",
+      "originDate": "2023-02-01",
+      "accessedDate": "2026-12-17",
+      "provenance": "Created solely for CASEFILE training example",
+      "limitations": "Not a real archive record",
+      "url": null
+    },
+    {
+      "id": "DEMO-001-SRC-002",
+      "title": "Digitization batch log",
+      "type": "Mock operational log",
+      "originDate": "2021-06-14",
+      "accessedDate": "2026-12-17",
+      "provenance": "Created solely for CASEFILE training example",
+      "limitations": "Not a real archive record",
+      "url": null
+    },
+    {
+      "id": "DEMO-001-SRC-003",
+      "title": "Catalogue export excerpt",
+      "type": "Mock database export",
+      "originDate": "2023-02-03",
+      "accessedDate": "2026-12-17",
+      "provenance": "Created solely for CASEFILE training example",
+      "limitations": "Not a real database export",
+      "url": null
+    },
+    {
+      "id": "DEMO-001-SRC-004",
+      "title": "Migration mapping note",
+      "type": "Mock technical note",
+      "originDate": "2023-02-10",
+      "accessedDate": "2026-12-17",
+      "provenance": "Created solely for CASEFILE training example",
+      "limitations": "Not a real system migration record",
+      "url": null
+    }
   ],
   "evidence": [
-    {"id":"DEMO-001-EV-001","sourceId":"DEMO-001-SRC-001","description":"Photograph date described as circa 1984","supports":"Approximate creation period","status":"Documented","confidence":"Medium","notes":"Mock note only; date is approximate"},
-    {"id":"DEMO-001-EV-002","sourceId":"DEMO-001-SRC-002","description":"Scan completion recorded as 2021-06-14","supports":"Digitization event date","status":"Documented","confidence":"High","notes":"Mock log only"},
-    {"id":"DEMO-001-EV-003","sourceId":"DEMO-001-SRC-003","description":"Catalogue import recorded as 2023-02-03","supports":"Catalogue import event date","status":"Documented","confidence":"High","notes":"Mock export only"},
-    {"id":"DEMO-001-EV-004","sourceId":"DEMO-001-SRC-004","description":"Legacy record_date field mapped to catalogue_import_date","supports":"Field mapping explanation","status":"Documented","confidence":"Medium","notes":"Mock migration note; not independently corroborated"}
+    {
+      "id": "DEMO-001-EV-001",
+      "sourceId": "DEMO-001-SRC-001",
+      "description": "Photograph date described as circa 1984",
+      "supports": "Approximate creation period",
+      "status": "Documented",
+      "confidence": "Medium",
+      "notes": "Mock note only; date is approximate"
+    },
+    {
+      "id": "DEMO-001-EV-002",
+      "sourceId": "DEMO-001-SRC-002",
+      "description": "Scan completion recorded as 2021-06-14",
+      "supports": "Digitization event date",
+      "status": "Documented",
+      "confidence": "High",
+      "notes": "Mock log only"
+    },
+    {
+      "id": "DEMO-001-EV-003",
+      "sourceId": "DEMO-001-SRC-003",
+      "description": "Catalogue import recorded as 2023-02-03",
+      "supports": "Catalogue import event date",
+      "status": "Documented",
+      "confidence": "High",
+      "notes": "Mock export only"
+    },
+    {
+      "id": "DEMO-001-EV-004",
+      "sourceId": "DEMO-001-SRC-004",
+      "description": "Legacy record_date field mapped to catalogue_import_date",
+      "supports": "Field mapping explanation",
+      "status": "Documented",
+      "confidence": "Medium",
+      "notes": "Mock migration note; not independently corroborated"
+    }
   ],
   "claims": [
-    {"id":"DEMO-001-CLM-001","text":"The dates refer to different lifecycle events.","type":"Analytical conclusion","supportingEvidence":["DEMO-001-EV-001","DEMO-001-EV-002","DEMO-001-EV-003"],"limitingEvidence":"None in supplied mock set","status":"Supported within exercise","publicationWording":"The fictional records describe an approximate photograph date, a scan date, and a catalogue import date."},
-    {"id":"DEMO-001-CLM-002","text":"A field mapping contributed to the ambiguity.","type":"Analytical conclusion","supportingEvidence":["DEMO-001-EV-004"],"limitingEvidence":"No independent technical log in the exercise","status":"Qualified","publicationWording":"The mock migration note describes a mapping that could explain the ambiguous display."},
-    {"id":"DEMO-001-CLM-003","text":"The discrepancy proves misconduct.","type":"Unsupported allegation","supportingEvidence":[],"limitingEvidence":"All supplied records and scope limitations","status":"Not supported","publicationWording":"Do not publish this claim."}
+    {
+      "id": "DEMO-001-CLM-001",
+      "text": "The dates refer to different lifecycle events.",
+      "type": "Analytical conclusion",
+      "supportingEvidence": [
+        "DEMO-001-EV-001",
+        "DEMO-001-EV-002",
+        "DEMO-001-EV-003"
+      ],
+      "limitingEvidence": "None in supplied mock set",
+      "status": "Supported within exercise",
+      "publicationWording": "The fictional records describe an approximate photograph date, a scan date, and a catalogue import date."
+    },
+    {
+      "id": "DEMO-001-CLM-002",
+      "text": "A field mapping contributed to the ambiguity.",
+      "type": "Analytical conclusion",
+      "supportingEvidence": [
+        "DEMO-001-EV-004"
+      ],
+      "limitingEvidence": "No independent technical log in the exercise",
+      "status": "Qualified",
+      "publicationWording": "The mock migration note describes a mapping that could explain the ambiguous display."
+    },
+    {
+      "id": "DEMO-001-CLM-003",
+      "text": "The discrepancy proves misconduct.",
+      "type": "Unsupported allegation",
+      "supportingEvidence": [],
+      "limitingEvidence": "All supplied records and scope limitations",
+      "status": "Not supported",
+      "publicationWording": "Do not publish this claim."
+    }
   ],
   "events": [
-    {"id":"DEMO-001-EVT-001","date":"1984","precision":"Approximate year","label":"Photograph creation period estimated","sourceIds":["DEMO-001-SRC-001"],"status":"Documented","notes":"Approximate date only"},
-    {"id":"DEMO-001-EVT-002","date":"2021-06-14","precision":"Exact day","label":"Digitization recorded","sourceIds":["DEMO-001-SRC-002"],"status":"Documented","notes":"Date of scan, not image creation"},
-    {"id":"DEMO-001-EVT-003","date":"2023-02-03","precision":"Exact day","label":"Catalogue import recorded","sourceIds":["DEMO-001-SRC-003"],"status":"Documented","notes":"Date of import, not image creation"},
-    {"id":"DEMO-001-EVT-004","date":"2023-02-10","precision":"Exact day","label":"Mock migration mapping note created","sourceIds":["DEMO-001-SRC-004"],"status":"Documented","notes":"Technical explanation in synthetic record"}
+    {
+      "id": "DEMO-001-EVT-001",
+      "date": "1984",
+      "precision": "Approximate year",
+      "label": "Photograph creation period estimated",
+      "sourceIds": [
+        "DEMO-001-SRC-001"
+      ],
+      "status": "Documented",
+      "notes": "Approximate date only"
+    },
+    {
+      "id": "DEMO-001-EVT-002",
+      "date": "2021-06-14",
+      "precision": "Exact day",
+      "label": "Digitization recorded",
+      "sourceIds": [
+        "DEMO-001-SRC-002"
+      ],
+      "status": "Documented",
+      "notes": "Date of scan, not image creation"
+    },
+    {
+      "id": "DEMO-001-EVT-003",
+      "date": "2023-02-03",
+      "precision": "Exact day",
+      "label": "Catalogue import recorded",
+      "sourceIds": [
+        "DEMO-001-SRC-003"
+      ],
+      "status": "Documented",
+      "notes": "Date of import, not image creation"
+    },
+    {
+      "id": "DEMO-001-EVT-004",
+      "date": "2023-02-10",
+      "precision": "Exact day",
+      "label": "Mock migration mapping note created",
+      "sourceIds": [
+        "DEMO-001-SRC-004"
+      ],
+      "status": "Documented",
+      "notes": "Technical explanation in synthetic record"
+    }
   ],
   "relationships": [
-    {"from":"DEMO-001-SRC-001","to":"DEMO-001-EV-001","type":"supports"},
-    {"from":"DEMO-001-SRC-002","to":"DEMO-001-EV-002","type":"supports"},
-    {"from":"DEMO-001-SRC-003","to":"DEMO-001-EV-003","type":"supports"},
-    {"from":"DEMO-001-SRC-004","to":"DEMO-001-EV-004","type":"supports"},
-    {"from":"DEMO-001-EV-001","to":"DEMO-001-CLM-001","type":"informs"},
-    {"from":"DEMO-001-EV-002","to":"DEMO-001-CLM-001","type":"informs"},
-    {"from":"DEMO-001-EV-003","to":"DEMO-001-CLM-001","type":"informs"},
-    {"from":"DEMO-001-EV-004","to":"DEMO-001-CLM-002","type":"informs"}
+    {
+      "from": "DEMO-001-SRC-001",
+      "to": "DEMO-001-EV-001",
+      "type": "supports"
+    },
+    {
+      "from": "DEMO-001-SRC-002",
+      "to": "DEMO-001-EV-002",
+      "type": "supports"
+    },
+    {
+      "from": "DEMO-001-SRC-003",
+      "to": "DEMO-001-EV-003",
+      "type": "supports"
+    },
+    {
+      "from": "DEMO-001-SRC-004",
+      "to": "DEMO-001-EV-004",
+      "type": "supports"
+    },
+    {
+      "from": "DEMO-001-EV-001",
+      "to": "DEMO-001-CLM-001",
+      "type": "informs"
+    },
+    {
+      "from": "DEMO-001-EV-002",
+      "to": "DEMO-001-CLM-001",
+      "type": "informs"
+    },
+    {
+      "from": "DEMO-001-EV-003",
+      "to": "DEMO-001-CLM-001",
+      "type": "informs"
+    },
+    {
+      "from": "DEMO-001-EV-004",
+      "to": "DEMO-001-CLM-002",
+      "type": "informs"
+    }
   ],
   "history": [
-    {"version":"1.0","date":"2026-12-17","type":"Initial publication","detail":"Initial fictional training dossier."}
+    {
+      "version": "1.0",
+      "date": "2026-12-17",
+      "type": "Initial publication",
+      "detail": "Initial fictional training dossier."
+    }
   ],
   "corrections": [],
   "downloads": [
-    {"label":"Full dossier (Markdown)","file":"/downloads/DEMO-001-dossier.md","format":"MD"},
-    {"label":"Source register (CSV)","file":"/downloads/DEMO-001-source-register.csv","format":"CSV"},
-    {"label":"Evidence register (CSV)","file":"/downloads/DEMO-001-evidence-register.csv","format":"CSV"},
-    {"label":"Claim register (CSV)","file":"/downloads/DEMO-001-claim-register.csv","format":"CSV"},
-    {"label":"Chronology (CSV)","file":"/downloads/DEMO-001-chronology.csv","format":"CSV"}
-  ]
+    {
+      "label": "Full dossier (Markdown)",
+      "file": "/downloads/DEMO-001-dossier.md",
+      "format": "MD"
+    },
+    {
+      "label": "Source register (CSV)",
+      "file": "/downloads/DEMO-001-source-register.csv",
+      "format": "CSV"
+    },
+    {
+      "label": "Evidence register (CSV)",
+      "file": "/downloads/DEMO-001-evidence-register.csv",
+      "format": "CSV"
+    },
+    {
+      "label": "Claim register (CSV)",
+      "file": "/downloads/DEMO-001-claim-register.csv",
+      "format": "CSV"
+    },
+    {
+      "label": "Chronology (CSV)",
+      "file": "/downloads/DEMO-001-chronology.csv",
+      "format": "CSV"
+    }
+  ],
+  "review": {
+    "status": "training-only",
+    "reviewer": null,
+    "reviewedAt": null,
+    "notes": "Fictional demonstration dossier; not an approved real-world publication."
+  }
 }

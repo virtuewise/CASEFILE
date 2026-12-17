@@ -13,7 +13,21 @@ CASEFILE uses GitHub Actions to validate changes before they reach the public ar
 - Runs the archive/editorial engine test suite.
 - Builds the production Astro archive and retains a seven-day preview artifact.
 
-The dedicated validator and archive PR workflows remain in place for focused feedback. Super-Linter and CodeQL provide additional static and security analysis.
+The dedicated validator and archive PR workflows remain in place for focused feedback. Super-Linter provides repository-wide static checks.
+
+## Security automation
+
+`.github/workflows/security.yml` provides:
+
+- **CodeQL:** JavaScript/TypeScript static analysis on pushes, pull requests, scheduled weekly scans, and manual dispatch.
+- **Dependency review:** pull-request dependency changes fail when a vulnerable dependency is rated high or critical.
+- **npm audit:** the archive dependency tree is checked against the npm advisory database.
+
+`.github/dependabot.yml` checks GitHub Actions and both npm project directories weekly. Updates use a seven-day cooldown to avoid immediately adopting a newly published dependency release.
+
+All third-party Actions are pinned to verified, full-length commit SHAs, with their exact release versions retained as comments. This prevents a mutable version tag from silently changing the action code executed by a workflow. Dependabot proposes updates to these pins.
+
+Security automation is a detection layer, not a guarantee. Review alerts and dependency-update pull requests before merging. Keep repository secrets out of untrusted pull-request workflows and use least-privilege workflow permissions.
 
 ## Continuous delivery and release
 

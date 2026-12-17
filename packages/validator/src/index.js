@@ -4,7 +4,7 @@ const statuses = ["Draft", "Researching", "In review", "Approved", "Published", 
 const idPattern = /^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
 
 function isISODate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(0);
   date.setUTCHours(0, 0, 0, 0);
@@ -148,7 +148,7 @@ export function validateInvestigation(data, options = {}) {
     if (claim.supportingEvidence.length === 0 && !/not supported|unsupported|rejected/i.test(claim.status ?? "")) {
       add("CLAIM_SUPPORT_MISSING", "warning", id, (id ?? "Claim") + ": no supporting evidence is linked; review whether this claim is publishable", "Link relevant evidence, or clearly classify the claim as unsupported, disputed, or unverified.");
     }
-    if (/\\b(supported|verified|documented)\\b/i.test(claim.status ?? "") &&
+    if (/\b(supported|verified|documented)\b/i.test(claim.status ?? "") &&
       !/not supported|unsupported|not verified|not documented/i.test(claim.status ?? "") &&
       claim.supportingEvidence.length === 0) {
       add("CLAIM_VERIFICATION_UNSUPPORTED", "error", id, (id ?? "Claim") + ": claim is marked supported but has no supporting evidence", "Do not label this claim supported, verified, or documented without linking evidence that substantiates it.");

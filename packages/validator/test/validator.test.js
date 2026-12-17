@@ -1,10 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { validateInvestigation, validatePublicationCandidate, releaseEligibilityIssues } from "../src/index.js";
 
 const demoUrl = new URL("../../../archive/src/data/investigations/demo-001.json", import.meta.url);
 const demo = JSON.parse(await readFile(demoUrl, "utf8"));
+const demoPath = fileURLToPath(demoUrl);
+const cliPath = fileURLToPath(new URL("../bin/casefile-validate.js", import.meta.url));
 
 test("fictional training dossier passes structural validation", () => {
   const result = validateInvestigation(demo);
@@ -106,4 +110,27 @@ test("four-digit ISO dates in the first century are validated correctly", () => 
   changed.updated = "0026-02-28";
   const result = validateInvestigation(changed);
   assert.equal(result.valid, true, result.errors.join("\\n"));
+});
+
+
+test("CLI emits machine-readable structural validation results", () => {
+  const run = spawnSync(process.execPath, [cliPath, demoPath, "--json"], { encoding: "utf8" });
+  assert.equal(run.status, 0, run.stderr);
+  const result = JSON.parse(run.stdout);
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.errors, []);
+});
+
+test("CLI strict-publication mode rejects the training dossier", () => {
+  const run = spawnSync(process.execPath, [cliPath, demoPath, "--strict-publication", "--json"], { encoding: "utf8" });
+  assert.equal(run.status, 1);
+  const result = JSON.parse(run.stdout);
+  assert.equal(result.eligible, false);
+  assert.equal(result.skipped, true);
+});
+
+test("CLI returns usage exit code when no file is supplied", () => {
+  const run = spawnSync(process.execPath, [cliPath], { encoding: "utf8" });
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /Usage:/);
 });

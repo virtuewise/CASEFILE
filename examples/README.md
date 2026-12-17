@@ -1,6 +1,6 @@
 # Demonstration dossier
 
-<badge> </badge>
+**FICTIONAL TRAINING MATERIAL — NOT A REAL CASE**
 
 This folder contains a **fully fictional training example** used to test CASEFILE's research, evidence, editorial, and visual-production standards. It does not describe a real organization, event, or person. Names, dates, documents, URLs, and records are invented.
 

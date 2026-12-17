@@ -74,7 +74,7 @@ Review the report. For material changes, increment the version, update the date,
 npm run export -- src/data/investigations/<case>.json ./exports
 ```
 
-This creates a Markdown dossier and CSV registers for sources, evidence, claims, and events. The website itself is statically generated from the same structured JSON data. Browser print can create a PDF from the accessible web report; review pagination and source links before distribution.
+This creates a Markdown dossier, CSV registers for sources, evidence, claims, and events, and a slide-by-slide presentation outline. The website itself is statically generated from the same structured JSON data. Use the report's print layout and your browser's Print → Save as PDF function for a PDF copy; review pagination, diagrams, and source links before distribution.
 
 ## Status meanings
 

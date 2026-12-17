@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">CASEFILE evidence board template</title>
+<desc id="desc">An editable blank evidence board with case header, evidence cards, and a source footer.</desc>
+<rect width="1600" height="1000" fill="#F4F1E9"/>
+<rect x="48" y="42" width="10" height="82" fill="#B64A35"/>
+<text x="82" y="82" font-family="Arial,sans-serif" font-size="24" font-weight="700" fill="#111820" letter-spacing="3">CASEFILE / INVESTIGATION</text>
+<text x="82" y="119" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#111820">[CASE TITLE]</text>
+<text x="1518" y="78" text-anchor="end" font-family="monospace" font-size="18" fill="#66717C">CF-YYYY-NNN · EX-___ · v01</text>
+<path d="M48 150H1552" stroke="#D9D3C6" stroke-width="2"/>
+<g font-family="Arial,sans-serif">
+<g transform="translate(48 190)"><rect width="460" height="300" rx="4" fill="#fff" stroke="#D9D3C6" stroke-width="2"/><text x="24" y="42" font-size="16" font-weight="700" fill="#236B63">DOCUMENTED / VERIFIED</text><text x="24" y="92" font-size="25" font-weight="700" fill="#111820">[EVIDENCE ITEM A]</text><text x="24" y="132" font-size="18" fill="#66717C">[What the source establishes]</text><text x="24" y="260" font-family="monospace" font-size="15" fill="#66717C">SRC-___ · p.__ · YYYY-MM-DD</text></g>
+<g transform="translate(570 190)"><rect width="460" height="300" rx="4" fill="#fff" stroke="#D9D3C6" stroke-width="2"/><text x="24" y="42" font-size="16" font-weight="700" fill="#9A6A22">REPORTED / ALLEGED</text><text x="24" y="92" font-size="25" font-weight="700" fill="#111820">[EVIDENCE ITEM B]</text><text x="24" y="132" font-size="18" fill="#66717C">[Attribution and qualification]</text><text x="24" y="260" font-family="monospace" font-size="15" fill="#66717C">SRC-___ · p.__ · YYYY-MM-DD</text></g>
+<g transform="translate(1092 190)"><rect width="460" height="300" rx="4" fill="#fff" stroke="#D9D3C6" stroke-width="2"/><text x="24" y="42" font-size="16" font-weight="700" fill="#66717C">UNKNOWN / UNRESOLVED</text><text x="24" y="92" font-size="25" font-weight="700" fill="#111820">[OPEN QUESTION]</text><text x="24" y="132" font-size="18" fill="#66717C">[What evidence is missing]</text><text x="24" y="260" font-family="monospace" font-size="15" fill="#66717C">CLM-___ · REVIEW STATUS</text></g>
+<g transform="translate(48 540)"><rect width="1504" height="300" rx="4" fill="#fff" stroke="#D9D3C6" stroke-width="2"/><text x="28" y="48" font-size="18" font-weight="700" fill="#111820">ANALYTICAL NOTE / RELATIONSHIP / QUESTION</text><text x="28" y="105" font-size="20" fill="#66717C">[State the relationship or inference, explain the reasoning, and cite supporting and contrary evidence.]</text><path d="M28 145H1476" stroke="#D9D3C6" stroke-width="2"/><text x="28" y="190" font-size="16" fill="#66717C">Solid line = documented connection · Dashed line = hypothesis / analytical inference</text><text x="28" y="250" font-family="monospace" font-size="15" fill="#66717C">SOURCE NOTES: [SRC IDs] · PREPARED: YYYY-MM-DD · REVIEW: [STATUS]</text></g>
+</g>
+<path d="M48 890H1552" stroke="#D9D3C6" stroke-width="2"/>
+<text x="48" y="930" font-family="monospace" font-size="15" fill="#66717C">CASEFILE · EVIDENCE BOARD · INTERNAL / PUBLICATION STATUS: [SET]</text>
+<text x="1552" y="930" text-anchor="end" font-family="monospace" font-size="15" fill="#66717C">SOURCE REGISTER REQUIRED</text>
+</svg>

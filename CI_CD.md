@@ -17,24 +17,28 @@ The dedicated validator and archive PR workflows remain in place for focused fee
 
 ## Security automation
 
-`.github/workflows/security.yml` provides:
+`.github/workflows/security.yml` runs on pushes, pull requests, weekly, and manually. It provides:
 
-- **CodeQL:** JavaScript/TypeScript static analysis on pushes, pull requests, scheduled weekly scans, and manual dispatch.
-- **Dependency review:** pull-request dependency changes fail when a vulnerable dependency is rated high or critical.
-- **npm audit:** the archive dependency tree is checked against the npm advisory database.
+- **Secret scanning:** Gitleaks scans the full Git history for exposed credentials and secrets.
+- **Source and configuration scanning:** Trivy checks dependencies, source files, secrets, and infrastructure configuration for critical and high-severity findings.
+- **Dependency auditing:** `npm audit` checks the archive's locked dependency tree against the npm advisory database.
+
+GitHub's repository-level **CodeQL default setup** performs JavaScript/TypeScript code scanning. CASEFILE intentionally does not run a second advanced CodeQL workflow: GitHub rejects advanced CodeQL uploads when default setup is enabled. Keep default setup enabled and review code-scanning alerts in the repository Security tab.
 
 `.github/dependabot.yml` checks GitHub Actions and both npm project directories weekly. Updates use a seven-day cooldown to avoid immediately adopting a newly published dependency release.
 
 All third-party Actions are pinned to verified, full-length commit SHAs, with their exact release versions retained as comments. This prevents a mutable version tag from silently changing the action code executed by a workflow. Dependabot proposes updates to these pins.
 
-Security automation is a detection layer, not a guarantee. Review alerts and dependency-update pull requests before merging. Keep repository secrets out of untrusted pull-request workflows and use least-privilege workflow permissions.
+The container release workflow scans published images for critical and high vulnerabilities, generates CycloneDX SBOMs, creates signed provenance attestations for images and SBOM files, and verifies the SBOM attestations with GitHub CLI. BuildKit also emits image provenance and SBOM attestations as part of the image build.
+
+Security automation is a detection layer, not a guarantee. Review alerts and dependency-update pull requests before merging. Keep repository secrets out of untrusted pull-request workflows and use least-privilege workflow permissions. See [SECURITY.md](SECURITY.md) for responsible disclosure and remediation targets.
 
 ## Continuous delivery and release
 
 - `.github/workflows/astro.yml` builds and deploys the approved static archive to GitHub Pages after changes affecting the archive or its deployment configuration reach `main`.
 - `.github/workflows/publish-archive.yml` creates the approved archive release artifact on its configured release trigger.
 - `.github/workflows/publish-validator.yml` publishes the validator to GitHub Packages when its version tag is pushed.
-- `.github/workflows/publish-containers.yml` builds and publishes the validator and archive container images to GHCR on their respective version tags.
+- `.github/workflows/publish-containers.yml` builds, scans, and attests the validator and archive container images on their respective version tags.
 
 ## Release safeguards
 
@@ -44,6 +48,7 @@ Security automation is a detection layer, not a guarantee. Review alerts and dep
 - Human editorial, legal, privacy and safety review remains mandatory; successful automation is not approval.
 - Package and container publication is tag-driven. Verify registry visibility is **Private** before sharing any package.
 - GitHub Pages is the initial public delivery target. Private registry releases remain separate from public site deployment.
+- Verify published image attestations and SBOMs before promoting or distributing container images.
 
 ## Operational checks
 

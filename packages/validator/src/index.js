@@ -2,15 +2,21 @@ const requiredStrings = ["id", "slug", "title", "status", "topic", "updated", "v
 const arrays = ["scope", "exclusions", "limitations", "sources", "evidence", "claims", "events", "relationships", "history", "corrections", "downloads"];
 const statuses = ["Draft", "Researching", "In review", "Approved", "Published", "Demonstration", "Archived"];
 const idPattern = /^[A-Z0-9]+(?:-[A-Z0-9]+)+$/;
-const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+function isISODate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
 
 export function releaseEligibilityIssues(dossier, name = "dossier") {
   const issues = [];
   if (!dossier || !["Approved", "Published"].includes(dossier.status)) return issues;
   if (dossier.fictional !== false) issues.push(name + ": release candidates must explicitly set fictional=false");
   if (dossier.review?.status !== "approved") issues.push(name + ": review.status must be approved");
-  if (!dossier.review?.reviewer || !dossier.review?.reviewedAt) issues.push(name + ": reviewer and reviewedAt are required");
-  if (!dossier.published) issues.push(name + ": Approved/Published records require a publication date");
+  if (!dossier.review?.reviewer || !isISODate(dossier.review?.reviewedAt)) issues.push(name + ": reviewer and a valid reviewedAt date are required");
+  if (!isISODate(dossier.published)) issues.push(name + ": Approved/Published records require a valid publication date");
   return issues;
 }
 
@@ -27,8 +33,8 @@ export function validateInvestigation(data, options = {}) {
   }
   for (const key of arrays) if (!Array.isArray(data[key])) errors.push("Expected an array: " + key);
   if (data.status && !statuses.includes(data.status)) errors.push("Unknown publication status '" + data.status + "'. Allowed: " + statuses.join(", "));
-  if (data.published !== null && data.published !== undefined && !datePattern.test(data.published)) errors.push("published must be null or an ISO date (YYYY-MM-DD)");
-  if (data.updated && !datePattern.test(data.updated)) errors.push("updated must be an ISO date (YYYY-MM-DD)");
+  if (data.published !== null && data.published !== undefined && !isISODate(data.published)) errors.push("published must be null or a valid ISO date (YYYY-MM-DD)");
+  if (data.updated && !isISODate(data.updated)) errors.push("updated must be a valid ISO date (YYYY-MM-DD)");
 
   for (const key of ["sources", "evidence", "claims", "events", "relationships", "history", "corrections"]) {
     if (!Array.isArray(data[key])) {
@@ -55,7 +61,7 @@ export function validateInvestigation(data, options = {}) {
   for (const source of data.sources) {
     if (!source?.title) errors.push((source?.id ?? "Source") + " is missing a title");
     if (!source?.provenance) warnings.push((source?.id ?? "Source") + " has no provenance description");
-    if (source?.url && !/^https?:\/\//i.test(source.url)) errors.push(source.id + ": source URL must use http or https");
+    if (source?.url && !/^https?:\\/\\//i.test(source.url)) errors.push(source.id + ": source URL must use http or https");
   }
   for (const item of data.evidence) {
     if (!sourceIds.has(item?.sourceId)) errors.push((item?.id ?? "Evidence") + ": sourceId does not resolve to a source (" + item?.sourceId + ")");
@@ -72,7 +78,7 @@ export function validateInvestigation(data, options = {}) {
     if (claim.supportingEvidence.length === 0 && !/not supported|unsupported|rejected/i.test(claim.status ?? "")) {
       warnings.push(claim.id + ": no supporting evidence is linked; review whether this claim is publishable");
     }
-    if (/\b(supported|verified|documented)\b/i.test(claim.status ?? "") &&
+    if (/\\b(supported|verified|documented)\\b/i.test(claim.status ?? "") &&
       !/not supported|unsupported|not verified|not documented/i.test(claim.status ?? "") &&
       claim.supportingEvidence.length === 0) {
       errors.push(claim.id + ": claim is marked supported but has no supporting evidence");
@@ -95,8 +101,8 @@ export function validateInvestigation(data, options = {}) {
 
   const review = data.review ?? {};
   if (["Approved", "Published"].includes(data.status)) {
-    if (review.status !== "approved" || !review.reviewer || !review.reviewedAt) errors.push("Approved/Published records require review.status='approved', reviewer, and reviewedAt");
-    if (!data.published) errors.push("Approved/Published records require a publication date");
+    if (review.status !== "approved" || !review.reviewer || !isISODate(review.reviewedAt)) errors.push("Approved/Published records require review.status='approved', reviewer, and a valid reviewedAt date");
+    if (!isISODate(data.published)) errors.push("Approved/Published records require a valid publication date");
   }
   if (strictPublication && !["Approved", "Published"].includes(data.status)) errors.push("--strict-publication requires status Approved or Published");
   if (data.status === "Demonstration" && data.fictional !== true) warnings.push("Demonstration status should explicitly set fictional=true");

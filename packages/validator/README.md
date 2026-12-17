@@ -36,7 +36,19 @@ const release = validatePublicationCandidate(dossier);
 if (!release.eligible) console.error(release.errors);
 ```
 
-Both APIs return structured results with `errors` and `warnings`. The publication helper deliberately skips non-approved records; it does not grant editorial approval.
+Both APIs return `errors` and `warnings` for convenient display, plus a machine-readable `diagnostics` array. Each diagnostic has this shape:
+
+```json
+{
+  "code": "CLAIM_EVIDENCE_REFERENCE_UNKNOWN",
+  "severity": "error",
+  "recordId": "CASE-001-CLM-001",
+  "message": "Claim CASE-001-CLM-001: unknown supporting evidence CASE-001-EV-999",
+  "remediation": "Add the evidence record or replace this reference with an existing evidence ID."
+}
+```
+
+Diagnostic codes are stable identifiers intended for software integrations. Severity is currently `error` or `warning`; `recordId` is the affected dossier/register record ID, or `null` when the issue is dossier-wide. Remediation text suggests a corrective action but does not replace editorial judgment. The publication helper deliberately skips non-approved records; it does not grant editorial approval.
 
 ## CLI
 
@@ -56,7 +68,7 @@ The JSON Schema Draft 2020-12 document is available as the `@casefile/validator/
 
 ## Validation scope and limits
 
-Checks include required fields, allowed statuses, stable identifiers, duplicate IDs across source/evidence/claim/event registers, source URLs and provenance, evidence-to-source references, claim-to-evidence references, event source references, relationship endpoints, corrections, and review/publication metadata. Calendar dates are checked rather than merely matching a date-shaped string.
+Checks include required fields, allowed statuses, stable identifiers, duplicate IDs across source/evidence/claim/event registers, source URLs and provenance, evidence-to-source references, claim-to-evidence references, event source references, relationship endpoints, corrections, and review/publication metadata. Each finding includes a stable diagnostic code, severity, affected record ID where available, and actionable remediation guidance. Calendar dates are checked rather than merely matching a date-shaped string.
 
 A successful result is not fact-checking, legal advice, a safety review, or editorial approval. Human reviewers remain responsible for source authenticity, corroboration, fairness, privacy, defamation, copyright, and public-interest decisions.
 

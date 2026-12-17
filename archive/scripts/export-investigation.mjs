@@ -89,7 +89,7 @@ const presentation = [
   "## Slide 8 — Version and correction record",
   ...(item.history ?? []).map((entry) => `- ${entry.date} · v${entry.version}: ${entry.detail}`),
   ...(item.corrections ?? []).map((entry) => `- Correction (${entry.date}): ${entry.detail}`)
-].filter((line) => line !== undefined).join("\\n") + "\\n";
+].filter((line) => line !== undefined).join("\n") + "\n";
 await writeFile(join(out, `${item.id}-presentation-outline.md`), presentation);
 files.push(`${item.id}-presentation-outline.md`);
 const datasets = [

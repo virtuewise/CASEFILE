@@ -1,4 +1,4 @@
-# @casefile/validator
+# @virtuewise/validator
 
 A dependency-free Node.js validator for structured CASEFILE investigation dossiers.
 
@@ -8,17 +8,29 @@ A dependency-free Node.js validator for structured CASEFILE investigation dossie
 
 ## Install
 
-Once the first npm release is published:
+Configure npm to use GitHub Packages for the `@virtuewise` scope:
 
 ```sh
-npm install @casefile/validator
+npm config set @virtuewise:registry https://npm.pkg.github.com
+```
+
+GitHub Packages requires authentication with a personal access token (classic) that has `read:packages`. Keep the token private; do not commit it to the repository. For local use, add it to your user-level `.npmrc`:
+
+```ini
+//npm.pkg.github.com/:_authToken=YOUR_TOKEN
+```
+
+Then install:
+
+```sh
+npm install @virtuewise/validator --registry=https://npm.pkg.github.com
 ```
 
 ## JavaScript API
 
 ```js
 import { readFile } from "node:fs/promises";
-import { validateInvestigation, validatePublicationCandidate } from "@casefile/validator";
+import { validateInvestigation, validatePublicationCandidate } from "@virtuewise/validator";
 
 const dossier = JSON.parse(await readFile("./investigation.json", "utf8"));
 const result = validateInvestigation(dossier);
@@ -55,16 +67,16 @@ Diagnostic codes are stable identifiers intended for software integrations. Seve
 After publication:
 
 ```sh
-npx @casefile/validator ./investigation.json
-npx @casefile/validator ./investigation.json --strict-publication
-npx @casefile/validator ./investigation.json --json
+npx --registry=https://npm.pkg.github.com @virtuewise/validator ./investigation.json
+npx @virtuewise/validator ./investigation.json --strict-publication
+npx @virtuewise/validator ./investigation.json --json
 ```
 
 The strict publication mode requires status `Approved` or `Published`, explicitly non-fictional content, completed reviewer metadata, a valid publication date, and zero validation warnings or errors.
 
 ## Schema
 
-The JSON Schema Draft 2020-12 document is available as the `@casefile/validator/schema` export. The schema describes dossier structure. Cross-register references, duplicate identifiers, publication readiness, and editorial requirements are checked by the JavaScript validator.
+The JSON Schema Draft 2020-12 document is available as the `@virtuewise/validator/schema` export. The schema describes dossier structure. Cross-register references, duplicate identifiers, publication readiness, and editorial requirements are checked by the JavaScript validator.
 
 ## Validation scope and limits
 
@@ -74,8 +86,10 @@ A successful result is not fact-checking, legal advice, a safety review, or edit
 
 ## Versioning and publishing
 
-This package follows semantic versioning. Releases are created from tags named `validator-vX.Y.Z`. The npm publishing workflow uses npm trusted publishing and will remain gated until the repository variable `NPM_PUBLISH_ENABLED` is explicitly set to `true` after npm account, package ownership, license, and trusted-publisher setup are complete.
+This package follows semantic versioning. Releases are created from tags named `validator-vX.Y.Z`. The GitHub Actions release workflow publishes to the GitHub npm registry at `https://npm.pkg.github.com` using the repository-scoped `GITHUB_TOKEN`; no npmjs.com account or npm publishing token is required.
 
-**Publishing is intentionally deferred.** The package can continue to be developed and tested in this repository without an npm account. Do not create a `validator-v0.1.0` tag until the release prerequisites are confirmed.
+The package is scoped to `@virtuewise`, matching the GitHub account that owns the repository. The first publication may create the package with private visibility. Review the package's settings on GitHub and explicitly change visibility to public if public installation is intended. GitHub Packages consumers authenticate with a personal access token (classic) that has `read:packages`.
+
+The package is currently marked `UNLICENSED`; publication does not grant third parties permission to reuse, modify, or redistribute its code. Choose and add an appropriate license before inviting external contributions or reuse.
 
 Repository: https://github.com/virtuewise/CASEFILE

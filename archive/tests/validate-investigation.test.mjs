@@ -44,3 +44,11 @@ test("demonstration cannot pass strict publication gate", async () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /requires status Approved or Published/);
 });
+
+test("duplicate identifiers across registers are rejected", async () => {
+  const changed = structuredClone(data);
+  changed.evidence[0].id = changed.sources[0].id;
+  const result = await run(changed);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Duplicate identifier across registers/);
+});

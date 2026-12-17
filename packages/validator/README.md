@@ -98,6 +98,8 @@ visibility. Change its GitHub package settings to public if public installation
 is intended. Consumers authenticate with a personal access token (classic)
 that has `read:packages`.
 
-The package is currently marked `UNLICENSED`; publication does not grant third parties permission to reuse, modify, or redistribute its code. Choose and add an appropriate license before inviting external contributions or reuse.
+The package is currently marked `UNLICENSED`; publication does not grant
+third parties permission to reuse, modify, or redistribute its code. Choose
+and add an appropriate license before inviting external contributions or reuse.
 
 Repository: [virtuewise/CASEFILE](https://github.com/virtuewise/CASEFILE)

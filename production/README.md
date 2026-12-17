@@ -44,7 +44,13 @@ Never overwrite a published export silently. Increment the version and record th
 
 ## Dependency policy
 
-The core repository is deliberately dependency-free: Markdown, CSS, SVG, and CSV/JSON data are portable, reviewable, and easy to archive. Do not add a framework or build tool until a concrete interactive publishing requirement exists. When software dependencies are introduced, pin supported stable versions, commit the lockfile, use automated security/dependency updates, and document the supported runtime. “Latest” should mean latest stable release verified at implementation time—not prerelease, canary, or an unbounded version range.
+The core repository is deliberately dependency-free: Markdown, CSS, SVG, and
+CSV/JSON data are portable, reviewable, and easy to archive. Do not add a
+framework or build tool until a concrete interactive publishing requirement
+exists. When software dependencies are introduced, pin supported stable
+versions, commit the lockfile, use automated security/dependency updates, and
+document the supported runtime. “Latest” should mean the latest stable release
+verified at implementation time—not prerelease, canary, or an unbounded range.
 
 ## Quality gate
 

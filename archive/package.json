@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.1.0",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=26.15.1"
   },
   "scripts": {
     "dev": "astro dev",
@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "validate": "node scripts/validate-investigation.mjs",
     "validate:release": "node scripts/validate-investigation.mjs --strict-publication",
+    "validate:publication": "node scripts/validate-publication.mjs src/data/investigations",
     "test": "node --test",
     "compare": "node scripts/compare-investigations.mjs",
     "export": "node scripts/export-investigation.mjs"

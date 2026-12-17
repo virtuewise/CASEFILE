@@ -50,7 +50,7 @@ jobs:
         working-directory: .
         run: test "$(tr -d '\n' < .git-version)" = "$(git --version | awk '{print $3}')"
       - name: Set up Node.js 26.15.1
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm

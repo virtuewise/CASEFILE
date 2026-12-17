@@ -1,0 +1,5 @@
+event_id,date,date_precision,event,source_ids,evidence_status,notes
+DEMO-001-EVT-001,1984,Approximate year,Photograph creation period estimated,DEMO-001-SRC-001,DOCUMENTED,Approximate date only
+DEMO-001-EVT-002,2021-06-14,Exact day,Digitization recorded,DEMO-001-SRC-002,DOCUMENTED,Date of scan not image creation
+DEMO-001-EVT-003,2023-02-03,Exact day,Catalogue import recorded,DEMO-001-SRC-003,DOCUMENTED,Date of import not image creation
+DEMO-001-EVT-004,2023-02-10,Exact day,Mock migration mapping note created,DEMO-001-SRC-004,DOCUMENTED,Technical explanation in synthetic record

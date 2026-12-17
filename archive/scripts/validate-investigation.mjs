@@ -2,8 +2,9 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const file = process.argv[2];
-const strictPublication = process.argv.includes("--strict-publication");
+const args = process.argv.slice(2);
+const file = args.find((arg) => !arg.startsWith("--"));
+const strictPublication = args.includes("--strict-publication");
 if (!file) {
   console.error("Usage: node scripts/validate-investigation.mjs <file.json> [--strict-publication]");
   process.exit(2);

@@ -1,0 +1,35 @@
+name: Archive build
+
+on:
+  push:
+    paths:
+      - "archive/**"
+      - ".github/workflows/archive-build.yml"
+      - "brand/tokens.css"
+  pull_request:
+    paths:
+      - "archive/**"
+      - ".github/workflows/archive-build.yml"
+      - "brand/tokens.css"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: archive
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: archive/.nvmrc
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build static archive
+        run: npm run build

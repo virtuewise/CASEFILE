@@ -7,11 +7,11 @@ package's visibility in the GitHub Packages settings before sharing access.
 
 ## Artifacts
 
-| Artifact | Registry | Release tag |
-| --- | --- | --- |
-| `@virtuewise/validator` | GitHub Packages (npm) | `validator-v0.1.0` |
-| `ghcr.io/virtuewise/casefile-validator` | GHCR | `validator-v0.1.0` |
-| `ghcr.io/virtuewise/casefile-archive` | GHCR | `archive-v0.1.0` |
+| Artifact                                  | Registry              | Release tag        |
+| ----------------------------------------- | --------------------- | ------------------ |
+| `@virtuewise/validator`                   | GitHub Packages (npm) | `validator-v0.1.0` |
+| `ghcr.io/virtuewise/casefile-validator`   | GHCR                  | `validator-v0.1.0` |
+| `ghcr.io/virtuewise/casefile-archive`      | GHCR                  | `archive-v0.1.0`   |
 
 The validator package and image use the same source and semantic version.
 The archive image is versioned independently.

@@ -2,6 +2,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
 
 export function releaseEligibilityIssues(dossier, name = "dossier") {
   const issues = [];
@@ -12,6 +13,7 @@ export function releaseEligibilityIssues(dossier, name = "dossier") {
   return issues;
 }
 
+async function main() {
 const directory = resolve(process.argv[2] ?? "src/data/investigations");
 const validator = resolve("scripts/validate-investigation.mjs");
 const files = (await readdir(directory)).filter((name) => name.endsWith(".json")).sort();
@@ -45,3 +47,9 @@ if (errors.length) {
   process.exit(1);
 }
 console.log("Publication gate passed. " + eligible + " approved release candidate(s) checked; non-approved and training records remain excluded.");
+
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  await main();
+}

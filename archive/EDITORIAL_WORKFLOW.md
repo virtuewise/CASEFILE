@@ -120,3 +120,11 @@ The claim form exposes both registers independently. A blank counter-evidence li
 It does not mean a claim has been disproved. Nor does it establish that a complete search for contrary material has been conducted.
 
 Investigators must document search scope and limitations. The absence of recorded counter-evidence must never be treated as proof.
+
+## Evidence traceability workspace
+
+The editor includes a claim-to-evidence traceability view. It brings together each claim's supporting evidence, recorded counter-evidence, and the source referenced by each evidence record. Links navigate to the corresponding register entries in the record reference map.
+
+Investigators can search claims and filter the view by evidence coverage: no supporting evidence linked, supporting evidence only, counter-evidence only, or both supporting and counter-evidence. The summary reports how many claims have no supporting evidence linked and how many have counter-evidence recorded.
+
+These are workflow indicators, not findings about truth or completeness. A claim with no linked supporting evidence needs further assessment; it must not be presented as established. A blank counter-evidence list means only that none has been recorded in the dossier. It does not prove that contrary material does not exist, or that a comprehensive search has been completed. Investigators remain responsible for documenting search scope, source limitations and unresolved questions.

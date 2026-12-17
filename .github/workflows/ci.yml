@@ -1,0 +1,85 @@
+name: CASEFILE continuous integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: casefile-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validator:
+    name: Validator tests and package check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify pinned Node.js
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Run validator tests
+        working-directory: packages/validator
+        run: npm test
+
+      - name: Verify package contents
+        working-directory: packages/validator
+        run: npm pack --dry-run
+
+  archive:
+    name: Archive validation, tests and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: archive
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: archive/package-lock.json
+
+      - name: Verify pinned Node.js
+        working-directory: .
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Validate demonstration dossier
+        run: npm run validate -- src/data/investigations/demo-001.json
+
+      - name: Validate publication eligibility
+        run: npm run validate:publication
+
+      - name: Run archive and editorial workspace tests
+        run: npm test
+
+      - name: Build production archive
+        run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+
+      - name: Upload production build for inspection
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: casefile-archive-preview
+          path: archive/dist/
+          if-no-files-found: error
+          retention-days: 7

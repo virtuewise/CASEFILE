@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 150" role="img" aria-labelledby="title desc">
+  <title id="title">CASEFILE wordmark</title>
+  <desc id="desc">CASEFILE in bold uppercase lettering with an archive red index rule.</desc>
+  <rect x="8" y="15" width="8" height="120" fill="#B64A35"/>
+  <text x="38" y="105" fill="#111820" font-family="Arial, Helvetica, sans-serif" font-size="94" font-weight="800" letter-spacing="2">CASEFILE</text>
+  <path d="M40 123H690" stroke="#D9D3C6" stroke-width="3"/>
+</svg>

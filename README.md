@@ -47,14 +47,14 @@ in [TOOLCHAIN.md](TOOLCHAIN.md).
 
 We use precise labels and explain them in context:
 
-| Label | Meaning |
-| --- | --- |
-| **Verified** | Independently corroborated by reliable evidence. |
-| **Documented** | Directly supported by an identified primary source. |
-| **Reported** | Attributed to a named publisher or source; not necessarily independently confirmed. |
-| **Unverified** | Not independently established at publication time. |
-| **Disputed** | Credible sources or evidence materially conflict. |
-| **Unknown** | Available evidence does not establish the answer. |
+| Label          | Meaning                                                                             |
+| -------------- | ----------------------------------------------------------------------------------- |
+| **Verified**   | Independently corroborated by reliable evidence.                                    |
+| **Documented** | Directly supported by an identified primary source.                                 |
+| **Reported**   | Attributed to a named publisher or source; not necessarily independently confirmed. |
+| **Unverified** | Not independently established at publication time.                                  |
+| **Disputed**   | Credible sources or evidence materially conflict.                                   |
+| **Unknown**    | Available evidence does not establish the answer.                                   |
 
 These labels describe the status of a claim or item, not a person's guilt or innocence.
 

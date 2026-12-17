@@ -15,10 +15,12 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
+  attestations: write
 
 jobs:
   validator:
-    name: Build validator image
+    name: Build, scan and attest validator image
     if: startsWith(github.ref, 'refs/tags/validator-v') || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -56,7 +58,8 @@ jobs:
             type=ref,event=tag
             type=sha,prefix=sha-
 
-      - name: Build and publish validator image
+      - name: Build validator image
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -69,8 +72,46 @@ jobs:
           provenance: mode=max
           sbom: true
 
+      - name: Scan published validator image
+        if: github.event_name != 'pull_request'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/virtuewise/casefile-validator:${{ github.ref_name }}
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: "1"
+
+      - name: Generate validator image SBOM
+        if: github.event_name != 'pull_request'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/virtuewise/casefile-validator:${{ github.ref_name }}
+          scanners: vuln
+          format: cyclonedx
+          output: validator-image.sbom.cdx.json
+          exit-code: "0"
+
+      - name: Attest validator image provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/virtuewise/casefile-validator
+          subject-digest: ${{ steps.build.outputs.digest }}
+
+      - name: Attest validator SBOM
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: validator-image.sbom.cdx.json
+
+      - name: Verify validator SBOM attestation
+        if: github.event_name != 'pull_request'
+        run: gh attestation verify validator-image.sbom.cdx.json --owner virtuewise
+
   archive:
-    name: Build archive image
+    name: Build, scan and attest archive image
     if: startsWith(github.ref, 'refs/tags/archive-v') || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -112,7 +153,8 @@ jobs:
             type=ref,event=tag
             type=sha,prefix=sha-
 
-      - name: Build and publish archive image
+      - name: Build archive image
+        id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
@@ -124,3 +166,41 @@ jobs:
           cache-to: type=gha,mode=max
           provenance: mode=max
           sbom: true
+
+      - name: Scan published archive image
+        if: github.event_name != 'pull_request'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/virtuewise/casefile-archive:${{ github.ref_name }}
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          format: table
+          exit-code: "1"
+
+      - name: Generate archive image SBOM
+        if: github.event_name != 'pull_request'
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ghcr.io/virtuewise/casefile-archive:${{ github.ref_name }}
+          scanners: vuln
+          format: cyclonedx
+          output: archive-image.sbom.cdx.json
+          exit-code: "0"
+
+      - name: Attest archive image provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/virtuewise/casefile-archive
+          subject-digest: ${{ steps.build.outputs.digest }}
+
+      - name: Attest archive SBOM
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: archive-image.sbom.cdx.json
+
+      - name: Verify archive SBOM attestation
+        if: github.event_name != 'pull_request'
+        run: gh attestation verify archive-image.sbom.cdx.json --owner virtuewise

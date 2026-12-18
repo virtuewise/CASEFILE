@@ -27,6 +27,11 @@ in this repository, including:
 For a file or component to be covered, it must be part of the software scope
 above or carry an explicit `SPDX-License-Identifier: Apache-2.0` or equivalent
 license notice. A more specific file-level license notice takes precedence.
+This designation applies only to copyrightable material for which the relevant
+rights holder has authority to grant Apache-2.0. It does not relicense
+third-party code, material under incompatible terms, or contributions whose
+licensing authority has not been established. Review provenance and existing
+contributor permissions before distributing a release.
 
 The license grants the permissions and imposes the conditions in the
 unmodified Apache License 2.0 text in `LICENSE`. It does not transfer

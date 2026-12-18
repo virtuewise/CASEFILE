@@ -320,9 +320,9 @@ const starter = JSON.stringify(template, null, 2);
       const summaryText = document.querySelector("#relationship-map-summary");
       if (!canvas || !list || !count || !summaryText) return;
 
-      const sources = Array.isArray(dossier.sources) ? dossier.sources : [];
-      const evidence = Array.isArray(dossier.evidence) ? dossier.evidence : [];
-      const claims = Array.isArray(dossier.claims) ? dossier.claims : [];
+      const sources = Array.isArray(dossier.sources) ? dossier.sources.filter((record) => record && typeof record === "object") : [];
+      const evidence = Array.isArray(dossier.evidence) ? dossier.evidence.filter((record) => record && typeof record === "object") : [];
+      const claims = Array.isArray(dossier.claims) ? dossier.claims.filter((record) => record && typeof record === "object") : [];
       const records = [
         ...sources.map((record) => ({ record, kind: "source", label: record.title || record.name || record.id })),
         ...evidence.map((record) => ({ record, kind: "evidence", label: record.description || record.supports || record.id })),

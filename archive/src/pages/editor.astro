@@ -150,6 +150,17 @@ const starter = JSON.stringify(template, null, 2);
     <p id="traceability-summary" class="traceability-summary" aria-live="polite">Add claims and evidence to build the traceability view.</p>
     <div id="traceability-list" class="traceability-list"><p class="empty-state">No claims are available yet.</p></div>
   </section>
+  <section class="relationship-map-section" aria-labelledby="relationship-map-heading">
+    <div class="rule-heading"><h2 id="relationship-map-heading">Relationship map</h2><span id="relationship-map-count" class="results-count">No links mapped</span></div>
+    <p class="small-note">Explore recorded connections between sources, evidence and claims. Lines show dossier references and analytical relationships, not proof of causation or truth.</p>
+    <label class="relationship-map-search">Find a record<input id="relationship-map-search" type="search" placeholder="Search IDs or record text" /></label>
+    <p id="relationship-map-summary" class="traceability-summary" aria-live="polite">Add linked sources, evidence and claims to build the map.</p>
+    <div id="relationship-map-canvas" class="relationship-map-canvas"><p class="empty-state">No relationships are available yet.</p></div>
+    <details class="relationship-map-details">
+      <summary>Accessible relationship list</summary>
+      <ul id="relationship-map-list" class="relationship-map-list"><li>No relationships mapped yet.</li></ul>
+    </details>
+  </section>
   <section class="record-reference-section" aria-labelledby="record-reference-heading">
     <div class="rule-heading"><h2 id="record-reference-heading">Record reference map</h2><span id="record-count" class="results-count">No records indexed</span></div>
     <p class="small-note">Validation findings link to the affected record below. This map is a navigation aid, not a substitute for inspecting the original source material.</p>
@@ -302,6 +313,179 @@ const starter = JSON.stringify(template, null, 2);
       }
     }
 
+    function renderRelationshipMap(dossier) {
+      const canvas = document.querySelector("#relationship-map-canvas");
+      const list = document.querySelector("#relationship-map-list");
+      const count = document.querySelector("#relationship-map-count");
+      const summaryText = document.querySelector("#relationship-map-summary");
+      if (!canvas || !list || !count || !summaryText) return;
+
+      const sources = Array.isArray(dossier.sources) ? dossier.sources : [];
+      const evidence = Array.isArray(dossier.evidence) ? dossier.evidence : [];
+      const claims = Array.isArray(dossier.claims) ? dossier.claims : [];
+      const records = [
+        ...sources.map((record) => ({ record, kind: "source", label: record.title || record.name || record.id })),
+        ...evidence.map((record) => ({ record, kind: "evidence", label: record.description || record.supports || record.id })),
+        ...claims.map((record) => ({ record, kind: "claim", label: record.text || record.id }))
+      ].filter((item) => item.record && item.record.id);
+      const nodes = new Map(records.map((item) => [item.record.id, item]));
+      const edges = [];
+      const edgeKeys = new Set();
+      function addEdge(from, to, label) {
+        if (!nodes.has(from) || !nodes.has(to)) return;
+        const key = [from, to, label].join("\\u0000");
+        if (edgeKeys.has(key)) return;
+        edgeKeys.add(key);
+        edges.push({ from, to, label });
+      }
+
+      for (const item of evidence) {
+        if (item?.sourceId) addEdge(item.sourceId, item.id, "source");
+      }
+      for (const claim of claims) {
+        for (const evidenceId of Array.isArray(claim.supportingEvidence) ? claim.supportingEvidence : []) {
+          addEdge(evidenceId, claim.id, "supports");
+        }
+        for (const evidenceId of Array.isArray(claim.contradictingEvidence) ? claim.contradictingEvidence : []) {
+          addEdge(evidenceId, claim.id, "counter-evidence");
+        }
+      }
+      for (const relationship of Array.isArray(dossier.relationships) ? dossier.relationships : []) {
+        if (relationship?.from && relationship?.to) {
+          addEdge(relationship.from, relationship.to, relationship.type || "related");
+        }
+      }
+
+      const query = (document.querySelector("#relationship-map-search")?.value || "").trim().toLowerCase();
+      const visibleNodes = records.filter((item) => {
+        const searchable = [item.record.id, item.label, item.kind].filter(Boolean).join(" ").toLowerCase();
+        return !query || searchable.includes(query);
+      });
+      const visibleIds = new Set(visibleNodes.map((item) => item.record.id));
+      const visibleEdges = edges.filter((edge) => visibleIds.has(edge.from) && visibleIds.has(edge.to));
+      count.textContent = visibleNodes.length + " records · " + visibleEdges.length + " links";
+      summaryText.textContent = visibleNodes.length
+        ? visibleEdges.length + " recorded relationship(s) connect the visible records. Search filters nodes and only shows links whose two endpoints remain visible."
+        : "No source, evidence or claim records match this search.";
+      canvas.replaceChildren();
+      list.replaceChildren();
+      if (!visibleNodes.length) {
+        appendText(canvas, "p", records.length ? "No records match the current search." : "Add sources, evidence and claims to build the relationship map.", "empty-state");
+        appendText(list, "li", "No relationships match the current view.");
+        return;
+      }
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      const columnX = { source: 24, evidence: 350, claim: 676 };
+      const columnLabels = [
+        ["source", "Sources"],
+        ["evidence", "Evidence"],
+        ["claim", "Claims"]
+      ];
+      const nodeWidth = 244;
+      const nodeHeight = 56;
+      const rowGap = 28;
+      const top = 72;
+      const byId = new Map();
+      const positions = {};
+      for (const [kind] of columnLabels) {
+        positions[kind] = visibleNodes.filter((item) => item.kind === kind);
+      }
+      const maxRows = Math.max(1, ...Object.values(positions).map((items) => items.length));
+      const height = top + maxRows * (nodeHeight + rowGap) + 24;
+      svg.setAttribute("viewBox", "0 0 944 " + height);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Relationship map showing " + visibleNodes.length + " records and " + visibleEdges.length + " links.");
+      svg.setAttribute("focusable", "false");
+      const defs = document.createElementNS(svgNS, "defs");
+      const marker = document.createElementNS(svgNS, "marker");
+      marker.setAttribute("id", "relationship-arrow");
+      marker.setAttribute("viewBox", "0 0 10 10");
+      marker.setAttribute("refX", "9");
+      marker.setAttribute("refY", "5");
+      marker.setAttribute("markerWidth", "6");
+      marker.setAttribute("markerHeight", "6");
+      marker.setAttribute("orient", "auto-start-reverse");
+      const arrow = document.createElementNS(svgNS, "path");
+      arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
+      arrow.setAttribute("class", "relationship-arrow");
+      marker.append(arrow);
+      defs.append(marker);
+      svg.append(defs);
+
+      for (const [kind, label] of columnLabels) {
+        const heading = document.createElementNS(svgNS, "text");
+        heading.setAttribute("x", columnX[kind]);
+        heading.setAttribute("y", "34");
+        heading.setAttribute("class", "relationship-column-heading");
+        heading.textContent = label + " (" + positions[kind].length + ")";
+        svg.append(heading);
+        positions[kind].forEach((item, index) => {
+          const x = columnX[kind];
+          const y = top + index * (nodeHeight + rowGap);
+          byId.set(item.record.id, { x, y, kind, item });
+        });
+      }
+
+      for (const edge of visibleEdges) {
+        const from = byId.get(edge.from);
+        const to = byId.get(edge.to);
+        if (!from || !to) continue;
+        const line = document.createElementNS(svgNS, "path");
+        const startX = from.x + nodeWidth;
+        const startY = from.y + nodeHeight / 2;
+        const endX = to.x;
+        const endY = to.y + nodeHeight / 2;
+        const middleX = (startX + endX) / 2;
+        line.setAttribute("d", "M " + startX + " " + startY + " C " + middleX + " " + startY + ", " + middleX + " " + endY + ", " + endX + " " + endY);
+        line.setAttribute("class", "relationship-edge");
+        line.setAttribute("marker-end", "url(#relationship-arrow)");
+        const title = document.createElementNS(svgNS, "title");
+        title.textContent = edge.from + " — " + edge.label + " → " + edge.to;
+        line.append(title);
+        svg.append(line);
+
+        const entry = document.createElement("li");
+        const fromLink = document.createElement("a");
+        fromLink.href = "#" + recordAnchor(edge.from);
+        fromLink.textContent = edge.from;
+        const toLink = document.createElement("a");
+        toLink.href = "#" + recordAnchor(edge.to);
+        toLink.textContent = edge.to;
+        entry.append(fromLink, document.createTextNode(" — " + edge.label + " → "), toLink);
+        list.append(entry);
+      }
+
+      for (const item of visibleNodes) {
+        const position = byId.get(item.record.id);
+        const group = document.createElementNS(svgNS, "a");
+        group.setAttribute("href", "#" + recordAnchor(item.record.id));
+        group.setAttribute("class", "relationship-node relationship-node-" + item.kind);
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", position.x);
+        rect.setAttribute("y", position.y);
+        rect.setAttribute("width", nodeWidth);
+        rect.setAttribute("height", nodeHeight);
+        rect.setAttribute("rx", "3");
+        const label = document.createElementNS(svgNS, "text");
+        label.setAttribute("x", position.x + 12);
+        label.setAttribute("y", position.y + 23);
+        label.setAttribute("class", "relationship-node-label");
+        const shortLabel = String(item.label || "").replace(/\\s+/g, " ");
+        label.textContent = shortLabel.length > 30 ? shortLabel.slice(0, 27) + "…" : shortLabel;
+        const identifier = document.createElementNS(svgNS, "text");
+        identifier.setAttribute("x", position.x + 12);
+        identifier.setAttribute("y", position.y + 43);
+        identifier.setAttribute("class", "relationship-node-id");
+        identifier.textContent = item.record.id;
+        group.append(rect, label, identifier);
+        svg.append(group);
+      }
+      canvas.append(svg);
+      if (!visibleEdges.length) appendText(list, "li", "No links connect the visible records yet.");
+    }
+
     function renderDiagnostics(diagnostics) {
       const groups = {
         error: document.querySelector("#error-list"),
@@ -378,6 +562,8 @@ const starter = JSON.stringify(template, null, 2);
       }
 
       renderRecords(dossier);
+      renderEvidenceTraceability(dossier);
+      renderRelationshipMap(dossier);
       const base = validateInvestigation(dossier);
       const isReleaseCandidate = ["Approved", "Published"].includes(dossier.status);
       const candidate = isReleaseCandidate ? validatePublicationCandidate(dossier) : null;
@@ -685,6 +871,9 @@ const starter = JSON.stringify(template, null, 2);
     renderResearchWorkspace();
     editor.addEventListener("input", scheduleAutosave);
 
+    document.querySelector("#relationship-map-search").addEventListener("input", () => {
+      try { renderRelationshipMap(parseDossier()); } catch { /* Validation reports malformed JSON separately. */ }
+    });
     document.querySelector("#validate-json").addEventListener("click", validate);
     let validationTimer;
     editor.addEventListener("input", () => {

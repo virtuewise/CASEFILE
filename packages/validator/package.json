@@ -18,7 +18,9 @@
     "schema/",
     "src/",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "LICENSES.md",
+    "NOTICE"
   ],
   "scripts": {
     "test": "node --test"
@@ -42,5 +44,5 @@
     "validation",
     "open-source"
   ],
-  "license": "UNLICENSED"
+  "license": "Apache-2.0"
 }

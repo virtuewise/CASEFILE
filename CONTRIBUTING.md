@@ -41,3 +41,22 @@ Do not upload stolen, unlawfully obtained, confidential, or personally identifyi
 Do not post sensitive personal data or security vulnerabilities in a public issue. Use an appropriate private reporting channel if one is provided by repository maintainers. Until then, do not submit the material.
 
 Contributions may be edited, declined, or removed if they cannot meet the project's safety, accuracy, or documentation standards.
+
+
+## Licensing contributions
+
+Code contributions intended for the CASEFILE software components identified
+in [LICENSES.md](LICENSES.md) are accepted under the Apache License 2.0.
+Contributors retain copyright in their own contributions and grant the
+permissions set out in that license when they intentionally submit code for
+inclusion. By submitting a contribution, you confirm that you have the rights
+needed to make that submission and license it on those terms.
+
+This software contribution policy does **not** apply to investigative
+dossiers, evidence, source material, photographs, recordings, reports,
+editorial writing, or other research content. Do not submit material created
+by someone else unless you have documented permission for the intended use.
+Any separate content license or permission must be explicit and recorded.
+
+Review [LICENSES.md](LICENSES.md) before reusing repository material. When
+rights are unclear, assume that no reuse permission has been granted.

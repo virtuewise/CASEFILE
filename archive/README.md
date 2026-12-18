@@ -63,3 +63,15 @@ Keep dependencies minimal. Update Astro only after checking its current stable r
 ## Editorial and legal standard
 
 A passing script is not editorial, legal, or factual approval. Every consequential claim requires human scrutiny. Preserve provenance, limitations, uncertainty, correction history, privacy, and safety safeguards.
+
+
+## Licensing
+
+The archive application software is licensed under the Apache License 2.0.
+The license applies to the software components identified in the repository
+[LICENSES.md](../LICENSES.md).
+
+It does not license the investigative dossiers, evidence, reports, source
+material, photographs, exhibits, editorial writing, or other content rendered
+by the archive. Those materials remain subject to their own rights and terms.
+The archive's publication of material does not grant permission to reuse it.

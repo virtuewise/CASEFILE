@@ -8,5 +8,5 @@ This package license does not grant rights to investigative dossiers,
 evidence, research content, editorial publications, brand assets, or
 third-party materials. Those remain subject to their own rights and terms.
 
-The repository's complete licensing scope and exclusions are documented at
-https://github.com/virtuewise/CASEFILE/blob/main/LICENSES.md.
+The repository's complete licensing scope and exclusions are documented in
+the [root licensing guide](https://github.com/virtuewise/CASEFILE/blob/main/LICENSES.md).

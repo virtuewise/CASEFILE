@@ -132,3 +132,9 @@ These are workflow indicators, not findings about truth or completeness. A claim
 A blank counter-evidence list means only that none has been recorded in the dossier. It does not prove that contrary material does not exist, or that a comprehensive search has been completed.
 
 Investigators remain responsible for documenting search scope, source limitations and unresolved questions.
+
+## Relationship map
+
+The dossier editor includes a relationship map for source, evidence and claim records. It derives links from evidence-to-source references, claim support and counter-evidence references, and explicit relationship records. Select a node to jump to its record in the reference map. Search narrows the displayed records and their connecting links; an accessible text list provides the same relationships without relying on the diagram.
+
+The map is a visualization of recorded dossier references. It does not infer causation, assess source reliability, resolve contradictory material, or establish that a claim is true. Missing or unrecorded links must not be interpreted as evidence that no relationship exists.

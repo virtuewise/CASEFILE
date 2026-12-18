@@ -472,7 +472,7 @@ const starter = JSON.stringify(template, null, 2);
         label.setAttribute("x", position.x + 12);
         label.setAttribute("y", position.y + 23);
         label.setAttribute("class", "relationship-node-label");
-        const shortLabel = String(item.label || "").replace(/\\s+/g, " ");
+        const shortLabel = String(item.label || "").replace(/\s+/g, " ");
         label.textContent = shortLabel.length > 30 ? shortLabel.slice(0, 27) + "…" : shortLabel;
         const identifier = document.createElementNS(svgNS, "text");
         identifier.setAttribute("x", position.x + 12);

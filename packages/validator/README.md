@@ -103,10 +103,10 @@ that has `read:packages`.
 ## License and scope
 
 The validator software in this package is licensed under the Apache License,
-Version 2.0 (SPDX: `Apache-2.0`). The package includes the license, notice,
-and repository rights guide. See the repository's
+Version 2.0 (SPDX: `Apache-2.0`). The package includes its license text,
+package notice, and package-specific rights guide. See the repository's
 [LICENSES.md](https://github.com/virtuewise/CASEFILE/blob/main/LICENSES.md)
-for the precise scope.
+for the complete repository scope and exclusions.
 
 This license applies to the validator software; it does not license CASEFILE
 investigative dossiers, evidence, source material, reports, brand assets, or

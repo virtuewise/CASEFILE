@@ -548,6 +548,8 @@ const starter = JSON.stringify(template, null, 2);
       appendText(readiness, "strong", "Publication readiness");
       appendText(readiness, "p", "Blocked — fix the JSON syntax before structural validation.");
       renderRecords({});
+      renderEvidenceTraceability({});
+      renderRelationshipMap({});
       return counts;
     }
 
@@ -869,6 +871,11 @@ const starter = JSON.stringify(template, null, 2);
       }
     } catch { autosaveStatus.textContent = "Saved draft unavailable"; draftMessage.textContent = "A saved draft could not be read; the starter dossier remains loaded."; }
     renderResearchWorkspace();
+    try {
+      const initialDossier = parseDossier();
+      renderEvidenceTraceability(initialDossier);
+      renderRelationshipMap(initialDossier);
+    } catch { /* The validation panel reports malformed JSON when requested. */ }
     editor.addEventListener("input", scheduleAutosave);
 
     document.querySelector("#relationship-map-search").addEventListener("input", () => {
@@ -914,6 +921,8 @@ const starter = JSON.stringify(template, null, 2);
       appendText(readiness, "strong", "Publication readiness");
       appendText(readiness, "p", "Not assessed. Validation is not editorial approval.");
       renderRecords({});
+      renderEvidenceTraceability({});
+      renderRelationshipMap({});
       renderDiagnostics([]);
       scheduleAutosave();
       renderResearchWorkspace();
@@ -928,6 +937,12 @@ const starter = JSON.stringify(template, null, 2);
         summary.textContent = "File loaded locally. Validate the dossier to inspect its structure.";
         scheduleAutosave();
         renderResearchWorkspace();
+        try {
+          const importedDossier = parseDossier();
+          renderRecords(importedDossier);
+          renderEvidenceTraceability(importedDossier);
+          renderRelationshipMap(importedDossier);
+        } catch { /* The user can run validation to inspect the import error. */ }
       }
     });
   </script>

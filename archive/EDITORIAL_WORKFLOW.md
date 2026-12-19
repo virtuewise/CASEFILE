@@ -135,6 +135,8 @@ Investigators remain responsible for documenting search scope, source limitation
 
 ## Relationship map
 
-The dossier editor includes a relationship map for source, evidence and claim records. It derives links from evidence-to-source references, claim support and counter-evidence references, and explicit relationship records. Select a node to jump to its record in the reference map. Search narrows the displayed records and their connecting links; an accessible text list provides the same relationships without relying on the diagram.
+The dossier editor includes a relationship map for source, evidence and claim records. It derives links from evidence-to-source references, claim support and counter-evidence references, and explicit relationship records.
+
+Select a node to jump to its record in the reference map. Search narrows the displayed records and their connecting links. An accessible text list provides the same relationships without relying on the diagram.
 
 The map is a visualization of recorded dossier references. It does not infer causation, assess source reliability, resolve contradictory material, or establish that a claim is true. Missing or unrecorded links must not be interpreted as evidence that no relationship exists.

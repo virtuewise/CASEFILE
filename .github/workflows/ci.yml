@@ -168,6 +168,14 @@ jobs:
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
 
+      - name: Smoke-test generated production output
+        working-directory: archive
+        run: |
+          set -euo pipefail
+          test -s dist/index.html
+          test -s dist/pagefind/pagefind.js
+          find dist -type f -name '*.html' -print -quit | grep -q .
+
       - name: Upload production build for inspection
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -175,3 +183,35 @@ jobs:
           path: archive/dist/
           if-no-files-found: error
           retention-days: 7
+
+  quality-gate:
+    name: CASEFILE required CI quality gate
+    if: always()
+    needs:
+      - workbench
+      - authorization
+      - research-data
+      - intelligence
+      - contracts
+      - validator
+      - archive
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every CI domain to pass
+        env:
+          WORKBENCH_RESULT: ${{ needs.workbench.result }}
+          AUTHORIZATION_RESULT: ${{ needs.authorization.result }}
+          RESEARCH_DATA_RESULT: ${{ needs.research-data.result }}
+          INTELLIGENCE_RESULT: ${{ needs.intelligence.result }}
+          CONTRACTS_RESULT: ${{ needs.contracts.result }}
+          VALIDATOR_RESULT: ${{ needs.validator.result }}
+          ARCHIVE_RESULT: ${{ needs.archive.result }}
+        run: |
+          set -euo pipefail
+          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT"; do
+            if [ "$result" != "success" ]; then
+              printf 'A required CI domain did not pass: %s\\n' "$result" >&2
+              exit 1
+            fi
+          done
+          echo "All CASEFILE CI domains passed."

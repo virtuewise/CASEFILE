@@ -109,8 +109,9 @@ versioning, and all three enforcement stages.
 SGLang, LocalAI, LM Studio, Hugging Face Text Generation Inference, and generic
 OpenAI-compatible servers. This compatibility layer can connect to many models
 served by those runtimes; it is not a catalogue of every open-weight model.
-Model IDs are supplied by the deployment operator and are not downloaded or
-executed automatically.
+Adapters expose live model-list and health methods, so an operator can inspect
+which models are already available on a configured runtime. Model IDs are not
+downloaded or executed automatically.
 
 The adapter requires a trusted configured endpoint, uses HTTPS for remote
 servers (HTTP is permitted only for loopback development), rejects redirects,

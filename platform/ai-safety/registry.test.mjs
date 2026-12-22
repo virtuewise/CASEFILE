@@ -86,3 +86,17 @@ test("rejects invalid observation timestamps", async () => {
   });
   await assert.rejects(registry.inspect(), /valid timestamp/);
 });
+
+test("fails closed on malformed model catalogue entries", async () => {
+  const registry = createModelFleetRegistry({
+    clock,
+    runtimes: {
+      malformed: { async listModels() { return ["valid-model", "", 42]; } },
+    },
+  });
+
+  const result = await registry.inspect();
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.modelCount, 0);
+  assert.equal(result.runtimes[0].errorCode, "model-catalogue-unavailable");
+});

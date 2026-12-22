@@ -8,6 +8,7 @@
 import { authorizeWorkspaceAction } from "../security/authorization.mjs";
 import { isTrustedWorkspaceContext } from "../security/request-context.mjs";
 import { validateIntelligenceSnapshot } from "./snapshot.mjs";
+import { validateSourceHealthHistory } from "./source-health.mjs";
 import {
   decideIntelligenceReview,
   validateIntelligenceReviewQueue,
@@ -67,8 +68,9 @@ function validateStoredState(state, scope) {
     }
   }
   if (state.sourceHealthHistory !== null && state.sourceHealthHistory !== undefined) {
-    if (state.sourceHealthHistory.schemaVersion !== 1
-      || !Array.isArray(state.sourceHealthHistory.observations)) {
+    try {
+      validateSourceHealthHistory(state.sourceHealthHistory);
+    } catch {
       throw failure("INVALID_ADAPTER_RESPONSE", "Stored source health history is invalid");
     }
   }

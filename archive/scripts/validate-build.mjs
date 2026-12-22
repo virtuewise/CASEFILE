@@ -35,10 +35,10 @@ function normalizedBuildPath(pathname, buildDirectory) {
   return null;
 }
 
-async function resolveLocalTarget(value, sourceFile, buildDirectory) {
+async function resolveLocalTarget(value, sourceFile, buildDirectory, basePath = "/") {
   const url = new URL(decodeHtml(value), "https://casefile.invalid" + sourceFile);
   if (url.origin !== "https://casefile.invalid") return { external: true };
-  let target = normalizedBuildPath(url.pathname, buildDirectory);
+  const normalizedBase = basePath.endsWith("/") ? basePath : basePath + "/";\n  const pathname = normalizedBase !== "/" && url.pathname.startsWith(normalizedBase)\n    ? "/" + url.pathname.slice(normalizedBase.length)\n    : url.pathname;\n  let target = normalizedBuildPath(pathname, buildDirectory);
   if (!target) return { missing: value };
   try {
     const info = await stat(target);
@@ -55,7 +55,7 @@ async function resolveLocalTarget(value, sourceFile, buildDirectory) {
   return { target, fragment: url.hash.slice(1) };
 }
 
-export async function validateHtmlDocument(html, { file = "index.html", buildDirectory } = {}) {
+export async function validateHtmlDocument(html, { file = "index.html", buildDirectory, basePath = process.env.ASTRO_BASE || "/" } = {}) {
   const errors = [];
   const ids = new Set();
   const duplicateIds = new Set();
@@ -87,7 +87,7 @@ export async function validateHtmlDocument(html, { file = "index.html", buildDir
         if (!ids.has(decodeURIComponent(value.slice(1)))) errors.push(`${file}: missing fragment target ${value}`);
         continue;
       }
-      const target = await resolveLocalTarget(value, file, buildDirectory);
+      const target = await resolveLocalTarget(value, file, buildDirectory, basePath);
       if (target.missing) errors.push(`${file}: missing local asset or page "${value}"`);
       else if (target.target && target.fragment) {
         const targetHtml = await readFile(target.target, "utf8");

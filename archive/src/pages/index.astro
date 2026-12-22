@@ -5,42 +5,105 @@ import { investigations } from "../data/investigations";
 import "../styles/global.css";
 const topics = [...new Set(investigations.map((item) => item.topic))].sort();
 const statuses = [...new Set(investigations.map((item) => item.status))].sort();
+const featured = investigations[0];
+const remaining = investigations.slice(1);
 ---
 <BaseLayout title="Public Archive" description="Explore CASEFILE investigations, source registers, evidence, timelines, and corrections.">
-  <section class="hero">
-    <span class="eyebrow">Independent open-source investigations / Public archive</span>
-    <h1>Evidence first.<br />Conclusions second.</h1>
-    <p>Investigations built for scrutiny. Explore the records, follow the chronology, examine how claims are supported, and see what remains uncertain.</p>
+  <section class="publication-hero">
+    <div class="publication-hero-copy">
+      <span class="eyebrow"><span class="live-mark"></span> Independent investigations / Public record</span>
+      <p class="hero-kicker">THE CASEFILE REVIEW</p>
+      <h1>Look closer.<br /><em>Know what holds.</em></h1>
+      <p class="publication-intro">A public record for complex digital investigations. Follow the evidence, examine the sources, and see where certainty ends.</p>
+      <div class="hero-actions">
+        <a class="hero-primary" href="#investigation-archive">Explore investigations <span aria-hidden="true">↘</span></a>
+        <a class="hero-secondary" href={`${import.meta.env.BASE_URL}methodology/`}>Our methodology <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-footnote"><span>OPEN RECORD</span><span>TRACEABLE SOURCES</span><span>VISIBLE UNCERTAINTY</span></div>
+    </div>
+    <div class="hero-art" aria-label="Abstract editorial illustration of connected evidence records" role="img">
+      <div class="art-coordinate">CF / FIELD NOTE 001</div>
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="art-core"><span>CF</span><small>TRACE<br />THE RECORD</small></div>
+      <div class="art-node node-a"><i></i><span>SOURCE</span><b>01</b></div>
+      <div class="art-node node-b"><i></i><span>EVIDENCE</span><b>02</b></div>
+      <div class="art-node node-c"><i></i><span>CLAIM</span><b>03</b></div>
+      <div class="art-connector connector-a"></div><div class="art-connector connector-b"></div>
+      <div class="art-stamp">EVIDENCE<br />BEFORE<br />CONCLUSION</div>
+      <div class="art-index">INDEPENDENT RESEARCH · EST. 2026</div>
+    </div>
   </section>
-  <div class="notice">
-    <strong>PUBLICATION STANDARD</strong>
-    Every case should distinguish documented material from analytical conclusions, disclose limitations, and preserve a visible correction history.
-  </div>
-  <div class="rule-heading"><h2>Investigation archive</h2><div class="archive-heading-actions"><span class="results-count" id="result-count" aria-live="polite">{investigations.length} RECORD</span><Dialog.Root><Dialog.Trigger id="open-search" class="button-like" data-pagefind-ignore="all">Search all records <kbd>Ctrl K</kbd></Dialog.Trigger><Dialog.Backdrop /><Dialog.Popup class="archive-search-dialog" data-pagefind-ignore="all"><div class="archive-search-heading"><div><span class="eyebrow">Pagefind / Full-text index</span><Dialog.Title>Search CASEFILE</Dialog.Title><Dialog.Description>Search published dossiers, source registers, claims, chronology and corrections.</Dialog.Description></div><Dialog.Close class="button-like">Close</Dialog.Close></div><label for="pagefind-query">Search terms</label><input id="pagefind-query" type="search" placeholder="Enter names, identifiers or phrases" autocomplete="off" /><p id="pagefind-status" class="small-note" aria-live="polite">Search the published archive index.</p><ol id="pagefind-results" class="pagefind-results"></ol></Dialog.Popup></Dialog.Root></div></div>
-  <div class="filters" role="search">
-    <div class="field"><label for="archive-search">Search the archive</label><input id="archive-search" type="search" placeholder="Title, identifier, topic or keyword" autocomplete="off" /></div>
-    <div class="field"><label for="topic-filter">Topic</label><select id="topic-filter"><option value="">All topics</option>{topics.map((topic) => <option value={topic}>{topic}</option>)}</select></div>
-    <div class="field"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option>{statuses.map((status) => <option value={status}>{status}</option>)}</select></div>
-  </div>
-  <div class="case-grid" id="case-grid">
-    {investigations.map((item) => <a class="case-card" href={`${import.meta.env.BASE_URL}investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status}>
-      <div class="card-top"><span>{item.id}</span><span>{item.published}</span></div>
-      <h3>{item.title}</h3>
-      <p>{item.summary}</p>
-      <div class="card-bottom"><span class="status">{item.status}</span><span>{item.topic} ↗</span></div>
-    </a>)}
-  </div>
-  <p class="empty-state" id="empty-state" hidden>{investigations.length === 0 ? "No investigations have cleared CASEFILE publication review yet." : "No investigations match those filters. Try a broader search."}</p>
-  <section class="rule-heading"><h2>How to read a CASEFILE</h2></section>
-  <p>Source references identify where information comes from. Evidence records describe what a source supports. Claims state what the investigation concludes—and what it does not. Dates retain their stated precision; gaps and conflicts are not silently resolved.</p>
+
+  <section class="publication-principles" aria-label="Publication principles">
+    <div><span class="principle-number">01</span><strong>Source-led</strong><p>Every important finding should point back to its record.</p></div>
+    <div><span class="principle-number">02</span><strong>Evidence-aware</strong><p>What is documented stays distinct from what is inferred.</p></div>
+    <div><span class="principle-number">03</span><strong>Open to scrutiny</strong><p>Limitations, corrections and uncertainty remain visible.</p></div>
+  </section>
+
+  <section class="publication-archive" id="investigation-archive">
+    <div class="publication-section-heading">
+      <div><span class="eyebrow">THE PUBLIC RECORD / 01</span><h2>Investigations</h2><p>Published dossiers, presented with their sources and evidentiary context.</p></div>
+      <div class="archive-heading-actions"><span class="results-count" id="result-count" aria-live="polite">{investigations.length} PUBLISHED</span><Dialog.Root><Dialog.Trigger id="open-search" class="button-like" data-pagefind-ignore="all">Search records <kbd>Ctrl K</kbd></Dialog.Trigger><Dialog.Backdrop /><Dialog.Popup class="archive-search-dialog" data-pagefind-ignore="all"><div class="archive-search-heading"><div><span class="eyebrow">Pagefind / Full-text index</span><Dialog.Title>Search CASEFILE</Dialog.Title><Dialog.Description>Search published dossiers, source registers, claims, chronology and corrections.</Dialog.Description></div><Dialog.Close class="button-like">Close</Dialog.Close></div><label for="pagefind-query">Search terms</label><input id="pagefind-query" type="search" placeholder="Enter names, identifiers or phrases" autocomplete="off" /><p id="pagefind-status" class="small-note" aria-live="polite">Search the published archive index.</p><ol id="pagefind-results" class="pagefind-results"></ol></Dialog.Popup></Dialog.Root></div>
+    </div>
+
+    <div class="archive-toolbar">
+      <div class="filters publication-filters" role="search">
+        <div class="field"><label for="archive-search">Find a dossier</label><input id="archive-search" type="search" placeholder="Title, identifier or keyword" autocomplete="off" /></div>
+        <div class="field"><label for="topic-filter">Research area</label><select id="topic-filter"><option value="">All topics</option>{topics.map((topic) => <option value={topic}>{topic}</option>)}</select></div>
+        <div class="field"><label for="status-filter">Publication status</label><select id="status-filter"><option value="">All statuses</option>{statuses.map((status) => <option value={status}>{status}</option>)}</select></div>
+      </div>
+      <div class="topic-rail" aria-label="Browse by topic">
+        <span>QUICK FILTER</span>
+        <button type="button" class="topic-chip is-active" data-topic-choice="">All records</button>
+        {topics.map((topic) => <button type="button" class="topic-chip" data-topic-choice={topic}>{topic}</button>)}
+      </div>
+    </div>
+
+    {#if investigations.length > 0}
+      <div class="featured-dossier-wrap" id="featured-wrap">
+        <span class="feature-label"><i></i> EDITOR'S FILE / LATEST PUBLISHED</span>
+        <a class="featured-dossier" href={`${import.meta.env.BASE_URL}investigations/${featured.slug}/`} data-search={`${featured.id} ${featured.title} ${featured.subtitle} ${featured.summary} ${featured.topic}`.toLowerCase()} data-topic={featured.topic} data-status={featured.status}>
+          <div class="featured-art" aria-hidden="true"><div class="featured-art-grid"></div><span class="featured-art-index">{featured.id}</span><div class="featured-art-seal">CASE<br />FILE</div><span class="featured-art-caption">DOCUMENT / ANALYSIS / RECORD</span></div>
+          <div class="featured-copy"><div class="card-top"><span>{featured.topic}</span><span>{featured.published}</span></div><span class="featured-overline">FEATURED INVESTIGATION</span><h3>{featured.title}</h3>{featured.subtitle && <p class="featured-subtitle">{featured.subtitle}</p>}<p class="featured-summary">{featured.summary}</p><div class="featured-bottom"><span class="status">{featured.status}</span><span class="read-link">Open dossier <b aria-hidden="true">↗</b></span></div></div>
+        </a>
+      </div>
+    {/if}
+
+    <div class="case-grid publication-card-grid" id="case-grid">
+      {(featured ? remaining : investigations).map((item, index) => <a class="case-card publication-card" href={`${import.meta.env.BASE_URL}investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status} style={`--card-order: ${index}`}>
+        <div class="card-visual" aria-hidden="true"><span class="visual-index">{item.id}</span><span class="visual-orbit"></span><span class="visual-glyph">✳</span><span class="visual-caption">CASEFILE / PUBLICATION</span></div>
+        <div class="publication-card-body"><div class="card-top"><span>{item.topic}</span><span>{item.published}</span></div><h3>{item.title}</h3><p>{item.summary}</p><div class="card-bottom"><span class="status">{item.status}</span><span class="card-open">Read dossier ↗</span></div></div>
+      </a>)}
+    </div>
+    <p class="empty-state publication-empty" id="empty-state" hidden>{investigations.length === 0 ? "No investigations have cleared CASEFILE publication review yet. The public archive will only display dossiers explicitly approved for release." : "No published investigations match those filters. Try another topic or a broader search."}</p>
+    {#if investigations.length === 0}
+      <div class="archive-empty-editorial"><div class="empty-seal">CF</div><div><span class="eyebrow">PUBLICATION GATE / ACTIVE</span><h3>The record is being prepared.</h3><p>No dossier is currently cleared for public release. Research drafts, unverified leads and approved-but-unreleased work remain private until the full editorial review is complete.</p><a href={`${import.meta.env.BASE_URL}methodology/`}>Read the publication standard ↗</a></div></div>
+    {/if}
+  </section>
+
+  <section class="story-method" aria-labelledby="story-method-title">
+    <div class="story-method-heading"><span class="eyebrow">THE EDITORIAL METHOD / 02</span><h2 id="story-method-title">A story you can<br /><em>trace all the way back.</em></h2><p>Each dossier is designed to be explored—not simply read. Move from the published finding to its supporting evidence, source material and chronology.</p><a href={`${import.meta.env.BASE_URL}methodology/`}>Explore the methodology <span aria-hidden="true">↗</span></a></div>
+    <div class="story-steps">
+      <div class="story-step"><span class="step-number">01</span><div class="step-visual step-source"><span class="step-paper"></span><span class="step-line"></span><span class="step-line short"></span><b>SOURCE</b></div><h3>Start with the source</h3><p>See where the information originated and what the record actually says.</p></div>
+      <div class="story-step"><span class="step-number">02</span><div class="step-visual step-evidence"><span class="evidence-node n1"></span><span class="evidence-node n2"></span><span class="evidence-node n3"></span><span class="evidence-link"></span><b>EVIDENCE</b></div><h3>Follow the evidence</h3><p>Inspect the material that supports—or challenges—each important claim.</p></div>
+      <div class="story-step"><span class="step-number">03</span><div class="step-visual step-finding"><span class="finding-ring"></span><span class="finding-core">?</span><b>FINDING</b></div><h3>Understand the finding</h3><p>Read the conclusion with its confidence, limitations and unresolved questions.</p></div>
+    </div>
+  </section>
+
+  <section class="publication-standard">
+    <div><span class="eyebrow">THE STANDARD / 03</span><h2>Trust is earned<br />in the footnotes.</h2></div>
+    <div><p>CASEFILE separates documented material from analysis, preserves uncertainty and makes corrections visible. A publication is an invitation to inspect the work—not a request to accept it on authority.</p><a href="https://github.com/virtuewise/CASEFILE/blob/main/ETHICS.md">Ethics and publication safeguards ↗</a></div>
+  </section>
+
   <script is:inline>
     const search = document.querySelector("#archive-search");
     const topic = document.querySelector("#topic-filter");
     const status = document.querySelector("#status-filter");
-    const cards = [...document.querySelectorAll(".case-card")];
+    const cards = [...document.querySelectorAll(".case-card, .featured-dossier")];
     const count = document.querySelector("#result-count");
     const empty = document.querySelector("#empty-state");
-    if (cards.length === 0) empty.hidden = false;
+    const featuredWrap = document.querySelector("#featured-wrap");
+    const topicButtons = [...document.querySelectorAll("[data-topic-choice]")];
     function filterArchive() {
       const term = search.value.trim().toLowerCase();
       let visible = 0;
@@ -51,12 +114,36 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
         card.hidden = !match;
         if (match) visible++;
       }
+      if (featuredWrap) featuredWrap.hidden = Boolean(featuredWrap.querySelector(".featured-dossier")?.hidden);
       count.textContent = `${visible} ${visible === 1 ? "RECORD" : "RECORDS"}`;
-      empty.hidden = visible !== 0;
+      if (empty) empty.hidden = visible !== 0;
     }
-    search.addEventListener("input", filterArchive);
-    topic.addEventListener("change", filterArchive);
-    status.addEventListener("change", filterArchive);
+    search?.addEventListener("input", filterArchive);
+    topic?.addEventListener("change", () => {
+      topicButtons.forEach((button) => button.classList.toggle("is-active", button.dataset.topicChoice === topic.value));
+      filterArchive();
+    });
+    status?.addEventListener("change", filterArchive);
+    topicButtons.forEach((button) => button.addEventListener("click", () => {
+      topic.value = button.dataset.topicChoice;
+      topicButtons.forEach((candidate) => candidate.classList.toggle("is-active", candidate === button));
+      filterArchive();
+    }));
+
+    const revealTargets = document.querySelectorAll(".publication-principles, .featured-dossier-wrap, .publication-card, .story-step, .publication-standard");
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const observer = new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            activeObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+      revealTargets.forEach((element) => { element.classList.add("reveal-on-scroll"); observer.observe(element); });
+    } else {
+      revealTargets.forEach((element) => element.classList.add("is-visible"));
+    }
 
     let pagefind;
     const pagefindInput = document.querySelector("#pagefind-query");
@@ -77,9 +164,7 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
         const response = await pagefind.debouncedSearch(term);
         if (!response) return;
         const records = await Promise.all(response.results.slice(0, 12).map((result) => result.data()));
-        pagefindStatus.textContent = records.length
-          ? records.length + " matching result(s)."
-          : "No published records match this search.";
+        pagefindStatus.textContent = records.length ? records.length + " matching result(s)." : "No published records match this search.";
         for (const record of records) {
           const item = document.createElement("li");
           const link = document.createElement("a");

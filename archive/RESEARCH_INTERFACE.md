@@ -2,7 +2,7 @@
 
 ## Dependency and build pipeline
 
-The archive uses Tailwind CSS v4 through the official `@tailwindcss/vite` plugin. Starwind UI's Astro adapter provides source-owned accessible primitives for dialogs and tabs; the project keeps its own markup and semantic visual tokens. Pagefind runs after the Astro static build and indexes the generated HTML locally.
+The archive uses Tailwind CSS v4 through the official `@tailwindcss/vite` plugin. Starwind UI's Astro adapter provides accessible Dialog and Tabs primitives; CASEFILE owns the composition, semantics, and visual tokens. Pagefind runs after the Astro static build and indexes the generated HTML locally.
 
 The build command is:
 

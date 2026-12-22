@@ -67,10 +67,17 @@ Packages section before distributing credentials or installation
 instructions. GitHub may apply inherited access or organization policies;
 verify actual package settings rather than relying only on workflow defaults.
 
-The project currently reserves rights in original material. Package and
-container publication does not grant a license to copy, modify, redistribute,
-or create derivative works. Do not change package visibility to public until
-the project adopts an explicit license and the release has been reviewed.
+The validator software is licensed under Apache-2.0. The archive application
+software is also covered by Apache-2.0 within the scope defined in the
+repository's [LICENSES.md](../LICENSES.md). Package and container distribution
+does not expand that license to cover the research content served by the
+archive.
+
+Investigative dossiers, source material, evidence, reports, exhibits, brand
+assets, and third-party materials remain subject to their separate rights and
+terms. Making a package or image public does not grant reuse rights in those
+materials. Verify package visibility and review the included license and
+notice files before distribution.
 
 ## Release safeguards
 

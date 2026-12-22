@@ -22,6 +22,8 @@ jobs:
     name: Collect curated public intelligence
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -32,9 +34,14 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
 
       - name: Verify pinned Node.js
         run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Validate public intelligence release records
+        working-directory: archive
+        run: node scripts/validate-intelligence-publication.mjs
 
       - name: Collect public-source intelligence and create pending review queue
         run: |
@@ -42,12 +49,102 @@ jobs:
             --out="$RUNNER_TEMP/casefile-public-intelligence.json" \
             --review-out="$RUNNER_TEMP/casefile-intelligence-review-queue.json"
 
-      - name: Upload review-only intake snapshot and pending queue
+      - name: Create sanitized public collection status
+        run: |
+          node platform/intelligence/public-status.mjs \
+            --snapshot="$RUNNER_TEMP/casefile-public-intelligence.json" \
+            --review-queue="$RUNNER_TEMP/casefile-intelligence-review-queue.json" \
+            --out="$RUNNER_TEMP/casefile-collection-status.json" \
+            --run-id="$GITHUB_RUN_ID"
+
+      - name: Upload aggregate collection status only
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: casefile-public-intelligence-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/casefile-public-intelligence.json
-            ${{ runner.temp }}/casefile-intelligence-review-queue.json
+          name: casefile-collection-status-${{ github.run_id }}
+          path: ${{ runner.temp }}/casefile-collection-status.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
+
+  publish-status:
+    name: Publish sanitized collection status and clean legacy artifacts
+    needs: collect
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - name: Download aggregate collection status
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: casefile-collection-status-${{ github.run_id }}
+          path: ${{ runner.temp }}/casefile-status
+
+      - name: Update public status and remove legacy raw intake artifacts
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const statusPath = path.join(process.env.RUNNER_TEMP, 'casefile-status', 'casefile-collection-status.json');
+            const status = JSON.parse(fs.readFileSync(statusPath, 'utf8'));
+            const allowedSources = new Set([
+              'cisa-advisories',
+              'cisa-kev',
+              'uk-ncsc',
+              'acsc-alerts',
+              'bleepingcomputer',
+              'krebs-security',
+              'the-record',
+              'sophos-news',
+            ]);
+            const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
+            if (status.schemaVersion !== 1 || !Number.isFinite(Date.parse(status.generatedAt))) {
+              throw new Error('Invalid public collection status envelope');
+            }
+            for (const field of ['sourcesAttempted', 'sourcesSucceeded', 'itemsCollected', 'itemsPendingReview', 'itemsPublished', 'errors']) {
+              if (!isCount(status.summary?.[field])) throw new Error('Invalid aggregate count: ' + field);
+            }
+            if (!Array.isArray(status.sources) || status.sources.length !== status.summary.sourcesAttempted) {
+              throw new Error('Source health list does not match attempted source count');
+            }
+            for (const source of status.sources) {
+              if (!allowedSources.has(source.sourceId) || !['ok', 'error'].includes(source.status) || !isCount(source.count)) {
+                throw new Error('Invalid or unregistered source health entry');
+              }
+            }
+            const filePath = 'archive/src/data/intelligence-status.json';
+            const nextContent = JSON.stringify(status, null, 2) + '\n';
+            const current = await github.rest.repos.getContent({ owner, repo, path: filePath, ref: 'main' });
+            const currentContent = Buffer.from(current.data.content, 'base64').toString('utf8');
+            if (currentContent !== nextContent) {
+              await github.rest.repos.createOrUpdateFileContents({
+                owner, repo, path: filePath,
+                message: 'chore(intelligence): update sanitized collection status',
+                content: Buffer.from(nextContent).toString('base64'),
+                sha: current.data.sha,
+                branch: 'main',
+              });
+              await github.rest.actions.createWorkflowDispatch({
+                owner, repo, workflow_id: 'astro.yml', ref: 'main',
+              });
+              core.info('Public status updated and Pages deployment dispatched.');
+            } else {
+              core.info('Public status unchanged; no Pages deployment required.');
+            }
+
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner, repo, per_page: 100,
+            });
+            const legacy = artifacts.filter((artifact) =>
+              !artifact.expired && artifact.name.startsWith('casefile-public-intelligence-')
+            );
+            for (const artifact of legacy) {
+              await github.rest.actions.deleteArtifact({
+                owner, repo, artifact_id: artifact.id,
+              });
+              core.info('Deleted legacy raw intake artifact ' + artifact.id);
+            }

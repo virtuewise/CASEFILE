@@ -27,7 +27,8 @@
         "status":{"enum":["not-reviewed","in-review","approved","training-only"]},
         "reviewer":{"type":["string","null"]},
         "reviewedAt":{"type":["string","null"],"format":"date"},
-        "notes":{"type":"string"}
+        "notes":{"type":"string"},
+        "tasks":{"type":"array","items":{"$ref":"#/$defs/reviewTask"}}
       },
       "additionalProperties":true
     },
@@ -41,6 +42,21 @@
     "downloads": {"type":"array","items":{"type":"object"}}
   },
   "$defs": {
+    "reviewTask": {
+      "type":"object",
+      "required":["id","title","status"],
+      "properties":{
+        "id":{"type":"string","minLength":1},
+        "title":{"type":"string","minLength":1,"maxLength":180},
+        "category":{"type":"string"},
+        "owner":{"type":"string","maxLength":100},
+        "dueDate":{"type":["string","null"],"format":"date"},
+        "notes":{"type":"string"},
+        "status":{"enum":["open","complete"]},
+        "completedAt":{"type":["string","null"],"format":"date"}
+      },
+      "additionalProperties":false
+    },
     "source": {"type":"object","required":["id","title","type","provenance"],"properties":{"id":{"type":"string"},"title":{"type":"string"},"type":{"type":"string"},"originDate":{"type":["string","null"]},"accessedDate":{"type":["string","null"]},"provenance":{"type":"string"},"limitations":{"type":"string"},"url":{"type":["string","null"],"format":"uri"}},"additionalProperties":true},
     "evidence": {"type":"object","required":["id","sourceId","description","supports","status"],"properties":{"id":{"type":"string"},"sourceId":{"type":"string"},"description":{"type":"string"},"supports":{"type":"string"},"status":{"type":"string"},"confidence":{"type":"string"},"notes":{"type":"string"}},"additionalProperties":true},
     "claim": {"type":"object","required":["id","text","supportingEvidence","status"],"properties":{"id":{"type":"string"},"text":{"type":"string"},"type":{"type":"string"},"supportingEvidence":{"type":"array","items":{"type":"string"}},"contradictingEvidence":{"type":"array","items":{"type":"string"}},"limitingEvidence":{"type":"string"},"status":{"type":"string"},"publicationWording":{"type":"string"}},"additionalProperties":true},

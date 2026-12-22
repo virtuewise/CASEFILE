@@ -170,11 +170,13 @@
   font-weight: 700;
 }
 .chronology-slider [data-sw-slider-control] {
+  width: 100%;
   padding: 0.75rem 0.2rem;
   cursor: pointer;
 }
 .chronology-slider [data-sw-slider-track] {
   position: relative;
+  width: 100%;
   height: 0.25rem;
   background: var(--cf-rule-strong);
 }

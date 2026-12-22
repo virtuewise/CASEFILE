@@ -23,6 +23,9 @@ test("collects public feed items with provenance and cautious labels", async () 
     enrich: false,
   });
   assert.equal(result.summary.itemsCollected, 1);
+  assert.equal(result.sources[0].httpStatus, 200);
+  assert.ok(result.sources[0].responseBytes > 0);
+  assert.ok(result.sources[0].durationMs >= 0);
   assert.equal(result.items[0].assessment, "unverified");
   assert.ok(result.items[0].tags.includes("law-enforcement"));
   assert.equal(result.items[0].provenance.publisher, "Test Publisher");

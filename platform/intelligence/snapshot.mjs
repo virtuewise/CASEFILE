@@ -93,8 +93,8 @@ export function validateIntelligenceSnapshot(snapshot) {
   }
   for (const source of snapshot.sources) {
     const actualCount = snapshot.items.filter((item) => item.sourceId === source.sourceId).length;
-    if (source.count !== actualCount) {
-      throw new TypeError("Per-source item count does not match snapshot items");
+    if (source.count < actualCount) {
+      throw new TypeError("Per-source raw item count is smaller than retained snapshot items");
     }
   }
   const errorSourceIds = new Set();

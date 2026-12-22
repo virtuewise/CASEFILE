@@ -60,6 +60,14 @@ The public archive must never read from private workbench tables or enumerate pr
 - User-editable profile metadata is not an authorization source.
 - Privileged service credentials remain server-side and are never shipped to browser bundles.
 
+### Authorization policy implementation
+
+The initial provider-neutral policy primitive lives in `platform/security/authorization.mjs`. It evaluates the six shared workspace roles against explicit actions and fails closed for unauthenticated actors, inactive memberships, mismatched user/workspace identities, unknown roles, and unknown actions.
+
+The policy is not an identity verifier or a production authorization boundary by itself. Server routes must obtain the actor from a verified session, load membership from the database scoped to that actor and workspace, and include the workspace identifier in every tenant-owned data query. Database row-level security and private object-storage policies must independently enforce the same tenant boundary.
+
+Ordinary invitations cannot grant ownership. Ownership transfer is a separate workflow. Publication release is restricted to the owner role in the initial policy; editorial review and publication request remain separate actions. Audit records have no update or delete permission.
+
 ## Evidence and publication integrity
 
 The existing validator remains the canonical dossier validator. Shared platform contracts reference it rather than forking its evidence model.

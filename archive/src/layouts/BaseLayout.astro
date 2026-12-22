@@ -6,6 +6,7 @@ interface Props {
 const { title, description = "Independent open-source investigations. Evidence first. Conclusions second." } = Astro.props;
 const currentPath = Astro.url.pathname;
 const baseUrl = import.meta.env.BASE_URL;
+const indexablePage = !currentPath.endsWith("/editor/") && !currentPath.endsWith("/404.html");
 ---
 <!doctype html>
 <html lang="en">
@@ -32,7 +33,7 @@ const baseUrl = import.meta.env.BASE_URL;
         <a href="https://github.com/virtuewise/CASEFILE" target="_blank" rel="noreferrer">Research repository ↗</a>
       </nav>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main" data-pagefind-body={indexablePage ? true : undefined}><slot /></main>
     <footer class="site-footer">
       <div><strong>CASEFILE</strong><p>Investigate carefully. Verify transparently. Show the evidence.</p></div>
       <p>Independent research archive · Evidence first. Conclusions second.</p>

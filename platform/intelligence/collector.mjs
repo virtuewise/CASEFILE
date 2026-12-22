@@ -21,19 +21,28 @@ const SIGNAL_TERMS = [
 
 function decodeEntities(value = "") {
   const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
-  return value.replace(
-    /<!\[CDATA\[([\s\S]*?)\]\]>|&(#x[\da-f]+|#\d+|[a-z]+);/gi,
-    (match, cdata, entity) => {
-      if (cdata !== undefined) return cdata;
-      if (Object.hasOwn(named, entity)) return named[entity];
+  const expression = /<!\[CDATA\[([\s\S]*?)\]\]>|&(#x[\da-f]+|#\d+|[a-z]+);/gi;
+  let output = "";
+  let cursor = 0;
+  for (const match of value.matchAll(expression)) {
+    const [token, cdata, entity] = match;
+    output += value.slice(cursor, match.index);
+    if (cdata !== undefined) {
+      output += cdata;
+    } else if (Object.hasOwn(named, entity)) {
+      output += named[entity];
+    } else {
       const codePoint = entity.startsWith("#x")
         ? Number.parseInt(entity.slice(2), 16)
         : Number(entity.slice(1));
-      if (!Number.isInteger(codePoint) || codePoint < 0 || codePoint > 0x10ffff
-        || (codePoint >= 0xd800 && codePoint <= 0xdfff)) return match;
-      return String.fromCodePoint(codePoint);
-    },
-  );
+      output += Number.isInteger(codePoint) && codePoint >= 0 && codePoint <= 0x10ffff
+        && !(codePoint >= 0xd800 && codePoint <= 0xdfff)
+        ? String.fromCodePoint(codePoint)
+        : token;
+    }
+    cursor = match.index + token.length;
+  }
+  return output + value.slice(cursor);
 }
 
 function cleanText(value = "") {

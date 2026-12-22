@@ -3,9 +3,16 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { validateBuildDirectory, validateHtmlDocument } from "../scripts/validate-build.mjs";
+import { decodeHtml, validateBuildDirectory, validateHtmlDocument } from "../scripts/validate-build.mjs";
 
 const valid = `<!doctype html><html lang="en"><head><title>CASEFILE</title></head><body><a href="#main">Skip to content</a><main id="main"><img src="/logo.svg" alt="CASEFILE mark"><a href="/methodology/">Methodology</a></main></body></html>`;
+
+test("decodes HTML entities exactly once without recursively decoding nested references", () => {
+  assert.equal(decodeHtml("&amp;#39;"), "&#39;");
+  assert.equal(decodeHtml("&amp;apos;"), "&apos;");
+  assert.equal(decodeHtml("&amp;quot;"), "&quot;");
+  assert.equal(decodeHtml("&amp; &apos; &#39; &quot;"), "& ' ' \"");
+});
 
 test("accepts a document with language, title, landmark, skip link and image text alternative", async () => {
   assert.deepEqual(await validateHtmlDocument(valid), []);

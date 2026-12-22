@@ -105,6 +105,7 @@ async function readLimited(response, maxBytes) {
 async function safeFetch(rawUrl, { allowedHosts, fetchImpl, timeoutMs, maxBytes }) {
   const url = safeArticleUrl(rawUrl, allowedHosts);
   if (!url) throw new Error("URL is outside the configured HTTPS source allowlist");
+  const startedAt = performance.now();
   const response = await fetchImpl(url, {
     method: "GET",
     redirect: "manual",
@@ -123,7 +124,13 @@ async function safeFetch(rawUrl, { allowedHosts, fetchImpl, timeoutMs, maxBytes 
     throw new Error(`Source returned HTTP ${response.status}`);
   }
   const body = await readLimited(response, maxBytes);
-  return { body, response, url };
+  return {
+    body,
+    response,
+    url,
+    durationMs: Math.round(performance.now() - startedAt),
+    responseBytes: Buffer.byteLength(body),
+  };
 }
 
 function tagValue(xml, names) {
@@ -375,7 +382,15 @@ export async function collectIntelligence({
       } else {
         items = parseFeed(result.body, source, allowedHosts, collectedAt);
       }
-      results.push({ sourceId: source.id, status: "ok", count: items.length, items });
+      results.push({
+        sourceId: source.id,
+        status: "ok",
+        count: items.length,
+        httpStatus: result.response.status,
+        durationMs: result.durationMs,
+        responseBytes: result.responseBytes,
+        items,
+      });
     } catch (error) {
       errors.push({ sourceId: source.id, message: error.message });
       results.push({ sourceId: source.id, status: "error", count: 0, items: [] });

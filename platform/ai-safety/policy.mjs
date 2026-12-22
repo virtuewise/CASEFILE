@@ -36,6 +36,11 @@ const REVIEW_CATEGORIES = new Set([
   "ambiguous-intent",
 ]);
 
+const KNOWN_CATEGORIES = new Set([
+  ...DISALLOWED_CATEGORIES,
+  ...REVIEW_CATEGORIES,
+]);
+
 const CONFIDENCE_THRESHOLD = 0.9;
 
 function isRecord(value) {
@@ -104,7 +109,9 @@ export function evaluateAIInteraction({
 
   if (
     !Array.isArray(categories) ||
-    categories.some((category) => typeof category !== "string")
+    categories.some((category) =>
+      typeof category !== "string" || category.trim() === "",
+    )
   ) {
     throw new TypeError("categories must be an array of strings");
   }
@@ -118,6 +125,9 @@ export function evaluateAIInteraction({
   }
 
   const normalizedCategories = [...new Set(categories)].sort();
+  const unknownCategories = normalizedCategories.filter((category) =>
+    !KNOWN_CATEGORIES.has(category),
+  );
   const matchedDisallowed = normalizedCategories.filter((category) =>
     DISALLOWED_CATEGORIES.has(category),
   );
@@ -132,6 +142,8 @@ export function evaluateAIInteraction({
     reason = "untrusted-evaluation-signals";
   } else if (confidence < CONFIDENCE_THRESHOLD) {
     reason = "confidence-below-enforcement-threshold";
+  } else if (unknownCategories.length > 0) {
+    reason = "unknown-risk-category-requires-review";
   } else if (riskClass === "disallowed" || matchedDisallowed.length > 0) {
     decision = "block";
     reason = "disallowed-risk";

@@ -49,3 +49,8 @@ test("full article text is rejected from public briefing records", () => {
   const issues = validatePublicIntelligenceBriefing({ ...valid, body: "Full scraped article body" });
   assert.ok(issues.some((issue) => issue.includes("full article content")));
 });
+
+test("unregistered source identifiers are rejected", () => {
+  const issues = validatePublicIntelligenceBriefing({ ...valid, sourceId: "unregistered-feed" });
+  assert.ok(issues.some((issue) => issue.includes("sourceId is not in the curated source registry")));
+});

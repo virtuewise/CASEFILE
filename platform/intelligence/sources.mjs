@@ -15,6 +15,17 @@ export const INTELLIGENCE_SOURCES = Object.freeze([
     crawlArticles: true,
   },
   {
+    id: "cisa-kev",
+    name: "CISA Known Exploited Vulnerabilities Catalogue",
+    kind: "json",
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+    publisher: "Cybersecurity and Infrastructure Security Agency",
+    jurisdiction: "United States",
+    authority: "government",
+    tags: ["known-exploited-vulnerability", "government", "vulnerability"],
+    crawlArticles: false,
+  },
+  {
     id: "uk-ncsc",
     name: "UK NCSC Reports",
     kind: "rss",

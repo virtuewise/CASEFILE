@@ -1,7 +1,8 @@
 # CASEFILE licensing and rights
 
 **Software license:** Apache License 2.0 (SPDX: `Apache-2.0`)  
-**Effective for designated software contributions:** 18 December 2026
+**Project copyright holder:** Brendan Matumbike  
+**Project namespace:** `virtuewise/CASEFILE`
 
 This document defines the scope of the license in the repository. The presence
 of the root `LICENSE` file does not place every research, editorial, visual,
@@ -24,18 +25,17 @@ in this repository, including:
 - CASEFILE-authored Dockerfiles, container configuration, CI configuration,
   and other build/deployment configuration that is clearly software.
 
-For a file or component to be covered, it must be part of the software scope
-above or carry an explicit `SPDX-License-Identifier: Apache-2.0` or equivalent
-license notice. A more specific file-level license notice takes precedence.
-This designation applies only to copyrightable material for which the relevant
-rights holder has authority to grant Apache-2.0. It does not relicense
-third-party code, material under incompatible terms, or contributions whose
-licensing authority has not been established. Review provenance and existing
-contributor permissions before distributing a release.
+The copyright notice identifies Brendan Matumbike as the project copyright
+holder for CASEFILE-authored software within this scope. This designation
+does not transfer copyright ownership and does not override rights held by
+third-party authors or contributors. Material is covered only where the
+relevant rights holder has authority to grant Apache-2.0. Third-party code,
+material under incompatible terms, and contributions not authorized for this
+license remain under their applicable rights and terms. Review provenance
+and contributor permissions before distributing a release.
 
 The license grants the permissions and imposes the conditions in the
-unmodified Apache License 2.0 text in `LICENSE`. It does not transfer
-copyright ownership.
+unmodified Apache License 2.0 text in `LICENSE`.
 
 ## 2. Material not covered by the software license
 

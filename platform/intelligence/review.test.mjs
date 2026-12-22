@@ -150,7 +150,7 @@ test("rejects unsafe URLs, missing provenance, and invalid actor attribution", (
   assert.throws(() => createIntelligenceReviewQueue({
     ...snapshot,
     items: [{ ...item, url: "http://news.example.test/story/1" }],
-  }), /credential-free HTTPS/);
+  }), /Unsafe URL/);
   assert.throws(() => createIntelligenceReviewQueue({
     ...snapshot,
     items: [{ ...item, provenance: null }],

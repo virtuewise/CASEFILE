@@ -20,13 +20,13 @@ function httpsUrl(value, field) {
 
 function stableId(sourceId, itemId) {
   const digest = createHash("sha256").update(itemId).digest("hex").slice(0, 10).toUpperCase();
-  const prefix = sourceId.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "SOURCE";
+  const prefix = sourceId.toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24).replace(/-$/, "") || "SOURCE";
   return `INTEL-${prefix}-${digest}`;
 }
 
 function dateOnly(value) { return new Date(value).toISOString().slice(0, 10); }
 function safeSlug(value) {
-  return value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64) || "public-intelligence-lead";
+  return value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64).replace(/-$/, "") || "public-intelligence-lead";
 }
 
 /**

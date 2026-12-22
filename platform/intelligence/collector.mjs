@@ -10,6 +10,17 @@ const MAX_ITEMS_PER_SOURCE = 5_000;
 const DEFAULT_TIMEOUT_MS = 12_000;
 const USER_AGENT = "CASEFILE-ResearchBot/1.0 (+https://github.com/virtuewise/CASEFILE; public research feed collector)";
 const TRACKING_PARAMETERS = /^(utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i;
+export function classifySourceError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : "";
+  if (/response exceeds configured size limit/i.test(message)) return "response-too-large";
+  if (/redirects are not followed/i.test(message)) return "redirect-blocked";
+  if (/\\bHTTP \\d{3}\\b/i.test(message)) return "http-error";
+  if (/timeout/i.test(message) || /TIMEOUT/i.test(causeCode)) return "timeout";
+  if (/fetch failed/i.test(message) || /^(ECONN|ENOTFOUND|EAI_AGAIN|UND_ERR)/.test(causeCode)) return "network-error";
+  return "source-error";
+}
+
 const SIGNAL_TERMS = [
   ["ransomware", /ransomware|extortion/i],
   ["data-breach", /data breach|data leak|exposed records/i],
@@ -389,6 +400,7 @@ export async function collectIntelligence({
   const collectedAt = now().toISOString();
 
   for (const source of sources) {
+    const sourceStartedAt = Date.now();
     try {
       const result = await safeFetch(source.url, {
         allowedHosts, fetchImpl, timeoutMs: source.timeoutMs ?? timeoutMs, maxBytes: source.maxFeedBytes ?? MAX_FEED_BYTES,
@@ -410,8 +422,18 @@ export async function collectIntelligence({
         items,
       });
     } catch (error) {
-      errors.push({ sourceId: source.id, message: error.message });
-      results.push({ sourceId: source.id, status: "error", count: 0, items: [] });
+      const errorCode = classifySourceError(error);
+      const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : null;
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push({ sourceId: source.id, message, errorCode, causeCode });
+      results.push({
+        sourceId: source.id,
+        status: "error",
+        count: 0,
+        durationMs: Math.max(0, Date.now() - sourceStartedAt),
+        errorCode,
+        items: [],
+      });
     }
   }
 

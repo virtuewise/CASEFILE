@@ -40,6 +40,29 @@ test("decodes XML entities once without recursively unescaping nested content", 
   assert.equal(result.items[0].summary, "Copyright © 'quoted'");
 });
 
+test("parses Atom alternate links and preserves deterministic collection timestamps", async () => {
+  const atomSource = { ...source, kind: "atom" };
+  const atom = '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Public security report</title><link rel="self" href="https://feed.example.test/self"/><link rel="alternate" type="text/html" href="https://feed.example.test/atom-story"/><updated>not-a-date</updated><id>tag:example,2026:one</id><summary>Publicly reported incident.</summary></entry></feed>';
+  const result = await collectIntelligence({
+    sources: [atomSource],
+    fetchImpl: async () => response(atom, { "content-type": "application/atom+xml" }),
+    now: () => new Date("2026-12-22T12:00:00.000Z"),
+    enrich: false,
+  });
+  assert.equal(result.items[0].url, "https://feed.example.test/atom-story");
+  assert.equal(result.items[0].publishedAt, null);
+  assert.equal(result.items[0].collectedAt, "2026-12-22T12:00:00.000Z");
+});
+
+test("rejects invalid options and duplicate source identifiers before network access", async () => {
+  let calls = 0;
+  const fetchImpl = async () => { calls += 1; return response(feed); };
+  await assert.rejects(collectIntelligence({ sources: [source, source], fetchImpl }), /unique ID/);
+  await assert.rejects(collectIntelligence({ sources: [source], fetchImpl, maxArticles: 31 }), /maxArticles/);
+  await assert.rejects(collectIntelligence({ sources: [source], fetchImpl, timeoutMs: 99 }), /timeoutMs/);
+  assert.equal(calls, 0);
+});
+
 test("rejects redirects rather than following an untrusted destination", async () => {
   const result = await collectIntelligence({
     sources: [source],
@@ -117,6 +140,10 @@ test("normalizes the CISA KEV JSON catalogue as documented vulnerability records
       dateAdded: "2026-12-20",
       shortDescription: "A vulnerability used in observed exploitation.",
       requiredAction: "Apply the vendor update.",
+    }, {
+      cveID: "invalid-id",
+      vulnerabilityName: "Ignore malformed record",
+      dateAdded: "not-a-date",
     }],
   };
   const result = await collectIntelligence({
@@ -131,4 +158,6 @@ test("normalizes the CISA KEV JSON catalogue as documented vulnerability records
   assert.equal(result.items[0].assessment, "documented");
   assert.equal(result.items[0].title, "CVE-2026-12345: Example vulnerability");
   assert.equal(result.items[0].provenance.method, "public-json-catalogue");
+  assert.equal(result.items[0].publishedAt, "2026-12-20T00:00:00.000Z");
+  assert.equal(result.items[0].collectedAt, "2026-12-22T12:00:00.000Z");
 });

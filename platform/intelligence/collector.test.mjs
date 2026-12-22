@@ -85,3 +85,33 @@ test("does not fetch article pages disallowed by robots.txt", async () => {
   assert.equal(result.items[0].crawl.status, "skipped-robots-policy");
   assert.equal(calls.some((url) => url.endsWith("/story/1")), false);
 });
+
+test("normalizes the CISA KEV JSON catalogue as documented vulnerability records", async () => {
+  const kevSource = {
+    ...source, id: "cisa-kev-test", name: "CISA KEV", kind: "json",
+    url: "https://feed.example.test/kev.json", authority: "government",
+  };
+  const payload = {
+    vulnerabilities: [{
+      cveID: "CVE-2026-12345",
+      vulnerabilityName: "Example vulnerability",
+      vendorProject: "Example Vendor",
+      product: "Example Product",
+      dateAdded: "2026-12-20",
+      shortDescription: "A vulnerability used in observed exploitation.",
+      requiredAction: "Apply the vendor update.",
+    }],
+  };
+  const result = await collectIntelligence({
+    sources: [kevSource],
+    fetchImpl: async () => new Response(JSON.stringify(payload), {
+      status: 200, headers: { "content-type": "application/json" },
+    }),
+    now: () => new Date("2026-12-22T12:00:00.000Z"),
+    enrich: false,
+  });
+  assert.equal(result.summary.itemsCollected, 1);
+  assert.equal(result.items[0].assessment, "documented");
+  assert.equal(result.items[0].title, "CVE-2026-12345: Example vulnerability");
+  assert.equal(result.items[0].provenance.method, "public-json-catalogue");
+});

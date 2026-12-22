@@ -146,8 +146,70 @@ export function createModelRuntimeAdapter({
 
   const endpoint = endpointFor(baseUrl, definition.path);
 
+  async function requestHeaders() {
+    const headers = { accept: "application/json" };
+    if (tokenProvider !== undefined) {
+      if (typeof tokenProvider !== "function") {
+        throw new TypeError("tokenProvider must be a function");
+      }
+      const token = await tokenProvider();
+      if (typeof token !== "string" || token.trim() === "") {
+        throw new Error("model runtime credential is unavailable");
+      }
+      headers.authorization = `Bearer ${token}`;
+    }
+    return headers;
+  }
+
+  async function getJson(path) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const headers = await requestHeaders();
+      const response = await fetchImpl(endpointFor(baseUrl, path), {
+        method: "GET",
+        headers,
+        redirect: "error",
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        throw new Error(`model runtime request failed with HTTP ${response.status}`);
+      }
+      return await readJsonBounded(response, maxResponseBytes);
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        throw new Error("model runtime request timed out");
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
   return Object.freeze({
     runtime,
+    async listModels() {
+      const payload = await getJson(
+        definition.protocol === "ollama-chat" ? "/api/tags" : "/v1/models",
+      );
+      const models = definition.protocol === "ollama-chat"
+        ? payload.models
+        : payload.data;
+      if (!Array.isArray(models)) {
+        throw new Error("model runtime returned an invalid model catalogue");
+      }
+      return models
+        .map((entry) => definition.protocol === "ollama-chat" ? entry?.name : entry?.id)
+        .filter((model) => typeof model === "string" && model.trim() !== "");
+    },
+    async health() {
+      try {
+        const models = await this.listModels();
+        return Object.freeze({ status: "available", modelCount: models.length });
+      } catch {
+        return Object.freeze({ status: "unavailable", modelCount: 0 });
+      }
+    },
     async chat({ model, messages, temperature, maxTokens }) {
       if (typeof model !== "string" || model.trim() === "") {
         throw new TypeError("model identifier is required");
@@ -156,17 +218,10 @@ export function createModelRuntimeAdapter({
         throw new TypeError("at least one chat message is required");
       }
 
-      const headers = { "content-type": "application/json", accept: "application/json" };
-      if (tokenProvider !== undefined) {
-        if (typeof tokenProvider !== "function") {
-          throw new TypeError("tokenProvider must be a function");
-        }
-        const token = await tokenProvider();
-        if (typeof token !== "string" || token.trim() === "") {
-          throw new Error("model runtime credential is unavailable");
-        }
-        headers.authorization = `Bearer ${token}`;
-      }
+      const headers = {
+        ...(await requestHeaders()),
+        "content-type": "application/json",
+      };
 
       const body = definition.protocol === "ollama-chat"
         ? {

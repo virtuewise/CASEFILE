@@ -24,7 +24,12 @@ jobs:
     steps:
       - name: Verify runner Git toolchain
         working-directory: .
-        run: test "$(git --version)" = "git version $(cat .git-version)"
+        run: |
+          set -eu
+          actual="$(git --version | awk '{print $3}')"
+          expected="$(tr -d '\\r\\n' < .git-version)"
+          printf 'Runner Git: %s; expected: %s\\n' "$actual" "$expected"
+          test "$actual" = "$expected"
       - name: Configure Git object format
         run: git config --global init.defaultObjectFormat sha256
         working-directory: .

@@ -53,4 +53,10 @@ node --test platform/intelligence/github/*.test.mjs
 
 ## Research integrity
 
-GitHub Developer Program membership is for developers building GitHub integrations; it does not grant platform-wide access to private repositories, developer accounts, or investigative surveillance capabilities. Access remains limited to public API data and permissions explicitly granted through an installation. Public security research and dual-use tools are not evidence of unlawful conduct. Every collected item is a source lead, not a conclusion, and must pass human review before it can support a dossier.
+GitHub Developer Program membership is for developers building GitHub integrations;
+it does not grant platform-wide access to private repositories, developer
+accounts, or investigative surveillance capabilities. Access remains limited to
+public API data and permissions explicitly granted through an installation.
+Public security research and dual-use tools are not evidence of unlawful
+conduct. Every collected item is a source lead, not a conclusion, and must pass
+human review before it can support a dossier.

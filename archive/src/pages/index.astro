@@ -75,6 +75,7 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
         const pagefindUrl = new URL(basePath.replace(/\/?$/, "/") + "pagefind/pagefind.js", window.location.origin).href;
         pagefind ??= await import(/* @vite-ignore */ pagefindUrl);
         const response = await pagefind.debouncedSearch(term);
+        if (!response) return;
         const records = await Promise.all(response.results.slice(0, 12).map((result) => result.data()));
         pagefindStatus.textContent = records.length
           ? records.length + " matching result(s)."

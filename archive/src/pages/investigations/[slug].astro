@@ -65,7 +65,7 @@ const sourceTitle = (id: string) => item.sources.find((source) => source.id === 
     const chronologyScrubber = document.querySelector("#chronology-scrubber");
     const chronologyOutput = document.querySelector("#chronology-scrubber-output");
     const chronologyItems = [...document.querySelectorAll("[data-chronology-index]")];
-    function focusChronologyEvent() {
+    function focusChronologyEvent(shouldScroll = true) {
       if (!chronologyScrubber || chronologyItems.length === 0) return;
       const index = Number(chronologyScrubber.value);
       const active = chronologyItems[index];
@@ -76,9 +76,9 @@ const sourceTitle = (id: string) => item.sources.find((source) => source.id === 
       });
       const heading = active.querySelector("h3");
       if (chronologyOutput) chronologyOutput.textContent = heading?.textContent ?? "Selected event";
-      active.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      if (shouldScroll) active.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
     chronologyScrubber?.addEventListener("input", focusChronologyEvent);
-    if (chronologyItems.length) focusChronologyEvent();
+    if (chronologyItems.length) focusChronologyEvent(false);
   </script>
 </BaseLayout>

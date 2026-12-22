@@ -124,7 +124,17 @@ jobs:
               if (!allowedSources.has(source.sourceId) || seenSources.has(source.sourceId) || !['ok', 'error'].includes(source.status) || !isCount(source.count)) {
                 throw new Error('Invalid or unregistered source health entry');
               }
+              if (source.httpStatus !== null && !isCount(source.httpStatus)) {
+                throw new Error('Invalid source HTTP status');
+              }
+              if (source.durationMs !== null && !isCount(source.durationMs)) {
+                throw new Error('Invalid source duration');
+              }
               seenSources.add(source.sourceId);
+            }
+            if (status.sources.filter((source) => source.status === 'ok').length !== status.summary.sourcesSucceeded ||
+                status.sources.filter((source) => source.status === 'error').length !== status.summary.errors) {
+              throw new Error('Aggregate source counts do not match individual source health');
             }
             const filePath = 'archive/src/data/intelligence-status.json';
             const nextContent = JSON.stringify(status, null, 2) + '\n';

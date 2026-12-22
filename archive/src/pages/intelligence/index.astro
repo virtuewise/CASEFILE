@@ -31,7 +31,7 @@ const sourceGroups = authorityOrder.map((authority) => ({
       <span class="eyebrow">CASEFILE / INTELLIGENCE DESK</span>
       <p class="intel-kicker">PUBLIC-SOURCE MONITORING · EDITORIAL REVIEW</p>
       <h1>Signals, traced.<br /><em>Evidence before publication.</em></h1>
-      <p class="intel-intro">CASEFILE monitors a curated network of public cybersecurity and investigative sources. Collected leads enter analyst review; only explicitly approved, source-attributed briefings appear in this public archive.</p>
+      <p class="intel-intro">CASEFILE monitors a curated network of public cybersecurity and investigative sources. Collected leads remain unpublished until secure analyst review is completed; only explicitly approved, source-attributed briefings appear in this public archive.</p>
       <div class="intel-hero-actions">
         <a class="intel-primary" href="#published-briefings">Explore published briefings <span aria-hidden="true">↘</span></a>
         <a class="intel-secondary" href={import.meta.env.BASE_URL + "methodology/"}>Read our methodology ↗</a>
@@ -43,7 +43,7 @@ const sourceGroups = authorityOrder.map((authority) => ({
       <time datetime={status.generatedAt}>{lastRun.toUTCString()}</time>
       <div class="intel-run-stats">
         <div><strong>{summary.itemsCollected}</strong><span>Collected this run</span></div>
-        <div><strong>{summary.itemsPendingReview}</strong><span>Pending this run</span></div>
+        <div><strong>{summary.itemsPendingReview}</strong><span>Not released</span></div>
         <div><strong>{summary.itemsPublished}</strong><span>Published briefings</span></div>
         <div><strong>{summary.sourcesSucceeded}/{summary.sourcesAttempted}</strong><span>Sources responding</span></div>
       </div>
@@ -74,8 +74,8 @@ const sourceGroups = authorityOrder.map((authority) => ({
     ) : (
       <div class="intel-empty">
         <span class="intel-empty-index">NO. 000</span>
-        <div><span class="eyebrow">EDITORIAL REVIEW / IN PROGRESS</span><h3>No briefings have been cleared for publication yet.</h3><p>The collector has produced leads for analyst review, but none are being presented as public findings. This archive will populate only when a briefing has passed source checks, received an editorial assessment and been explicitly approved for release.</p></div>
-        <span class="intel-empty-count">{summary.itemsPendingReview} <small>PENDING THIS RUN</small></span>
+        <div><span class="eyebrow">EDITORIAL REVIEW / IN PROGRESS</span><h3>No briefings have been cleared for publication yet.</h3><p>The latest run produced source records, but none are being presented as public findings. Individual leads are not exposed or retained in this public archive; secure analyst-review persistence is still being integrated. Briefings appear here only after source checks, editorial assessment and explicit release approval.</p></div>
+        <span class="intel-empty-count">{summary.itemsPendingReview} <small>NOT RELEASED</small></span>
       </div>
     )}
   </section>

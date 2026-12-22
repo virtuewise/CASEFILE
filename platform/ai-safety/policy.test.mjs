@@ -129,7 +129,8 @@ test("rejects invalid policy versions, stages, and malformed evidence", () => {
     }),
     /non-empty rationale/,
   );
-});\n
+});
+
 test("routes unknown policy categories to human review", () => {
   const result = evaluateAIInteraction({
     ...base,

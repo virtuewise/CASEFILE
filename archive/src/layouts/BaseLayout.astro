@@ -29,6 +29,7 @@ const indexablePage = indexableProp ?? !currentPath.endsWith("/editor/");
       </a>
       <nav aria-label="Main navigation">
         <a href={baseUrl} aria-current={currentPath === baseUrl || currentPath === "/" ? "page" : undefined}>Archive</a>
+        <a href={`${baseUrl}intelligence/`} aria-current={currentPath.startsWith(`${baseUrl}intelligence/`) ? "page" : undefined}>Intelligence</a>
         <a href={`${baseUrl}editor/`}>Dossier editor</a>
         <a href={`${baseUrl}methodology/`}>Methodology</a>
         <a href="https://github.com/virtuewise/CASEFILE" target="_blank" rel="noreferrer">Research repository ↗</a>

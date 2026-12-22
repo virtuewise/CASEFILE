@@ -516,3 +516,13 @@ button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-s
   .visual-glyph { transition: none; }
   .featured-dossier, .publication-card { transition: none; }
 }
+
+
+/* Traceable chronology */
+.timeline li[data-current-event="true"] { background: #ffffff; border-left: 3px solid var(--cf-signal); padding-left: 1rem; }
+.timeline-sources { margin-top: .65rem; padding: .55rem .7rem; border-left: 2px solid var(--cf-archive); background: rgba(255,255,255,.55); }
+.timeline-sources ul { display: flex; flex-wrap: wrap; gap: .35rem .9rem; list-style: none; margin: .35rem 0 0; padding: 0; }
+.timeline-sources li { padding: 0; }
+.timeline-sources li::before { display: none; }
+.timeline-sources a { font-size: .78rem; overflow-wrap: anywhere; }
+.cf-date[data-precision="approx"]::after, .cf-date[data-precision="month-only"]::after, .cf-date[data-precision="year-only"]::after, .cf-date[data-precision="unspecified"]::after { content: " · precision limited"; font: .65rem var(--cf-font-mono); color: #765316; }

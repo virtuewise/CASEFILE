@@ -4,8 +4,8 @@ import { collectGitHubPublicIntelligence } from "./collector.mjs";
 
 const date = "2026-12-21T10:00:00Z";
 const advisory = {
-  ghsa_id: "GHSA-xxxx-xxxx-xxxx",
-  html_url: "https://github.com/advisories/GHSA-xxxx-xxxx-xxxx",
+  ghsa_id: "GHSA-2345-2345-2345",
+  html_url: "https://github.com/advisories/GHSA-2345-2345-2345",
   summary: "Example dependency vulnerability",
   description: "A documented vulnerability in an example package.",
   published_at: date,

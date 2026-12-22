@@ -87,6 +87,7 @@ code, pre, time, .cf-id, .cf-data, [data-precision] { font-family: var(--cf-font
 .cf-label--reported, .cf-label--alleged { color: var(--cf-evidence-reported); }
 .cf-label--unknown, .cf-label--unverified { color: var(--cf-evidence-unknown); }
 .cf-label--disputed { color: var(--cf-evidence-disputed); }
+.cf-label--inference { color: var(--cf-evidence-inference); }
 .cf-date[data-precision="exact"] { color: var(--cf-date-exact); }
 .cf-date[data-precision="month-only"] { color: var(--cf-date-month-only); }
 .cf-date[data-precision="approx"] { color: var(--cf-date-approx); }

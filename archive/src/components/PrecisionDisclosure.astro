@@ -8,12 +8,14 @@ const { date, precision, caveat = "This date is reproduced at the precision reco
 const normalized = precision.toLowerCase();
 const kind = normalized.includes("approx") || normalized.includes("circa") ? "approx"
   : normalized.includes("month") ? "month-only"
+  : normalized.includes("year") ? "year-only"
   : normalized.includes("exact") || normalized.includes("day") ? "exact"
-  : "approx";
+  : "unspecified";
+const machineDate = kind === "exact" && /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? date : undefined;
 ---
 <details class="precision-disclosure">
   <summary>
-    <time class="cf-date" data-precision={kind}>{date}</time>
+    <time class="cf-date" data-precision={kind} datetime={machineDate}>{date}</time>
     <span class="precision-label">{precision}</span>
     <span class="precision-hint">Why this date?</span>
   </summary>

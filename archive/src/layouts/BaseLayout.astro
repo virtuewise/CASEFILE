@@ -5,6 +5,7 @@ interface Props {
 }
 const { title, description = "Independent open-source investigations. Evidence first. Conclusions second." } = Astro.props;
 const currentPath = Astro.url.pathname;
+const baseUrl = import.meta.env.BASE_URL;
 ---
 <!doctype html>
 <html lang="en">
@@ -15,7 +16,7 @@ const currentPath = Astro.url.pathname;
     <meta name="theme-color" content="#f4f1e9" />
     <meta name="cf-base-url" content={import.meta.env.BASE_URL} />
     <title>{title} · CASEFILE</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -25,9 +26,9 @@ const currentPath = Astro.url.pathname;
         <span><strong>CASEFILE</strong><small>INDEPENDENT OPEN-SOURCE INVESTIGATIONS</small></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="/" aria-current={currentPath === "/" ? "page" : undefined}>Archive</a>
-        <a href="/editor/">Dossier editor</a>
-        <a href="/methodology/">Methodology</a>
+        <a href={baseUrl} aria-current={currentPath === baseUrl || currentPath === "/" ? "page" : undefined}>Archive</a>
+        <a href={`${baseUrl}editor/`}>Dossier editor</a>
+        <a href={`${baseUrl}methodology/`}>Methodology</a>
         <a href="https://github.com/virtuewise/CASEFILE" target="_blank" rel="noreferrer">Research repository ↗</a>
       </nav>
     </header>

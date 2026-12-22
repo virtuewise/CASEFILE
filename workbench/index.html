@@ -28,6 +28,7 @@
         <button class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon">▦</span>Overview</button>
         <button class="nav-item" data-view="investigations"><span class="nav-icon">▤</span>Investigations <span class="nav-count">04</span></button>
         <button class="nav-item" data-view="sources"><span class="nav-icon">⌑</span>Source register</button>
+        <button class="nav-item" data-view="intelligence"><span class="nav-icon">◉</span>Intelligence inbox <span class="nav-count">04</span></button>
         <button class="nav-item" data-view="chronology"><span class="nav-icon">◷</span>Chronology</button>
         <button class="nav-item" data-view="entities"><span class="nav-icon">⌘</span>Entity map</button>
         <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span>Tasks <span class="nav-count alert">03</span></button>
@@ -107,6 +108,42 @@
 
       <section class="view placeholder-view" data-panel="investigations" hidden><p class="eyebrow">RESEARCH / DOSSIER REGISTER</p><h1>Investigations<span class="heading-period">.</span></h1><p class="lede">A workspace-scoped register for active, paused and review-stage investigations.</p><div class="placeholder-panel"><span class="placeholder-index">01 / REGISTER</span><h2>Four illustrative dossiers</h2><p>The overview register is interactive in this preview. Persistent dossier creation, editing and team sharing will be connected after identity and database authorization are implemented.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
       <section class="view placeholder-view" data-panel="sources" hidden><p class="eyebrow">RESEARCH / PROVENANCE</p><h1>Source register<span class="heading-period">.</span></h1><p class="lede">Track origin, acquisition, access dates, provenance, reliability indicators and limitations.</p><div class="placeholder-panel"><span class="placeholder-index">02 / SOURCES</span><h2>Source management is next</h2><p>Source records will be linked to claims and evidence through the shared CASEFILE contracts. No live records are stored in this preview.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view intelligence-view" data-panel="intelligence" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow">OPEN-SOURCE MONITORING / ANALYST CONTROL</p><h1>Intelligence inbox<span class="heading-period">.</span></h1><p class="lede">Review public cyber reporting, monitor source availability and retain provenance before creating investigative leads.</p></div>
+          <span class="subtle-tag">LOCAL UI SPECIMEN</span>
+        </div>
+        <div class="intelligence-notice" role="note"><strong>PREVIEW DATA ONLY</strong><span>These illustrative records are fictional. The collector runs separately; no live feed, private inbox, or persistent analyst decisions are connected to this interface.</span></div>
+        <div class="intelligence-metrics" aria-label="Illustrative intelligence queue summary">
+          <article class="metric-card"><div class="metric-top"><span>INCOMING ITEMS</span><span class="metric-mark">01</span></div><strong id="intel-total">04</strong><p>Illustrative feed records</p></article>
+          <article class="metric-card"><div class="metric-top"><span>AWAITING REVIEW</span><span class="metric-mark">02</span></div><strong id="intel-pending">03</strong><p>Require analyst assessment</p></article>
+          <article class="metric-card"><div class="metric-top"><span>SOURCE HEALTH</span><span class="metric-mark">03</span></div><strong>3 / 4</strong><p>Example successful checks</p></article>
+          <article class="metric-card"><div class="metric-top"><span>CORRELATION CANDIDATES</span><span class="metric-mark">04</span></div><strong>01</strong><p>Not attribution or proof</p></article>
+        </div>
+        <section class="panel intelligence-sources">
+          <div class="panel-heading"><div><p class="eyebrow">COLLECTOR TELEMETRY / EXAMPLE ONLY</p><h2>Source watch</h2></div><span class="subtle-tag">FICTIONAL STATUS</span></div>
+          <div class="source-watch-grid">
+            <div class="source-watch-item"><span class="source-health-dot healthy"></span><div><strong>National cyber advisory feed</strong><small>Last check · 12 min ago</small></div><span class="source-state healthy-text">HEALTHY</span></div>
+            <div class="source-watch-item"><span class="source-health-dot healthy"></span><div><strong>Security reporting outlet</strong><small>Last check · 18 min ago</small></div><span class="source-state healthy-text">HEALTHY</span></div>
+            <div class="source-watch-item"><span class="source-health-dot warning"></span><div><strong>Regional alert feed</strong><small>Last check · 46 min ago</small></div><span class="source-state warning-text">DELAYED</span></div>
+            <div class="source-watch-item"><span class="source-health-dot healthy"></span><div><strong>Vulnerability catalogue</strong><small>Last check · 9 min ago</small></div><span class="source-state healthy-text">HEALTHY</span></div>
+          </div>
+        </section>
+        <section class="panel intelligence-feed">
+          <div class="panel-heading"><div><p class="eyebrow">ANALYST REVIEW / PUBLIC SOURCES</p><h2>Incoming reports</h2></div><span id="intel-result-count" class="attention-count">04 ITEMS</span></div>
+          <div class="intelligence-toolbar">
+            <label class="search-field"><span>⌕</span><input id="intel-search" type="search" placeholder="Search title, publisher or topic…" aria-label="Search intelligence reports"></label>
+            <label class="intel-filter-label" for="intel-status">REVIEW STATUS</label>
+            <select id="intel-status" class="intel-select"><option value="all">All statuses</option><option value="pending">Pending review</option><option value="accepted">Accepted as lead</option><option value="dismissed">Dismissed</option></select>
+            <label class="intel-filter-label" for="intel-topic">TOPIC</label>
+            <select id="intel-topic" class="intel-select"><option value="all">All topics</option><option value="ransomware">Ransomware</option><option value="phishing">Phishing</option><option value="data-breach">Data breach</option><option value="vulnerability">Vulnerability</option></select>
+          </div>
+          <div id="intelligence-items" class="intelligence-items" aria-live="polite"></div>
+          <p id="intel-empty" class="empty-search" hidden>No matching intelligence items. Adjust the filters and try again.</p>
+        </section>
+        <p class="intelligence-footnote">* “Live” collection is not connected to this preview. Public reports remain unverified leads; correlation is a research prompt, not actor attribution. Analyst actions are disabled until authenticated server persistence and audit controls are available.</p>
+      </section>
+
       <section class="view placeholder-view" data-panel="chronology" hidden><p class="eyebrow">ANALYSIS / TEMPORAL</p><h1>Chronology<span class="heading-period">.</span></h1><p class="lede">Compare events with explicit date precision, provenance and source references.</p><div class="placeholder-panel"><span class="placeholder-index">03 / CHRONOLOGY</span><h2>Temporal analysis workspace</h2><p>Chronology editing and date-precision safeguards will be implemented against the canonical dossier model.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
       <section class="view placeholder-view" data-panel="entities" hidden><p class="eyebrow">ANALYSIS / RELATIONSHIPS</p><h1>Entity map<span class="heading-period">.</span></h1><p class="lede">Explore documented relationships without turning association into implication.</p><div class="placeholder-panel"><span class="placeholder-index">04 / ENTITY GRAPH</span><h2>Relationship analysis</h2><p>Nodes, edges, relationship types, source support and uncertainty will be explicit. Geospatial exhibits and cross-case links follow after core records.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
       <section class="view placeholder-view" data-panel="tasks" hidden><p class="eyebrow">OPERATIONS / ASSIGNMENTS</p><h1>Task register<span class="heading-period">.</span></h1><p class="lede">Coordinate research tasks, due dates, ownership and review dependencies.</p><div class="placeholder-panel"><span class="placeholder-index">05 / TASKS</span><h2>Task management</h2><p>Task assignment and team notifications require authenticated membership and server-side authorization.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>

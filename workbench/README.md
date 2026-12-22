@@ -28,6 +28,14 @@ The first interface increment includes:
 
 All records are fictional interface fixtures. The new-investigation dialog does not create or persist data.
 
+## Intelligence inbox interface specimen
+
+The workbench includes a read-only Intelligence inbox interface specimen with illustrative public-report cards, topic and status filters, and a source-watch layout.
+
+Its records are fictional, and its source-health labels are examples only. It is not connected to the scheduled collector or a live API.
+
+The production integration must fetch a validated inbox projection through a server-authenticated, workspace-authorized route. The browser must never supply trusted analyst or membership identifiers. Analyst review actions remain unavailable in this preview.
+
 ## Security status — not production-ready
 
 **There is no authentication, authorization, server API, database, object storage, audit service or team collaboration in this preview.** Do not enter confidential, personal, sensitive or real investigative material. The UI is not a secure workspace and must not be deployed as an operational application.

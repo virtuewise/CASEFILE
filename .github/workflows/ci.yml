@@ -70,6 +70,24 @@ jobs:
       - name: Test private research records and repository boundary
         run: node --test platform/data/*.test.mjs
 
+  intelligence:
+    name: Public cyber intelligence collector tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify pinned Node.js
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Test public intelligence collector
+        run: node --test platform/intelligence/*.test.mjs
+
   contracts:
     name: Shared platform contract tests
     runs-on: ubuntu-latest
@@ -149,6 +167,13 @@ jobs:
         run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: "1"
+          ASTRO_SITE: https://virtuewise.github.io
+          ASTRO_BASE: /CASEFILE
+
+      - name: Validate generated pages, local links and accessibility structure
+        run: npm run validate:build
+        env:
+          ASTRO_BASE: /CASEFILE
 
       - name: Upload production build for inspection
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -157,3 +182,35 @@ jobs:
           path: archive/dist/
           if-no-files-found: error
           retention-days: 7
+
+  quality-gate:
+    name: CASEFILE required CI quality gate
+    if: always()
+    needs:
+      - workbench
+      - authorization
+      - research-data
+      - intelligence
+      - contracts
+      - validator
+      - archive
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every CI domain to pass
+        env:
+          WORKBENCH_RESULT: ${{ needs.workbench.result }}
+          AUTHORIZATION_RESULT: ${{ needs.authorization.result }}
+          RESEARCH_DATA_RESULT: ${{ needs.research-data.result }}
+          INTELLIGENCE_RESULT: ${{ needs.intelligence.result }}
+          CONTRACTS_RESULT: ${{ needs.contracts.result }}
+          VALIDATOR_RESULT: ${{ needs.validator.result }}
+          ARCHIVE_RESULT: ${{ needs.archive.result }}
+        run: |
+          set -euo pipefail
+          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT"; do
+            if [ "$result" != "success" ]; then
+              printf 'A required CI domain did not pass: %s\\n' "$result" >&2
+              exit 1
+            fi
+          done
+          echo "All CASEFILE CI domains passed."

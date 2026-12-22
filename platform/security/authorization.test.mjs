@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  authorizeMembershipRevocation,
+  authorizeMembershipRoleChange,
   authorizeResourceWorkspace,
   authorizeRoleAssignment,
   authorizeWorkspaceAction,
@@ -128,4 +130,43 @@ test("audit policy exposes append and read only, never mutation or deletion", ()
   assert.equal(isAppendOnlyAuditAction("audit.read"), true);
   assert.equal(isAppendOnlyAuditAction("audit.update"), false);
   assert.equal(isAppendOnlyAuditAction("audit.delete"), false);
+});
+
+test("role changes protect owners, administrators and self-service escalation", () => {
+  const owner = membership({ role: "owner" });
+  const administrator = membership({ role: "administrator" });
+  const target = { workspaceId: workspaceA, userId: "user-2", role: "investigator", status: "active" };
+  assert.equal(authorizeMembershipRoleChange({
+    actor, membership: owner, workspaceId: workspaceA, targetMembership: target, targetRole: "editor",
+  }).allowed, true);
+  assert.equal(authorizeMembershipRoleChange({
+    actor, membership: owner, workspaceId: workspaceA, targetMembership: { ...target, role: "owner" }, targetRole: "editor",
+  }).reason, "owner_membership_protected");
+  assert.equal(authorizeMembershipRoleChange({
+    actor, membership: administrator, workspaceId: workspaceA, targetMembership: { ...target, role: "administrator" }, targetRole: "editor",
+  }).reason, "administrator_cannot_change_peer");
+  assert.equal(authorizeMembershipRoleChange({
+    actor, membership: owner, workspaceId: workspaceA, targetMembership: { ...target, userId: actor.userId }, targetRole: "editor",
+  }).reason, "self_role_change_denied");
+  assert.equal(authorizeMembershipRoleChange({
+    actor, membership: owner, workspaceId: workspaceA, targetMembership: { ...target, workspaceId: workspaceB }, targetRole: "editor",
+  }).reason, "target_membership_workspace_mismatch");
+});
+
+test("membership revocation protects owners, peers and the acting user's own membership", () => {
+  const owner = membership({ role: "owner" });
+  const administrator = membership({ role: "administrator" });
+  const target = { workspaceId: workspaceA, userId: "user-2", role: "investigator", status: "active" };
+  assert.equal(authorizeMembershipRevocation({
+    actor, membership: owner, workspaceId: workspaceA, targetMembership: target,
+  }).allowed, true);
+  assert.equal(authorizeMembershipRevocation({
+    actor, membership: owner, workspaceId: workspaceA, targetMembership: { ...target, role: "owner" },
+  }).reason, "owner_membership_protected");
+  assert.equal(authorizeMembershipRevocation({
+    actor, membership: administrator, workspaceId: workspaceA, targetMembership: { ...target, role: "administrator" },
+  }).reason, "administrator_cannot_revoke_peer");
+  assert.equal(authorizeMembershipRevocation({
+    actor, membership: owner, workspaceId: workspaceA, targetMembership: { ...target, userId: actor.userId },
+  }).reason, "self_revocation_denied");
 });

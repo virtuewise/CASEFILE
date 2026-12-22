@@ -11,6 +11,8 @@ export function validatePublicIntelligenceBriefing(item, name = "briefing") {
   const source = INTELLIGENCE_SOURCES.find((candidate) => candidate.id === item.sourceId);
   if (!source) issues.push(name + ": sourceId is not in the curated source registry");
   else {
+    if (item.sourceName !== source.name) issues.push(name + ": sourceName does not match the curated source registry");
+    if (item.publisher !== source.publisher) issues.push(name + ": publisher does not match the curated source registry");
     try {
       const sourceHost = new URL(source.url).hostname;
       const itemHost = new URL(item.sourceUrl).hostname;

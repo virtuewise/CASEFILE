@@ -111,7 +111,7 @@ jobs:
               }
             }
             const filePath = 'archive/src/data/intelligence-status.json';
-            const nextContent = JSON.stringify(status, null, 2) + '\\n';
+            const nextContent = JSON.stringify(status, null, 2) + '\n';
             const current = await github.rest.repos.getContent({ owner, repo, path: filePath, ref: 'main' });
             const currentContent = Buffer.from(current.data.content, 'base64').toString('utf8');
             if (currentContent !== nextContent) {

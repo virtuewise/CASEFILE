@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import {
   createIntelligenceReviewQueue,
   validateIntelligenceReviewQueue,
@@ -17,6 +18,9 @@ export function createIntelligenceInbox(snapshot, {
   validateIntelligenceSnapshot(snapshot);
   const queue = reviewQueue ?? createIntelligenceReviewQueue(snapshot);
   validateIntelligenceReviewQueue(queue);
+  if (queue.entries.length !== snapshot.items.length) {
+    throw new Error("Review queue must contain exactly the snapshot items");
+  }
   if (queue.generatedAt !== snapshot.generatedAt) {
     throw new Error("Review queue and collection snapshot timestamps do not match");
   }
@@ -26,8 +30,8 @@ export function createIntelligenceInbox(snapshot, {
   const queueById = new Map(queue.entries.map((entry) => [entry.itemId, entry]));
   const items = snapshot.items.map((item) => {
     const review = queueById.get(item.id);
-    if (!review || review.item.sourceId !== item.sourceId) {
-      throw new Error("Review queue does not match the collection snapshot");
+    if (!review || !isDeepStrictEqual(review.item, item)) {
+      throw new Error("Review queue does not exactly match the collection snapshot");
     }
     return {
       id: item.id,

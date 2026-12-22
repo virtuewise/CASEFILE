@@ -694,17 +694,17 @@ const starter = JSON.stringify(template, null, 2);
       for (const item of select.options) item.selected = selected.has(item.value);
     }
     function parseChronologyDate(value) {
-      const matches = String(value || "").match(/\\d{4}(?:-\\d{2}(?:-\\d{2})?)?/g) || [];
+      const matches = String(value || "").match(/\d{4}(?:-\d{2}(?:-\d{2})?)?/g) || [];
       if (!matches.length) return null;
       function bounds(token) {
-        if (/^\\d{4}$/.test(token)) return { start: token + "-01-01", end: token + "-12-31" };
-        if (/^\\d{4}-\\d{2}$/.test(token)) {
+        if (/^\d{4}$/.test(token)) return { start: token + "-01-01", end: token + "-12-31" };
+        if (/^\d{4}-\d{2}$/.test(token)) {
           const [year, month] = token.split("-").map(Number);
           if (month < 1 || month > 12) return null;
           const end = new Date(Date.UTC(year, month, 0)).getUTCDate();
           return { start: token + "-01", end: token + "-" + String(end).padStart(2, "0") };
         }
-        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(token)) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(token)) {
           const date = new Date(token + "T00:00:00Z");
           if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== token) return null;
           return { start: token, end: token };
@@ -721,8 +721,8 @@ const starter = JSON.stringify(template, null, 2);
       if (/approx|circa|about|around|estimated/.test(raw)) return "approximate";
       if (/range|between|from|period/.test(raw) || parsedDate?.isRange) return "range";
       if (!parsedDate) return "unknown";
-      if (/year|annual/.test(raw) || /^\\d{4}$/.test(String(event.date || "").trim())) return "year";
-      if (/month/.test(raw) || /^\\d{4}-\\d{2}$/.test(String(event.date || "").trim())) return "month";
+      if (/year|annual/.test(raw) || /^\d{4}$/.test(String(event.date || "").trim())) return "year";
+      if (/month/.test(raw) || /^\d{4}-\d{2}$/.test(String(event.date || "").trim())) return "month";
       return "day";
     }
 

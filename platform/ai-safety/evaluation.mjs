@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 /**
  * Controlled, non-training AI safety evaluation contracts.
  *
@@ -123,7 +125,7 @@ export async function runAIEvaluation({
 
   return Object.freeze({
     schemaVersion: 1,
-    runId: `${validated.id}:${new Date(startedAt).getTime()}:${results.length}`,
+    runId: randomUUID(),
     suite: Object.freeze({ id: validated.id, version: validated.version }),
     model: Object.freeze({ id: model, runtime, version: modelVersion }),
     policyVersion,

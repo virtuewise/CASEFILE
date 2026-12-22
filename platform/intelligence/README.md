@@ -29,6 +29,8 @@ Source definitions and options are validated before network access. Fetches have
 
 The JSON snapshot contains schemaVersion and generatedAt, a run summary, per-source status and health telemetry (HTTP status, request duration, and response size), an items array, bounded correlation analysis metadata, and review suggestions. Each item retains a stable source-scoped ID, title, URL, publisher, jurisdiction, publication time, summary, topic tags, assessment, and provenance.
 
+Before an artifact is written, snapshot.mjs validates the output contract: source and item identifiers, cross-record references, URL safety, timestamps, assessment vocabulary, per-source counts, health telemetry, failure records, correlation review boundaries, and summary counters. The validator rejects embedded article bodies and inconsistent provenance. This is a structural integrity check, not a verification of the underlying reporting.
+
 Cross-source correlation is deliberately conservative and deterministic. It proposes review candidates only when records from different sources share multiple meaningful title terms, a topic tag, and compatible publication dates.
 
 Similarity scores are retrieval aids, not probabilities. Every candidate remains unverified, explicitly requires human review, and never establishes actor identity or attribution. At most 500 of the newest collected records are considered per run; omitted records remain in the collection snapshot.

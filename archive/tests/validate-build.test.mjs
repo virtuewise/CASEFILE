@@ -28,7 +28,7 @@ test("rejects images without alt attributes and duplicate identifiers", async ()
 test("checks generated local links, fragments and GitHub Pages base paths", async () => {
   const directory = await mkdtemp(join(tmpdir(), "casefile-build-check-"));
   try {
-    await mkdir(join(directory, "methodology"), { recursive: true });
+    await mkdir(join(directory, "methodology"), { recursive: true });\n    await mkdir(join(directory, "pagefind"), { recursive: true });\n    await writeFile(join(directory, "pagefind", "pagefind.js"), "export {};");
     await mkdir(join(directory, "CASEFILE", "methodology"), { recursive: true });
     await writeFile(join(directory, "index.html"), '<html lang="en"><head><title>Archive</title></head><body><a href="#main">Skip</a><main id="main"><a href="/methodology/">Methodology</a><img src="/mark.svg" alt="Mark"></main></body></html>');
     await writeFile(join(directory, "mark.svg"), '<svg xmlns="http://www.w3.org/2000/svg"></svg>');

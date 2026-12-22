@@ -69,6 +69,12 @@ jobs:
           ASTRO_SITE: ${{ steps.pages.outputs.origin }}
           ASTRO_BASE: ${{ steps.pages.outputs.base_path }}
 
+      - name: Validate generated pages, local links and accessibility structure
+        working-directory: archive
+        run: npm run validate:build
+        env:
+          ASTRO_BASE: ${{ steps.pages.outputs.base_path }}
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

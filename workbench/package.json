@@ -1,0 +1,13 @@
+{
+  "name": "casefile-obsidian-workbench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Standalone, dependency-free interface shell for the CASEFILE professional workbench.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=26.15.1"
+  }
+}

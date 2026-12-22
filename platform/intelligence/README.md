@@ -25,7 +25,9 @@ Source definitions and options are validated before network access. Fetches have
 
 ## Output contract
 
-The JSON snapshot contains schemaVersion and generatedAt, a run summary, per-source status, and an items array. Each item retains a stable source-scoped ID, title, URL, publisher, jurisdiction, publication time, summary, topic tags, assessment, and provenance.
+The JSON snapshot contains schemaVersion and generatedAt, a run summary, per-source status, an items array, bounded correlation analysis metadata, and review suggestions. Each item retains a stable source-scoped ID, title, URL, publisher, jurisdiction, publication time, summary, topic tags, assessment, and provenance.
+
+Cross-source correlation is deliberately conservative and deterministic. It proposes review candidates only when records from different sources share multiple meaningful title terms, a topic tag, and compatible publication dates. Similarity scores are retrieval aids, not probabilities. Every candidate remains unverified, explicitly requires human review, and never establishes actor identity or attribution. At most 500 of the newest collected records are considered per run; omitted records remain in the collection snapshot.
 
 Public reporting leads are labelled unverified. A catalogue entry may be labelled documented to describe the catalogue's published record, not a claim of criminal guilt. Optional crawl metadata records whether article enrichment succeeded or was skipped.
 

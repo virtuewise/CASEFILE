@@ -49,6 +49,15 @@ jobs:
         run: |
           test "$(node --version)" = "v$(cat .nvmrc)"
           test "$(git --version)" = "git version $(cat .git-version)"
+      - name: Generate npm lockfile from registry metadata
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Upload generated lockfile for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: casefile-generated-npm-lockfile
+          path: archive/package-lock.json
+          if-no-files-found: error
+          retention-days: 3
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Validate demonstration dossier

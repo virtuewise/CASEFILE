@@ -14,7 +14,15 @@
   --font-editorial: var(--cf-font-serif);
   --font-sans: var(--cf-font-sans);
   --font-mono: var(--cf-font-mono);
+  --radius: 0;
   --radius-sm: 0;
   --radius-md: 0;
   --radius-lg: 0;
+  --shadow: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
 }

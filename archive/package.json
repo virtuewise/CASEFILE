@@ -16,7 +16,8 @@
     "test": "node --test",
     "compare": "node scripts/compare-investigations.mjs",
     "export": "node scripts/export-investigation.mjs",
-    "build:astro": "astro build"
+    "build:astro": "astro build",
+    "validate:build": "node scripts/validate-build.mjs"
   },
   "dependencies": {
     "astro": "7.5.2"

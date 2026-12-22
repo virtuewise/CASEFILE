@@ -1,0 +1,220 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { intelligenceBriefings, intelligenceStatus } from "../../data/intelligence";
+import { INTELLIGENCE_SOURCES } from "../../../../platform/intelligence/sources.mjs";
+import "../../styles/global.css";
+
+const status = intelligenceStatus;
+const summary = status.summary;
+const sources = INTELLIGENCE_SOURCES.map((source) => ({
+  ...source,
+  health: status.sources.find((entry) => entry.sourceId === source.id) ?? { status: "unknown", count: 0 },
+}));
+const lastRun = new Date(status.generatedAt);
+const collectionState = summary.errors > 0 ? "Partial collection" : "Collection complete";
+const authorityLabels = {
+  government: "Public authorities",
+  journalism: "Investigative journalism",
+  media: "Security reporting",
+  "vendor-research": "Vendor research",
+};
+const authorityOrder = ["government", "journalism", "media", "vendor-research"];
+const sourceGroups = authorityOrder.map((authority) => ({
+  authority,
+  label: authorityLabels[authority],
+  sources: sources.filter((source) => source.authority === authority),
+})).filter((group) => group.sources.length > 0);
+---
+<BaseLayout title="Intelligence Archive" description="A transparent public-source intelligence desk: collection health, curated sources and editor-approved briefings.">
+  <section class="intel-hero">
+    <div class="intel-hero-copy">
+      <span class="eyebrow">CASEFILE / INTELLIGENCE DESK</span>
+      <p class="intel-kicker">PUBLIC-SOURCE MONITORING · EDITORIAL REVIEW</p>
+      <h1>Signals, traced.<br /><em>Evidence before publication.</em></h1>
+      <p class="intel-intro">CASEFILE monitors a curated network of public cybersecurity and investigative sources. Collected leads enter analyst review; only explicitly approved, source-attributed briefings appear in this public archive.</p>
+      <div class="intel-hero-actions">
+        <a class="intel-primary" href="#published-briefings">Explore published briefings <span aria-hidden="true">↘</span></a>
+        <a class="intel-secondary" href={import.meta.env.BASE_URL + "methodology/"}>Read our methodology ↗</a>
+      </div>
+      <div class="intel-principles"><span>PUBLIC SOURCES ONLY</span><span>HUMAN REVIEW REQUIRED</span><span>NO AUTOMATIC ATTRIBUTION</span></div>
+    </div>
+    <aside class="intel-run-card" aria-label="Latest collection status" data-pagefind-ignore="all">
+      <div class="intel-run-head"><span class="eyebrow">LATEST COLLECTION</span><span class:list={["intel-state", summary.errors > 0 ? "is-partial" : "is-complete"]}>{collectionState}</span></div>
+      <time datetime={status.generatedAt}>{lastRun.toUTCString()}</time>
+      <div class="intel-run-stats">
+        <div><strong>{summary.itemsCollected}</strong><span>Items collected</span></div>
+        <div><strong>{summary.itemsPendingReview}</strong><span>Pending review</span></div>
+        <div><strong>{summary.itemsPublished}</strong><span>Published</span></div>
+        <div><strong>{summary.sourcesSucceeded}/{summary.sourcesAttempted}</strong><span>Sources responding</span></div>
+      </div>
+      <p class="intel-run-note">{summary.errors} source endpoint(s) did not respond in this run. Collection counts are operational metadata—not verified findings.</p>
+    </aside>
+  </section>
+
+  <section class="intel-boundary" aria-label="Publication boundary">
+    <div class="intel-boundary-mark">CF</div>
+    <div><span class="eyebrow">THE PUBLICATION BOUNDARY</span><p><strong>Collected does not mean confirmed.</strong> Pending leads, unverified summaries and analyst notes are not displayed here. Public briefings require source verification, an editorial assessment and an explicit publication approval.</p></div>
+  </section>
+
+  <section class="intel-briefings" id="published-briefings">
+    <div class="intel-section-heading">
+      <div><span class="eyebrow">THE PUBLIC RECORD / 04</span><h2>Published intelligence briefings</h2><p>Source-attributed notes that have cleared CASEFILE's human review and publication gate.</p></div>
+      <span class="intel-count">{intelligenceBriefings.length.toString().padStart(2, "0")} PUBLISHED</span>
+    </div>
+    {intelligenceBriefings.length > 0 ? (
+      <div class="intel-briefing-grid">
+        {intelligenceBriefings.map((briefing) => <article class="intel-briefing-card">
+          <div class="intel-card-meta"><span>{briefing.assessment}</span><time datetime={briefing.publication.publishedAt}>{new Date(briefing.publication.publishedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })}</time></div>
+          <h3><a href={import.meta.env.BASE_URL + "intelligence/" + briefing.slug + "/"}>{briefing.title}</a></h3>
+          <p>{briefing.summary}</p>
+          <div class="intel-card-source"><span>{briefing.publisher}</span><a href={briefing.sourceUrl} target="_blank" rel="noreferrer">Open source ↗</a></div>
+          <div class="intel-tags">{briefing.tags.map((tag) => <span>{tag}</span>)}</div>
+        </article>)}
+      </div>
+    ) : (
+      <div class="intel-empty">
+        <span class="intel-empty-index">NO. 000</span>
+        <div><span class="eyebrow">EDITORIAL REVIEW / IN PROGRESS</span><h3>No briefings have been cleared for publication yet.</h3><p>The collector has produced leads for analyst review, but none are being presented as public findings. This archive will populate only when a briefing has passed source checks, received an editorial assessment and been explicitly approved for release.</p></div>
+        <span class="intel-empty-count">{summary.itemsPendingReview} <small>IN REVIEW</small></span>
+      </div>
+    )}
+  </section>
+
+  <section class="intel-sources" id="tracked-sources" data-pagefind-ignore="all">
+    <div class="intel-section-heading">
+      <div><span class="eyebrow">THE SOURCE NETWORK / 05</span><h2>Tracked public sources</h2><p>Eight curated feeds across government, journalism, security reporting and vendor research.</p></div>
+      <span class="intel-count">{sources.length.toString().padStart(2, "0")} SOURCES</span>
+    </div>
+    <div class="intel-source-toolbar">
+      <label for="intel-source-search">Find a source</label>
+      <input id="intel-source-search" type="search" placeholder="Search source, publisher or jurisdiction" autocomplete="off" />
+      <label for="intel-authority-filter">Source type</label>
+      <select id="intel-authority-filter">
+        <option value="">All source types</option>
+        {authorityOrder.map((authority) => <option value={authority}>{authorityLabels[authority]}</option>)}
+      </select>
+      <span id="intel-source-count" aria-live="polite">{sources.length} sources</span>
+    </div>
+    <div class="intel-source-groups">
+      {sourceGroups.map((group) => <section class="intel-source-group" aria-label={group.label}>
+        <div class="intel-group-heading"><span>{group.label}</span><span>{group.sources.length.toString().padStart(2, "0")} SOURCES</span></div>
+        <div class="intel-source-grid">
+          {group.sources.map((source) => <article class="intel-source-card" data-authority={source.authority} data-source-search={(source.name + " " + source.publisher + " " + source.jurisdiction + " " + source.tags.join(" ")).toLowerCase()}>
+            <div class="intel-source-card-top"><span class="intel-source-kind">{source.kind.toUpperCase()} / {source.jurisdiction.toUpperCase()}</span><span class:list={["intel-source-health", source.health.status === "ok" ? "is-ok" : "is-error"]}>{source.health.status === "ok" ? "Responded" : "Unavailable"}</span></div>
+            <h3>{source.name}</h3>
+            <p>{source.publisher}</p>
+            <div class="intel-source-card-bottom"><span>{source.health.status === "ok" ? source.health.count + " items this run" : "No items collected"}</span><a href={source.url} target="_blank" rel="noreferrer">Open source ↗</a></div>
+          </article>)}
+        </div>
+      </section>)}
+    </div>
+    <p class="intel-source-empty" id="intel-source-empty" hidden>No tracked sources match this search. Try a broader term or source type.</p>
+  </section>
+
+  <section class="intel-pipeline">
+    <div class="intel-section-heading"><div><span class="eyebrow">FROM SIGNAL TO PUBLIC RECORD / 06</span><h2>Four gates. No shortcuts.</h2><p>Collection is only the beginning of an investigation.</p></div></div>
+    <div class="intel-pipeline-grid">
+      <article><span>01 / COLLECT</span><h3>Curated intake</h3><p>Fetch bounded public feeds from an explicit source allowlist. Failed sources are reported, not silently treated as empty.</p></article>
+      <article><span>02 / REVIEW</span><h3>Analyst assessment</h3><p>Check source context, date precision, provenance, corroboration and limitations. Leads remain unverified until assessed.</p></article>
+      <article><span>03 / INVESTIGATE</span><h3>Evidence and claims</h3><p>Build source-to-evidence-to-claim relationships. Distinguish reported material from independently documented findings.</p></article>
+      <article><span>04 / PUBLISH</span><h3>Editorial approval</h3><p>Only an explicitly approved briefing or dossier enters the public archive. Nothing is auto-published from a crawl.</p></article>
+    </div>
+  </section>
+
+  <script>
+    const search = document.querySelector("#intel-source-search");
+    const authority = document.querySelector("#intel-authority-filter");
+    const cards = [...document.querySelectorAll(".intel-source-card")];
+    const count = document.querySelector("#intel-source-count");
+    const empty = document.querySelector("#intel-source-empty");
+    function filterSources() {
+      const term = (search?.value || "").trim().toLowerCase();
+      let visible = 0;
+      for (const card of cards) {
+        const matches = card.dataset.sourceSearch.includes(term) && (!authority?.value || card.dataset.authority === authority.value);
+        card.hidden = !matches;
+        if (matches) visible++;
+      }
+      if (count) count.textContent = visible + (visible === 1 ? " source" : " sources");
+      if (empty) empty.hidden = visible !== 0;
+      document.querySelectorAll(".intel-source-group").forEach((group) => {
+        group.hidden = !group.querySelector(".intel-source-card:not([hidden])");
+      });
+    }
+    search?.addEventListener("input", filterSources);
+    authority?.addEventListener("change", filterSources);
+  </script>
+</BaseLayout>
+
+<style>
+  .intel-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(18rem,.7fr);gap:clamp(2rem,5vw,5rem);padding:clamp(3rem,7vw,6rem) 0 3rem;border-bottom:2px solid var(--cf-ink)}
+  .intel-kicker{font:700 .72rem var(--cf-font-mono);letter-spacing:.14em;color:var(--cf-signal);margin:1.2rem 0 .7rem}
+  .intel-hero h1{font-size:clamp(2.7rem,6vw,5.2rem);line-height:.98;letter-spacing:-.055em;margin:.5rem 0 1.2rem;max-width:13ch}
+  .intel-hero h1 em{font-family:var(--cf-font-serif);font-weight:500;color:var(--cf-evidence)}
+  .intel-intro{max-width:59ch;color:#48535d;font-size:1.08rem;line-height:1.65}
+  .intel-hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin:1.6rem 0}
+  .intel-primary,.intel-secondary{display:inline-flex;align-items:center;gap:1rem;padding:.8rem 1rem;text-decoration:none;font-weight:700}
+  .intel-primary{background:var(--cf-ink);color:var(--cf-paper)}
+  .intel-primary:hover{color:#fff;background:var(--cf-evidence)}
+  .intel-secondary{border:1px solid #a9a49a;color:var(--cf-ink)}
+  .intel-principles{display:flex;flex-wrap:wrap;gap:.6rem 1.1rem;margin-top:2rem;font:.65rem var(--cf-font-mono);letter-spacing:.08em;color:#626b70}
+  .intel-run-card{align-self:center;background:#171a1c;color:#f4f1e9;padding:1.4rem;border-top:4px solid #b58b54;box-shadow:8px 8px 0 #ded8cc}
+  .intel-run-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+  .intel-run-card .eyebrow{color:#d7c7a9}
+  .intel-state{font:700 .62rem var(--cf-font-mono);padding:.3rem .45rem;border:1px solid #a9a49a;text-transform:uppercase}
+  .intel-state.is-partial{color:#f3c37c;border-color:#b58b54}
+  .intel-state.is-complete{color:#a7d8bd;border-color:#54836a}
+  .intel-run-card time{display:block;color:#c8c4ba;font:.68rem var(--cf-font-mono);margin:1rem 0}
+  .intel-run-stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;border-top:1px solid #464b4d;border-bottom:1px solid #464b4d;padding:1rem 0}
+  .intel-run-stats strong{display:block;font:600 1.8rem var(--cf-font-serif);color:#f1d5a8}
+  .intel-run-stats span{display:block;color:#c8c4ba;font:.68rem var(--cf-font-mono);text-transform:uppercase}
+  .intel-run-note{color:#c8c4ba;font-size:.78rem;line-height:1.5;margin:.9rem 0 0}
+  .intel-boundary{display:grid;grid-template-columns:3.5rem 1fr;gap:1.2rem;align-items:center;margin:2rem 0 4rem;padding:1.2rem;border:1px solid #b8b0a2;background:#e9e3d7}
+  .intel-boundary-mark{display:grid;place-items:center;width:3.2rem;height:3.2rem;background:var(--cf-ink);color:#f4f1e9;font:700 1.1rem var(--cf-font-mono)}
+  .intel-boundary p{margin:.3rem 0 0;max-width:90ch;color:#3d464b}
+  .intel-briefings,.intel-sources,.intel-pipeline{margin:4.5rem 0}
+  .intel-section-heading{display:flex;justify-content:space-between;align-items:end;gap:2rem;border-bottom:2px solid var(--cf-ink);padding-bottom:1rem;margin-bottom:1.4rem}
+  .intel-section-heading h2{font-size:clamp(1.7rem,3vw,2.7rem);margin:.5rem 0}
+  .intel-section-heading p{color:#59636c;margin:0}
+  .intel-count{font:700 .72rem var(--cf-font-mono);letter-spacing:.08em;white-space:nowrap;color:var(--cf-evidence)}
+  .intel-empty{display:grid;grid-template-columns:5rem 1fr auto;gap:1.4rem;align-items:center;padding:2rem;border:1px dashed #a9a49a;background:#faf8f3}
+  .intel-empty-index{font:700 .8rem var(--cf-font-mono);color:var(--cf-signal)}
+  .intel-empty h3{font-size:1.5rem;margin:.4rem 0}
+  .intel-empty p{max-width:70ch;color:#59636c;margin:0}
+  .intel-empty-count{font:600 2rem var(--cf-font-serif);text-align:right}
+  .intel-empty-count small{display:block;font:.6rem var(--cf-font-mono);color:#59636c}
+  .intel-briefing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+  .intel-briefing-card{border:1px solid #c7c0b4;background:#fff;padding:1.3rem;display:flex;flex-direction:column}
+  .intel-card-meta,.intel-source-card-top,.intel-source-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:.8rem}
+  .intel-card-meta{font:.68rem var(--cf-font-mono);text-transform:uppercase;color:#657078}
+  .intel-briefing-card h3{font-size:1.35rem;line-height:1.15;margin:1.2rem 0 .7rem}
+  .intel-briefing-card h3 a{color:var(--cf-ink);text-decoration:none}
+  .intel-briefing-card p{color:#59636c}
+  .intel-card-source{display:flex;justify-content:space-between;gap:.8rem;margin-top:auto;padding-top:1rem;border-top:1px solid #e2ded5;font:.7rem var(--cf-font-mono)}
+  .intel-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem}
+  .intel-tags span{padding:.2rem .4rem;background:#eee9df;color:#4f595f;font:.62rem var(--cf-font-mono)}
+  .intel-source-toolbar{display:grid;grid-template-columns:auto minmax(12rem,1fr) auto minmax(10rem,.7fr) auto;gap:.7rem;align-items:center;margin:1rem 0 2rem}
+  .intel-source-toolbar label{font:.68rem var(--cf-font-mono);text-transform:uppercase}
+  .intel-source-toolbar input,.intel-source-toolbar select{width:100%;min-width:0;border:1px solid #a9a49a;background:#fff;padding:.6rem .7rem;color:var(--cf-ink)}
+  .intel-source-toolbar>span{font:.68rem var(--cf-font-mono);white-space:nowrap;color:#59636c}
+  .intel-source-group{margin:2.2rem 0}
+  .intel-group-heading{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #bcb5a8;padding-bottom:.55rem;margin-bottom:.9rem;font:.7rem var(--cf-font-mono);text-transform:uppercase;color:#59636c}
+  .intel-source-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+  .intel-source-card{border:1px solid #c7c0b4;background:#fff;padding:1.1rem;min-width:0}
+  .intel-source-kind{font:.62rem var(--cf-font-mono);letter-spacing:.04em;color:#59636c}
+  .intel-source-health{font:.62rem var(--cf-font-mono);text-transform:uppercase}
+  .intel-source-health.is-ok{color:#246c4b}
+  .intel-source-health.is-error{color:#9b3b2a}
+  .intel-source-card h3{font-size:1.05rem;margin:.9rem 0 .2rem}
+  .intel-source-card p{font-size:.82rem;color:#59636c;margin:.2rem 0 1rem}
+  .intel-source-card-bottom{border-top:1px solid #e2ded5;padding-top:.75rem;font:.68rem var(--cf-font-mono)}
+  .intel-source-empty{padding:1.2rem;border:1px dashed #a9a49a;color:#59636c}
+  .intel-pipeline-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+  .intel-pipeline-grid article{padding:1.2rem;border-top:3px solid var(--cf-ink);background:#ece7dd}
+  .intel-pipeline-grid article>span{font:.65rem var(--cf-font-mono);color:var(--cf-signal)}
+  .intel-pipeline-grid h3{font-size:1.05rem;margin:.9rem 0 .5rem}
+  .intel-pipeline-grid p{font-size:.82rem;color:#59636c;margin:0}
+  @media(max-width:850px){.intel-hero{grid-template-columns:1fr}.intel-run-card{max-width:none}.intel-pipeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:620px){.intel-section-heading{align-items:start;flex-direction:column;gap:.5rem}.intel-source-toolbar{grid-template-columns:1fr 1fr}.intel-source-toolbar label{grid-column:span 1}.intel-source-toolbar>span{grid-column:1/-1}.intel-source-grid,.intel-briefing-grid{grid-template-columns:1fr}.intel-empty{grid-template-columns:1fr}.intel-empty-count{text-align:left}.intel-pipeline-grid{grid-template-columns:1fr}.intel-boundary{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.intel-source-card{transition:none}}
+</style>

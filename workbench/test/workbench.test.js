@@ -40,3 +40,29 @@ test("searchable dossier fixtures are clearly illustrative and non-sensitive", (
   assert.match(html, /data-search="cf 2026 001 procurement network"/);
   assert.match(html, /data-search="cf 2026 004 historic court records"/);
 });
+
+test("intelligence inbox has a navigation destination and matching panel", () => {
+  assert.match(html, /data-view="intelligence"/);
+  assert.match(html, /data-panel="intelligence"/);
+  assert.match(html, /LOCAL UI SPECIMEN/);
+  assert.match(html, /These illustrative records are fictional/);
+});
+
+test("intelligence specimen filters records and creates safe source links", () => {
+  assert.match(html, /id="intel-search"/);
+  assert.match(html, /id="intel-status"/);
+  assert.match(html, /id="intel-topic"/);
+  assert.match(app, /renderIntelligenceInbox/);
+  assert.match(app, /createElement\("article"\)/);
+  assert.match(app, /textContent = item\.title/);
+  assert.match(app, /rel = "noopener noreferrer"/);
+  assert.match(app, /safeUrl\.protocol !== "https:"/);
+  assert.doesNotMatch(app, /intelligenceList\.innerHTML/);
+  assert.match(app, /Fictional, read-only records/);
+});
+
+test("intelligence preview does not offer analyst actions or imply a live connection", () => {
+  assert.match(html, /no live feed, private inbox, or persistent analyst decisions are connected/i);
+  assert.match(html, /Analyst actions are disabled/i);
+  assert.match(readme, /intelligence inbox/i);
+});

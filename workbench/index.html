@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="CASEFILE professional research workbench interface preview.">
+  <title>Obsidian Record — CASEFILE Workbench</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to workspace</a>
+  <div class="app-shell">
+    <aside class="rail" aria-label="Workbench navigation">
+      <a class="brand" href="./" aria-label="CASEFILE workbench home">
+        <span class="brand-mark">C<span>F</span></span>
+        <span class="brand-copy"><strong>CASEFILE</strong><small>RESEARCH SYSTEMS</small></span>
+      </a>
+      <div class="workspace-switcher">
+        <span class="switcher-icon">V</span>
+        <span><strong>Virtue Research</strong><small>Individual workspace</small></span>
+        <span class="chevron">⌄</span>
+      </div>
+      <p class="rail-label">WORKSPACE</p>
+      <nav class="primary-nav" aria-label="Primary">
+        <button class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon">▦</span>Overview</button>
+        <button class="nav-item" data-view="investigations"><span class="nav-icon">▤</span>Investigations <span class="nav-count">04</span></button>
+        <button class="nav-item" data-view="sources"><span class="nav-icon">⌑</span>Source register</button>
+        <button class="nav-item" data-view="chronology"><span class="nav-icon">◷</span>Chronology</button>
+        <button class="nav-item" data-view="entities"><span class="nav-icon">⌘</span>Entity map</button>
+        <button class="nav-item" data-view="tasks"><span class="nav-icon">☷</span>Tasks <span class="nav-count alert">03</span></button>
+      </nav>
+      <p class="rail-label">GOVERNANCE</p>
+      <nav class="primary-nav" aria-label="Governance">
+        <button class="nav-item" data-view="reviews"><span class="nav-icon">◈</span>Editorial review</button>
+        <button class="nav-item" data-view="team"><span class="nav-icon">♧</span>Team & access</button>
+        <button class="nav-item" data-view="audit"><span class="nav-icon">≋</span>Audit trail</button>
+      </nav>
+      <div class="rail-bottom">
+        <div class="integrity-indicator"><span></span><div><strong>LOCAL PREVIEW</strong><small>No account connected</small></div></div>
+        <button class="profile-button" type="button" aria-label="Preview profile"><span class="avatar">VR</span><span><strong>Research operator</strong><small>Preview identity</small></span><span class="chevron">···</span></button>
+      </div>
+    </aside>
+
+    <main id="main" class="main-area">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>WORKSPACE</span><b>/</b><strong id="breadcrumb-current">Overview</strong></div>
+        <div class="top-actions"><span class="environment-tag"><i></i> DEVELOPMENT PREVIEW</span><button class="icon-button" type="button" aria-label="Notifications">♧<sup>2</sup></button><button class="help-button" type="button" id="help-button">Help & methodology ↗</button></div>
+      </header>
+      <div class="preview-banner" role="note"><strong>INTERFACE PREVIEW</strong><span>Illustrative records only. Authentication, server persistence and team access are not connected. Do not enter confidential or real investigative material.</span></div>
+
+      <section class="view active-view" data-panel="overview">
+        <div class="page-heading">
+          <div><p class="eyebrow">MONDAY, 22 DECEMBER 2026 <span>·</span> PRIVATE RESEARCH ENVIRONMENT</p><h1>Research overview<span class="heading-period">.</span></h1><p class="lede">A clear view of active investigations, evidence coverage and the work that needs attention.</p></div>
+          <button class="primary-button" id="new-investigation" type="button"><span>＋</span> New investigation</button>
+        </div>
+        <div class="metrics-grid" aria-label="Workspace summary">
+          <article class="metric-card"><div class="metric-top"><span>ACTIVE DOSSIERS</span><span class="metric-mark">01</span></div><strong>04</strong><p><span class="trend neutral">●</span> 2 in active research</p></article>
+          <article class="metric-card"><div class="metric-top"><span>SOURCE RECORDS</span><span class="metric-mark">02</span></div><strong>128</strong><p><span class="trend positive">↗ 12</span> added this month</p></article>
+          <article class="metric-card"><div class="metric-top"><span>CLAIMS UNDER REVIEW</span><span class="metric-mark">03</span></div><strong>17</strong><p><span class="trend caution">◷ 5</span> need further corroboration</p></article>
+          <article class="metric-card"><div class="metric-top"><span>OPEN TASKS</span><span class="metric-mark">04</span></div><strong>09</strong><p><span class="trend caution">↗ 3</span> due this week</p></article>
+        </div>
+
+        <div class="content-grid">
+          <section class="panel investigations-panel">
+            <div class="panel-heading"><div><p class="eyebrow">RESEARCH QUEUE / 04 RECORDS</p><h2>Active investigations</h2></div><button class="text-button" data-go="investigations">View all ↗</button></div>
+            <div class="table-tools"><label class="search-field"><span>⌕</span><input id="investigation-search" type="search" placeholder="Search case ID or title…" aria-label="Search investigations"></label><span class="sort-label">SORT: RECENT ACTIVITY ↓</span></div>
+            <div class="table-scroll"><table class="case-table"><thead><tr><th>CASE IDENTIFIER</th><th>INVESTIGATION</th><th>STAGE</th><th>UPDATED</th><th></th></tr></thead><tbody id="investigation-rows">
+              <tr data-search="cf 2026 001 procurement network"><td><span class="case-id">CF-2026-001</span></td><td><strong>Procurement network review</strong><small>Public procurement · South Africa</small></td><td><span class="stage-pill active">RESEARCH</span></td><td class="date-cell">22 DEC 2026</td><td class="row-arrow">↗</td></tr>
+              <tr data-search="cf 2026 002 municipal records"><td><span class="case-id">CF-2026-002</span></td><td><strong>Municipal records analysis</strong><small>Public records · Governance</small></td><td><span class="stage-pill review">EDITORIAL</span></td><td class="date-cell">19 DEC 2026</td><td class="row-arrow">↗</td></tr>
+              <tr data-search="cf 2026 003 corporate disclosures"><td><span class="case-id">CF-2026-003</span></td><td><strong>Corporate disclosure comparison</strong><small>Corporate filings · Cross-border</small></td><td><span class="stage-pill active">RESEARCH</span></td><td class="date-cell">17 DEC 2026</td><td class="row-arrow">↗</td></tr>
+              <tr data-search="cf 2026 004 historic court records"><td><span class="case-id">CF-2026-004</span></td><td><strong>Historic court record index</strong><small>Judicial records · Archive</small></td><td><span class="stage-pill paused">ON HOLD</span></td><td class="date-cell">12 DEC 2026</td><td class="row-arrow">↗</td></tr>
+            </tbody></table></div>
+            <p id="search-empty" class="empty-search" hidden>No matching investigations. Try another case ID or title.</p>
+          </section>
+
+          <section class="panel attention-panel">
+            <div class="panel-heading"><div><p class="eyebrow">PRIORITY / THIS WEEK</p><h2>Needs attention</h2></div><span class="attention-count">03</span></div>
+            <ul class="attention-list">
+              <li><span class="attention-icon amber">!</span><div><strong>Corroborate claim CF-CL-014</strong><p>Additional independent sourcing required.</p><small>CF-2026-001 · CLAIM REVIEW</small></div></li>
+              <li><span class="attention-icon cyan">◷</span><div><strong>Verify chronology date range</strong><p>Two events have approximate dates.</p><small>CF-2026-003 · CHRONOLOGY</small></div></li>
+              <li><span class="attention-icon red">↗</span><div><strong>Editorial response pending</strong><p>One review assignment is overdue.</p><small>CF-2026-002 · EDITORIAL</small></div></li>
+            </ul>
+            <button class="panel-footer-link" data-go="tasks">Open task register <span>↗</span></button>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel evidence-panel">
+            <div class="panel-heading"><div><p class="eyebrow">EVIDENCE PROFILE / ALL ACTIVE DOSSIERS</p><h2>Claim assessment</h2></div><span class="subtle-tag">ILLUSTRATIVE</span></div>
+            <div class="evidence-bar" aria-label="Illustrative claim assessment distribution"><span class="seg verified" style="width:34%"></span><span class="seg documented" style="width:28%"></span><span class="seg reported" style="width:19%"></span><span class="seg disputed" style="width:9%"></span><span class="seg unresolved" style="width:10%"></span></div>
+            <div class="evidence-legend"><span><i class="dot verified"></i>Verified <b>12</b></span><span><i class="dot documented"></i>Documented <b>10</b></span><span><i class="dot reported"></i>Reported <b>7</b></span><span><i class="dot disputed"></i>Disputed <b>3</b></span><span><i class="dot unresolved"></i>Unresolved <b>4</b></span></div>
+            <p class="footnote">Evidence labels describe the current assessment of individual claims; they are not a quality score for an investigation.</p>
+          </section>
+          <section class="panel activity-panel">
+            <div class="panel-heading"><div><p class="eyebrow">WORKSPACE HISTORY</p><h2>Recent activity</h2></div><button class="text-button" data-go="audit">Audit trail ↗</button></div>
+            <ol class="activity-list">
+              <li><span class="activity-node"></span><div><strong>Source record updated</strong><p>CF-SRC-042 · Provenance details revised</p><small>RESEARCH OPERATOR <span>·</span> 38 MIN AGO</small></div></li>
+              <li><span class="activity-node amber-node"></span><div><strong>Claim sent for review</strong><p>CF-CL-014 · Counter-evidence requested</p><small>RESEARCH OPERATOR <span>·</span> 2 HOURS AGO</small></div></li>
+              <li><span class="activity-node"></span><div><strong>Chronology event added</strong><p>CF-2026-003 · Event CF-EV-028</p><small>RESEARCH OPERATOR <span>·</span> YESTERDAY</small></div></li>
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <section class="view placeholder-view" data-panel="investigations" hidden><p class="eyebrow">RESEARCH / DOSSIER REGISTER</p><h1>Investigations<span class="heading-period">.</span></h1><p class="lede">A workspace-scoped register for active, paused and review-stage investigations.</p><div class="placeholder-panel"><span class="placeholder-index">01 / REGISTER</span><h2>Four illustrative dossiers</h2><p>The overview register is interactive in this preview. Persistent dossier creation, editing and team sharing will be connected after identity and database authorization are implemented.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view placeholder-view" data-panel="sources" hidden><p class="eyebrow">RESEARCH / PROVENANCE</p><h1>Source register<span class="heading-period">.</span></h1><p class="lede">Track origin, acquisition, access dates, provenance, reliability indicators and limitations.</p><div class="placeholder-panel"><span class="placeholder-index">02 / SOURCES</span><h2>Source management is next</h2><p>Source records will be linked to claims and evidence through the shared CASEFILE contracts. No live records are stored in this preview.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view placeholder-view" data-panel="chronology" hidden><p class="eyebrow">ANALYSIS / TEMPORAL</p><h1>Chronology<span class="heading-period">.</span></h1><p class="lede">Compare events with explicit date precision, provenance and source references.</p><div class="placeholder-panel"><span class="placeholder-index">03 / CHRONOLOGY</span><h2>Temporal analysis workspace</h2><p>Chronology editing and date-precision safeguards will be implemented against the canonical dossier model.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view placeholder-view" data-panel="entities" hidden><p class="eyebrow">ANALYSIS / RELATIONSHIPS</p><h1>Entity map<span class="heading-period">.</span></h1><p class="lede">Explore documented relationships without turning association into implication.</p><div class="placeholder-panel"><span class="placeholder-index">04 / ENTITY GRAPH</span><h2>Relationship analysis</h2><p>Nodes, edges, relationship types, source support and uncertainty will be explicit. Geospatial exhibits and cross-case links follow after core records.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view placeholder-view" data-panel="tasks" hidden><p class="eyebrow">OPERATIONS / ASSIGNMENTS</p><h1>Task register<span class="heading-period">.</span></h1><p class="lede">Coordinate research tasks, due dates, ownership and review dependencies.</p><div class="placeholder-panel"><span class="placeholder-index">05 / TASKS</span><h2>Task management</h2><p>Task assignment and team notifications require authenticated membership and server-side authorization.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view placeholder-view" data-panel="reviews" hidden><p class="eyebrow">GOVERNANCE / EDITORIAL</p><h1>Editorial review<span class="heading-period">.</span></h1><p class="lede">Separate validation, factual review, legal and privacy review, editorial approval and release.</p><div class="placeholder-panel"><span class="placeholder-index">06 / REVIEW QUEUE</span><h2>Publication controls</h2><p>Only an explicit authorized human decision plus a passing canonical validator can create a publication handoff. No approval action is available in this preview.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view placeholder-view" data-panel="team" hidden><p class="eyebrow">GOVERNANCE / ACCESS</p><h1>Team & access<span class="heading-period">.</span></h1><p class="lede">Individual workspaces, invitation-only teams and scoped roles.</p><div class="placeholder-panel"><span class="placeholder-index">07 / MEMBERSHIP</span><h2>Identity integration not connected</h2><p>There is no sign-in, invitation acceptance, user directory or permission enforcement in this preview. Team controls will not be simulated as secure.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <section class="view placeholder-view" data-panel="audit" hidden><p class="eyebrow">GOVERNANCE / ACCOUNTABILITY</p><h1>Audit trail<span class="heading-period">.</span></h1><p class="lede">Append-only records of consequential workspace, evidence and publication actions.</p><div class="placeholder-panel"><span class="placeholder-index">08 / EVENT LOG</span><h2>Audit events require a trusted server</h2><p>Client-side activity cannot be treated as an authoritative audit log. The event stream will be written and protected server-side.</p><button class="secondary-button" data-go="overview">Return to overview</button></div></section>
+      <footer class="workbench-footer"><span>CASEFILE / OBSIDIAN RECORD</span><span>INTERFACE BUILD 0.1.0 <i>·</i> NOT FOR OPERATIONAL USE</span></footer>
+    </main>
+  </div>
+
+  <dialog id="new-dialog" class="new-dialog">
+    <form method="dialog" id="new-form">
+      <div class="dialog-top"><span class="eyebrow">WORKSPACE / NEW RECORD</span><button class="icon-button close-dialog" aria-label="Close">×</button></div>
+      <h2>Start an investigation</h2><p>This preview does not save records. The creation flow is shown for interface review only.</p>
+      <label for="case-title">Working title</label><input id="case-title" name="title" required maxlength="120" placeholder="Enter a neutral working title">
+      <label for="case-reference">Internal reference</label><input id="case-reference" name="reference" maxlength="32" placeholder="e.g. CF-2026-005">
+      <div class="dialog-actions"><button class="secondary-button close-dialog" type="button">Cancel</button><button class="primary-button" type="submit">Preview record</button></div>
+      <p id="new-feedback" class="dialog-feedback" aria-live="polite"></p>
+    </form>
+  </dialog>
+</body>
+</html>

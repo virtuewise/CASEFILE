@@ -105,10 +105,8 @@ The scheduled collector now writes both the validated source snapshot and a pend
 
 After an authorized analyst has made and persisted an `accept-as-lead` decision in a trusted review system, the queue can be compiled into private staging:
 
-```sh
-node platform/intelligence/compile-dossiers.mjs \
-  --in=/secure/input/review-queue.json \
-  --out=/secure/private/casefile-dossier-drafts
-```
+    node platform/intelligence/compile-dossiers.mjs \
+      --in=/secure/input/review-queue.json \
+      --out=/secure/private/casefile-dossier-drafts
 
-The command refuses to write drafts under `archive/`, creates restrictive directory/file permissions where supported, and never edits public archive content. Pending, dismissed, and duplicate items produce no dossier. The current workflow does not provide a secure persistent analyst review service or carry decisions between scheduled runs; that requires a production private storage adapter and authenticated workbench integration.
+The command refuses to write drafts under `archive/`, creates restrictive directory/file permissions where supported, and never edits public archive content. Pending, dismissed, and duplicate items produce no dossier. The current workflow does not provide a secure persistent analyst review service or carry decisions between scheduled runs. That requires a production private storage adapter and authenticated workbench integration.

@@ -103,6 +103,14 @@ export async function validateBuildDirectory(buildDirectory = DEFAULT_BUILD_DIRE
   const root = resolve(buildDirectory);
   const files = await listHtmlFiles(root);
   if (files.length === 0) throw new Error(`No generated HTML files found in ${root}`);
+  for (const required of ["index.html", "pagefind/pagefind.js"]) {
+    try {
+      const info = await stat(join(root, required));
+      if (!info.isFile() || info.size === 0) throw new Error("not a non-empty file");
+    } catch {
+      throw new Error(`Required production output is missing or empty: ${required}`);
+    }
+  }
   const errors = [];
   for (const file of files) {
     const html = await readFile(file, "utf8");

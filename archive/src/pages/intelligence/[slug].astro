@@ -1,0 +1,59 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { intelligenceBriefings } from "../../data/intelligence";
+import "../../styles/global.css";
+
+export function getStaticPaths() {
+  return intelligenceBriefings.map((briefing) => ({
+    params: { slug: briefing.slug },
+    props: { briefing },
+  }));
+}
+
+const { briefing } = Astro.props;
+const publishedDate = new Date(briefing.publication.publishedAt);
+const sourceDate = new Date(briefing.sourcePublishedAt);
+---
+<BaseLayout title={briefing.title} description={briefing.summary}>
+  <article class="briefing-detail">
+    <a class="briefing-back" href={import.meta.env.BASE_URL + "intelligence/"}>← Back to intelligence archive</a>
+    <header class="briefing-header">
+      <span class="eyebrow">CASEFILE / PUBLISHED INTELLIGENCE BRIEFING</span>
+      <div class="briefing-meta"><span>{briefing.assessment.toUpperCase()} / SOURCE-ATTRIBUTED</span><time datetime={briefing.publication.publishedAt}>{publishedDate.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })}</time></div>
+      <h1>{briefing.title}</h1>
+      <p class="briefing-summary">{briefing.summary}</p>
+    </header>
+    <section class="briefing-provenance">
+      <div><span class="eyebrow">ORIGINATING PUBLISHER</span><strong>{briefing.publisher}</strong><span>{briefing.sourceName}</span></div>
+      <div><span class="eyebrow">SOURCE PUBLICATION DATE</span><strong>{sourceDate.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })}</strong></div>
+      <div><span class="eyebrow">CASEFILE ASSESSMENT</span><strong>{briefing.assessment}</strong><span>Human-reviewed; not an automated attribution.</span></div>
+    </section>
+    <section class="briefing-source">
+      <span class="eyebrow">PRIMARY SOURCE / PROVENANCE</span>
+      <h2>Inspect the originating record.</h2>
+      <p>This briefing is attributed to the source below. Its assessment describes the status of the source material; it does not independently establish guilt, intent or attribution beyond the evidence recorded.</p>
+      <a href={briefing.sourceUrl} target="_blank" rel="noreferrer">Open {briefing.sourceName} ↗</a>
+    </section>
+    <section class="briefing-release">
+      <span class="eyebrow">EDITORIAL RELEASE</span>
+      <p>Published after human review by {briefing.publication.approvedBy}. Review completed {new Date(briefing.review.reviewedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })}.</p>
+    </section>
+  </article>
+</BaseLayout>
+<style>
+  .briefing-detail{max-width:900px;margin:0 auto;padding:clamp(2.5rem,7vw,6rem) 0}
+  .briefing-back{display:inline-block;margin-bottom:3rem;color:var(--cf-evidence);font: .75rem var(--cf-font-mono)}
+  .briefing-header{border-bottom:2px solid var(--cf-ink);padding-bottom:2.5rem}
+  .briefing-meta{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 1rem;color:#687078;font:.68rem var(--cf-font-mono)}
+  .briefing-header h1{font-size:clamp(2.4rem,6vw,4.5rem);line-height:1.02;letter-spacing:-.045em;max-width:16ch}
+  .briefing-summary{font:1.2rem/1.65 var(--cf-font-serif);max-width:70ch;color:#48535d}
+  .briefing-provenance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;padding:1.5rem 0;border-bottom:1px solid #bcb5a8}
+  .briefing-provenance>div{display:flex;flex-direction:column;gap:.5rem}
+  .briefing-provenance strong{font-size:1rem}
+  .briefing-provenance span:not(.eyebrow){font-size:.78rem;color:#59636c}
+  .briefing-source,.briefing-release{padding:2rem 0;border-bottom:1px solid #bcb5a8}
+  .briefing-source h2{font-size:1.8rem;margin:.8rem 0}
+  .briefing-source p,.briefing-release p{max-width:70ch;color:#59636c;line-height:1.65}
+  .briefing-source>a{display:inline-block;margin-top:.7rem;font-weight:700;color:var(--cf-evidence)}
+  @media(max-width:640px){.briefing-provenance{grid-template-columns:1fr}.briefing-meta{flex-direction:column}}
+</style>

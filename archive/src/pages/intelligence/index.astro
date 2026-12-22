@@ -100,10 +100,10 @@ const sourceGroups = authorityOrder.map((authority) => ({
         <div class="intel-group-heading"><span>{group.label}</span><span>{group.sources.length.toString().padStart(2, "0")} SOURCES</span></div>
         <div class="intel-source-grid">
           {group.sources.map((source) => <article class="intel-source-card" data-authority={source.authority} data-source-search={(source.name + " " + source.publisher + " " + source.jurisdiction + " " + source.tags.join(" ")).toLowerCase()}>
-            <div class="intel-source-card-top"><span class="intel-source-kind">{source.kind.toUpperCase()} / {source.jurisdiction.toUpperCase()}</span><span class:list={["intel-source-health", source.health.status === "ok" ? "is-ok" : "is-error"]}>{source.health.status === "ok" ? "Responded" : "Unavailable"}</span></div>
+            <div class="intel-source-card-top"><span class="intel-source-kind">{source.kind.toUpperCase()} / {source.jurisdiction.toUpperCase()}</span><span class:list={["intel-source-health", source.health.status === "ok" ? "is-ok" : source.health.status === "error" ? "is-error" : "is-unknown"]}>{source.health.status === "ok" ? "Responded" : source.health.status === "error" ? "Unavailable" : "Not reported"}</span></div>
             <h3>{source.name}</h3>
             <p>{source.publisher}</p>
-            <div class="intel-source-card-bottom"><span>{source.health.status === "ok" ? source.health.count + " items this run" : "No items collected"}</span><a href={source.url} target="_blank" rel="noreferrer">Open source ↗</a></div>
+            <div class="intel-source-card-bottom"><span>{source.health.status === "ok" ? source.health.count + " items this run" : source.health.status === "error" ? "No items collected" : "No run data"}</span><a href={source.url} target="_blank" rel="noreferrer">Open source ↗</a></div>
           </article>)}
         </div>
       </section>)}
@@ -204,7 +204,7 @@ const sourceGroups = authorityOrder.map((authority) => ({
   .intel-source-kind{font:.62rem var(--cf-font-mono);letter-spacing:.04em;color:#59636c}
   .intel-source-health{font:.62rem var(--cf-font-mono);text-transform:uppercase}
   .intel-source-health.is-ok{color:#246c4b}
-  .intel-source-health.is-error{color:#9b3b2a}
+  .intel-source-health.is-error{color:#9b3b2a}\n  .intel-source-health.is-unknown{color:#687078}
   .intel-source-card h3{font-size:1.05rem;margin:.9rem 0 .2rem}
   .intel-source-card p{font-size:.82rem;color:#59636c;margin:.2rem 0 1rem}
   .intel-source-card-bottom{border-top:1px solid #e2ded5;padding-top:.75rem;font:.68rem var(--cf-font-mono)}

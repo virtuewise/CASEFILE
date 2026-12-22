@@ -40,3 +40,10 @@ test("invalid counts and malformed source health fail closed", () => {
     sources: [{ sourceId: "uk-ncsc", status: "unknown", count: 1 }]
   }, reviewQueue, { runId: 123 }), /Invalid source health/);
 });
+
+test("source success and error counts must reconcile with per-source health", () => {
+  assert.throws(() => createPublicCollectionStatus({
+    ...snapshot,
+    summary: { ...snapshot.summary, sourcesSucceeded: 2 }
+  }, reviewQueue, { runId: 123 }), /Successful source count/);
+});

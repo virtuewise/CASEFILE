@@ -83,6 +83,26 @@ test("requires correlation suggestions to remain unverified and reference known 
   assert.throws(() => validateIntelligenceSnapshot(value), /review-only integrity/);
 });
 
+test("allows source raw counts to exceed retained items after cross-source deduplication", () => {
+  const value = snapshot();
+  value.sources.push({
+    sourceId: "source-b", status: "ok", count: 1,
+    httpStatus: 200, durationMs: 21, responseBytes: 256,
+  });
+  value.summary.sourcesAttempted = 2;
+  value.summary.sourcesSucceeded = 2;
+  assert.equal(validateIntelligenceSnapshot(value), value);
+});
+
+test("rejects inconsistent source failure records", () => {
+  const value = snapshot();
+  value.sources[0].status = "error";
+  value.sources[0].count = 0;
+  value.summary.sourcesSucceeded = 0;
+  value.summary.errors = 0;
+  assert.throws(() => validateIntelligenceSnapshot(value), /error records/);
+});
+
 test("rejects summary counters that disagree with collected records", () => {
   const value = snapshot();
   value.summary.itemsCollected = 99;

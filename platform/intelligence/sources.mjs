@@ -1,0 +1,87 @@
+/**
+ * Curated, public cyber-security and cybercrime reporting sources.
+ * Feed hosts are also the only hosts eligible for article-page enrichment.
+ */
+export const INTELLIGENCE_SOURCES = Object.freeze([
+  {
+    id: "cisa-advisories",
+    name: "CISA Cybersecurity Advisories",
+    kind: "rss",
+    url: "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+    publisher: "Cybersecurity and Infrastructure Security Agency",
+    jurisdiction: "United States",
+    authority: "government",
+    tags: ["advisory", "threat-actor", "ransomware", "vulnerability"],
+    crawlArticles: true,
+  },
+  {
+    id: "uk-ncsc",
+    name: "UK NCSC Reports",
+    kind: "rss",
+    url: "https://www.ncsc.gov.uk/api/1/services/v1/report-rss-feed.xml",
+    publisher: "UK National Cyber Security Centre",
+    jurisdiction: "United Kingdom",
+    authority: "government",
+    tags: ["advisory", "incident", "threat-actor"],
+    crawlArticles: true,
+  },
+  {
+    id: "acsc-alerts",
+    name: "Australian Cyber Security Centre Alerts",
+    kind: "rss",
+    url: "https://www.cyber.gov.au/rss/alerts",
+    publisher: "Australian Cyber Security Centre",
+    jurisdiction: "Australia",
+    authority: "government",
+    tags: ["advisory", "incident", "vulnerability"],
+    crawlArticles: true,
+  },
+  {
+    id: "bleepingcomputer",
+    name: "BleepingComputer Security News",
+    kind: "rss",
+    url: "https://www.bleepingcomputer.com/feed/",
+    publisher: "BleepingComputer",
+    jurisdiction: "International",
+    authority: "media",
+    tags: ["cybercrime", "ransomware", "breach", "malware", "fraud"],
+    crawlArticles: true,
+  },
+  {
+    id: "krebs-security",
+    name: "Krebs on Security",
+    kind: "rss",
+    url: "https://krebsonsecurity.com/feed/",
+    publisher: "Krebs on Security",
+    jurisdiction: "International",
+    authority: "journalism",
+    tags: ["cybercrime", "fraud", "breach", "investigation"],
+    crawlArticles: true,
+  },
+  {
+    id: "the-record",
+    name: "The Record",
+    kind: "rss",
+    url: "https://therecord.media/feed",
+    publisher: "The Record by Recorded Future",
+    jurisdiction: "International",
+    authority: "journalism",
+    tags: ["cybercrime", "threat-actor", "ransomware", "law-enforcement"],
+    crawlArticles: true,
+  },
+  {
+    id: "sophos-news",
+    name: "Sophos News",
+    kind: "rss",
+    url: "https://news.sophos.com/en-us/feed/",
+    publisher: "Sophos",
+    jurisdiction: "International",
+    authority: "vendor-research",
+    tags: ["malware", "ransomware", "threat-research"],
+    crawlArticles: true,
+  },
+]);
+
+export const SOURCE_HOSTS = Object.freeze(
+  [...new Set(INTELLIGENCE_SOURCES.map((source) => new URL(source.url).hostname))],
+);

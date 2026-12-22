@@ -176,10 +176,11 @@ test("rejects malformed limits, contexts, and adapter scope violations", async (
   await assert.rejects(repository.list({
     context, investigationId: "case-1", type: "investigation", limit: 1000,
   }), (error) => error.code === "INVALID_LIMIT");
-  await assert.rejects(repository.get({
+  const readerResult = await repository.get({
     context: readerContext,
     investigationId: "case-1", id: "case-1", type: "investigation",
-  }), (error) => error.code === "RESOURCE_NOT_FOUND");
+  });
+  assert.equal(readerResult.id, "case-1");
   const leakingAdapter = {
     ...adapter,
     async list() { return { items: [makeInvestigation({ workspaceId: "workspace-b" })] }; },

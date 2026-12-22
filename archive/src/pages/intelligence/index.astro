@@ -42,9 +42,9 @@ const sourceGroups = authorityOrder.map((authority) => ({
       <div class="intel-run-head"><span class="eyebrow">LATEST COLLECTION</span><span class:list={["intel-state", summary.errors > 0 ? "is-partial" : "is-complete"]}>{collectionState}</span></div>
       <time datetime={status.generatedAt}>{lastRun.toUTCString()}</time>
       <div class="intel-run-stats">
-        <div><strong>{summary.itemsCollected}</strong><span>Items collected</span></div>
-        <div><strong>{summary.itemsPendingReview}</strong><span>Pending review</span></div>
-        <div><strong>{summary.itemsPublished}</strong><span>Published</span></div>
+        <div><strong>{summary.itemsCollected}</strong><span>Collected this run</span></div>
+        <div><strong>{summary.itemsPendingReview}</strong><span>Pending this run</span></div>
+        <div><strong>{summary.itemsPublished}</strong><span>Published briefings</span></div>
         <div><strong>{summary.sourcesSucceeded}/{summary.sourcesAttempted}</strong><span>Sources responding</span></div>
       </div>
       <p class="intel-run-note">{summary.errors} source endpoint(s) did not respond in this run. Collection counts are operational metadata—not verified findings.</p>
@@ -75,7 +75,7 @@ const sourceGroups = authorityOrder.map((authority) => ({
       <div class="intel-empty">
         <span class="intel-empty-index">NO. 000</span>
         <div><span class="eyebrow">EDITORIAL REVIEW / IN PROGRESS</span><h3>No briefings have been cleared for publication yet.</h3><p>The collector has produced leads for analyst review, but none are being presented as public findings. This archive will populate only when a briefing has passed source checks, received an editorial assessment and been explicitly approved for release.</p></div>
-        <span class="intel-empty-count">{summary.itemsPendingReview} <small>IN REVIEW</small></span>
+        <span class="intel-empty-count">{summary.itemsPendingReview} <small>PENDING THIS RUN</small></span>
       </div>
     )}
   </section>

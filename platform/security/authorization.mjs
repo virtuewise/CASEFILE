@@ -181,6 +181,60 @@ export function authorizeRoleAssignment({
 }
 
 /**
+ * Role changes require context about the target membership. Do not replace
+ * this check with a generic membership.role.change permission check.
+ */
+export function authorizeMembershipRoleChange({
+  actor,
+  membership,
+  workspaceId,
+  targetMembership,
+  targetRole,
+} = {}) {
+  const decision = authorizeWorkspaceAction({
+    actor, membership, workspaceId, action: "membership.role.change",
+  });
+  if (!decision.allowed) return decision;
+  if (!targetMembership || targetMembership.workspaceId !== workspaceId) {
+    return deny("target_membership_workspace_mismatch");
+  }
+  if (!WORKSPACE_ROLES.includes(targetRole) || targetRole === "owner") {
+    return deny("invalid_target_role");
+  }
+  if (targetMembership.role === "owner") return deny("owner_membership_protected");
+  if (membership.role === "administrator" && targetMembership.role === "administrator") {
+    return deny("administrator_cannot_change_peer");
+  }
+  if (targetMembership.userId === actor.userId) return deny("self_role_change_denied");
+  return allow();
+}
+
+/**
+ * Membership revocation is contextual: administrators cannot revoke an owner
+ * or another administrator, and users cannot revoke their own membership.
+ */
+export function authorizeMembershipRevocation({
+  actor,
+  membership,
+  workspaceId,
+  targetMembership,
+} = {}) {
+  const decision = authorizeWorkspaceAction({
+    actor, membership, workspaceId, action: "membership.revoke",
+  });
+  if (!decision.allowed) return decision;
+  if (!targetMembership || targetMembership.workspaceId !== workspaceId) {
+    return deny("target_membership_workspace_mismatch");
+  }
+  if (targetMembership.role === "owner") return deny("owner_membership_protected");
+  if (membership.role === "administrator" && targetMembership.role === "administrator") {
+    return deny("administrator_cannot_revoke_peer");
+  }
+  if (targetMembership.userId === actor.userId) return deny("self_revocation_denied");
+  return allow();
+}
+
+/**
  * Prevent an object fetched by identifier from crossing the active workspace
  * boundary. The database query must still include workspaceId in its predicate.
  */

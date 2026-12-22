@@ -79,7 +79,7 @@ const sourceTitle = (id: string) => item.sources.find((source) => source.id === 
       if (shouldScroll) active.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }
     chronologyScrubber?.addEventListener("starwind:value-change", (event) => {
-      const value = event.detail?.value ?? 0;
+      const value = event.detail?.value ?? event.detail ?? chronologyScrubber.querySelector("[data-sw-slider-input]")?.value ?? chronologyScrubber.dataset.value ?? 0;
       focusChronologyEvent(Array.isArray(value) ? value[0] : value);
     });
     if (chronologyItems.length) focusChronologyEvent(0, false);

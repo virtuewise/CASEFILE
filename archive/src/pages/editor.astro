@@ -106,7 +106,23 @@ const starter = JSON.stringify(template, null, 2);
         <label>Precision<input name="precision" required placeholder="Year, month, exact, approximate…" /></label><label>Event label<input name="label" required /></label>
         <label>Source references<select name="sourceIds" multiple size="4"></select></label><label>Status<input name="status" placeholder="Documented, reported, disputed…" /></label>
         <label class="wide">Notes<textarea name="notes" rows="2"></textarea></label><button type="submit">Add event</button>
-      </form><div class="register-list" id="list-events"></div>
+      </form><section class="chronology-view" aria-labelledby="chronology-view-heading">
+        <div class="chronology-view-heading"><h4 id="chronology-view-heading">Visual timeline</h4><span id="chronology-results" class="results-count">No events</span></div>
+        <p class="small-note">Filter by recorded date range, precision and event text. Events without a parseable date remain visible unless a date filter is active.</p>
+        <div class="chronology-filters">
+          <label>Find an event<input id="chronology-search" type="search" placeholder="Search event ID, label or notes" /></label>
+          <label>From<input id="chronology-from" type="date" /></label>
+          <label>To<input id="chronology-to" type="date" /></label>
+          <label>Date precision<select id="chronology-precision"><option value="all">All precision levels</option><option value="year">Year</option><option value="month">Month</option><option value="day">Day / exact</option><option value="approximate">Approximate</option><option value="range">Date range</option><option value="unknown">Unparsed / unknown</option></select></label>
+        </div>
+        <p id="chronology-summary" class="traceability-summary" aria-live="polite">Add events to build the timeline.</p>
+        <div id="chronology-timeline" class="chronology-timeline"><p class="empty-state">No chronology events are available yet.</p></div>
+        <details class="chronology-details">
+          <summary>Accessible event and source list</summary>
+          <ol id="chronology-list" class="chronology-list"><li>No events recorded yet.</li></ol>
+        </details>
+      </section>
+      <div class="register-list" id="list-events"></div>
     </section>
     <section class="research-panel" id="research-relationships" role="tabpanel" aria-labelledby="tab-relationships" hidden>
       <h3>Evidence relationships</h3><p class="small-note">Connect source, evidence and claim IDs. A link records an analytical relationship; it is not independent proof.</p>
@@ -677,9 +693,161 @@ const starter = JSON.stringify(template, null, 2);
       for (const record of records) select.append(option(record.id, record.id + " — " + (record.title || record.label || record.text || record.description || "")));
       for (const item of select.options) item.selected = selected.has(item.value);
     }
+    function parseChronologyDate(value) {
+      const matches = String(value || "").match(/\\d{4}(?:-\\d{2}(?:-\\d{2})?)?/g) || [];
+      if (!matches.length) return null;
+      function bounds(token) {
+        if (/^\\d{4}$/.test(token)) return { start: token + "-01-01", end: token + "-12-31" };
+        if (/^\\d{4}-\\d{2}$/.test(token)) {
+          const [year, month] = token.split("-").map(Number);
+          if (month < 1 || month > 12) return null;
+          const end = new Date(Date.UTC(year, month, 0)).getUTCDate();
+          return { start: token + "-01", end: token + "-" + String(end).padStart(2, "0") };
+        }
+        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(token)) {
+          const date = new Date(token + "T00:00:00Z");
+          if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== token) return null;
+          return { start: token, end: token };
+        }
+        return null;
+      }
+      const first = bounds(matches[0]);
+      const last = bounds(matches[matches.length - 1]);
+      return first && last ? { start: first.start, end: last.end, isRange: matches.length > 1 } : null;
+    }
+
+    function chronologyPrecision(event, parsedDate) {
+      const raw = String(event.precision || "").toLowerCase();
+      if (/approx|circa|about|around|estimated/.test(raw)) return "approximate";
+      if (/range|between|from|period/.test(raw) || parsedDate?.isRange) return "range";
+      if (!parsedDate) return "unknown";
+      if (/year|annual/.test(raw) || /^\\d{4}$/.test(String(event.date || "").trim())) return "year";
+      if (/month/.test(raw) || /^\\d{4}-\\d{2}$/.test(String(event.date || "").trim())) return "month";
+      return "day";
+    }
+
+    function renderChronologyTimeline(dossier) {
+      const timeline = document.querySelector("#chronology-timeline");
+      const list = document.querySelector("#chronology-list");
+      const count = document.querySelector("#chronology-results");
+      const summaryText = document.querySelector("#chronology-summary");
+      if (!timeline || !list || !count || !summaryText) return;
+      const events = Array.isArray(dossier.events) ? dossier.events.filter((event) => event && typeof event === "object") : [];
+      const query = (document.querySelector("#chronology-search")?.value || "").trim().toLowerCase();
+      const from = document.querySelector("#chronology-from")?.value || "";
+      const to = document.querySelector("#chronology-to")?.value || "";
+      const precisionFilter = document.querySelector("#chronology-precision")?.value || "all";
+      const assessed = events.map((event) => ({ event, date: parseChronologyDate(event.date), precision: chronologyPrecision(event, parseChronologyDate(event.date)) }));
+      const visible = assessed.filter(({ event, date, precision }) => {
+        const searchable = [event.id, event.date, event.precision, event.label, event.status, event.notes].filter(Boolean).join(" ").toLowerCase();
+        if (query && !searchable.includes(query)) return false;
+        if (precisionFilter !== "all" && precision !== precisionFilter) return false;
+        if ((from || to) && !date) return false;
+        if (from && date && date.end < from) return false;
+        if (to && date && date.start > to) return false;
+        return true;
+      }).sort((a, b) => {
+        if (!a.date && !b.date) return String(a.event.id || "").localeCompare(String(b.event.id || ""));
+        if (!a.date) return 1;
+        if (!b.date) return -1;
+        return a.date.start.localeCompare(b.date.start) || String(a.event.id || "").localeCompare(String(b.event.id || ""));
+      });
+
+      count.textContent = visible.length + " of " + events.length + " events";
+      summaryText.textContent = events.length
+        ? visible.length + " event(s) match the current filters. Recorded date precision is retained; approximate and year/month-only dates are not converted into exact event dates."
+        : "No events are recorded. Add chronology entries with source references to build the timeline.";
+      timeline.replaceChildren();
+      list.replaceChildren();
+      if (!visible.length) {
+        appendText(timeline, "p", events.length ? "No events match the current filters." : "Add events to build the visual timeline.", "empty-state");
+        appendText(list, "li", events.length ? "No events match the current filters." : "No chronology events are available yet.");
+        return;
+      }
+
+      const namespace = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(namespace, "svg");
+      const rowHeight = 104;
+      const top = 42;
+      const height = top + visible.length * rowHeight + 24;
+      svg.setAttribute("viewBox", "0 0 960 " + height);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Chronology timeline with " + visible.length + " filtered events. A separate accessible event list follows.");
+      svg.setAttribute("focusable", "false");
+      const axis = document.createElementNS(namespace, "line");
+      axis.setAttribute("x1", "480"); axis.setAttribute("x2", "480");
+      axis.setAttribute("y1", "20"); axis.setAttribute("y2", String(height - 18));
+      axis.setAttribute("class", "chronology-axis");
+      svg.append(axis);
+
+      function svgText(parent, x, y, value, className) {
+        const node = document.createElementNS(namespace, "text");
+        node.setAttribute("x", String(x)); node.setAttribute("y", String(y));
+        node.setAttribute("class", className); node.textContent = value;
+        parent.append(node);
+      }
+
+      for (const [index, item] of visible.entries()) {
+        const { event, date, precision } = item;
+        const y = top + index * rowHeight;
+        const left = index % 2 === 0;
+        const cardX = left ? 24 : 516;
+        const line = document.createElementNS(namespace, "line");
+        line.setAttribute("x1", left ? "424" : "480"); line.setAttribute("x2", left ? "480" : "536");
+        line.setAttribute("y1", String(y + 30)); line.setAttribute("y2", String(y + 30));
+        line.setAttribute("class", "chronology-connector");
+        svg.append(line);
+        const card = document.createElementNS(namespace, "rect");
+        card.setAttribute("x", String(cardX)); card.setAttribute("y", String(y));
+        card.setAttribute("width", "420"); card.setAttribute("height", "76");
+        card.setAttribute("rx", "3"); card.setAttribute("class", "chronology-card");
+        svg.append(card);
+        const dot = document.createElementNS(namespace, "circle");
+        dot.setAttribute("cx", "480"); dot.setAttribute("cy", String(y + 30));
+        dot.setAttribute("r", "7"); dot.setAttribute("class", "chronology-dot");
+        svg.append(dot);
+        svgText(svg, cardX + 14, y + 21, String(event.date || "Date not recorded") + " · " + String(event.precision || "Precision not recorded"), "chronology-date");
+        const label = String(event.label || event.id || "Untitled event");
+        svgText(svg, cardX + 14, y + 47, label.length > 48 ? label.slice(0, 45) + "…" : label, "chronology-label");
+        svgText(svg, cardX + 14, y + 64, String(event.id || "No stable ID") + (event.status ? " · " + event.status : ""), "chronology-id");
+      }
+      timeline.append(svg);
+
+      for (const { event, date, precision } of visible) {
+        const item = document.createElement("li");
+        item.className = "chronology-list-item";
+        const heading = document.createElement("div");
+        heading.className = "chronology-list-heading";
+        appendText(heading, "strong", event.label || event.id || "Untitled event");
+        appendText(heading, "span", event.precision || "Precision not recorded", "chronology-precision");
+        item.append(heading);
+        appendText(item, "p", (event.date || "Date not recorded") + " · " + (event.id || "No stable ID"), "chronology-date-text");
+        if (event.status) appendText(item, "p", "Status: " + event.status);
+        if (event.notes) appendText(item, "p", event.notes);
+        const sourceIds = Array.isArray(event.sourceIds) ? event.sourceIds : [];
+        const sourceLine = document.createElement("p");
+        sourceLine.className = "chronology-sources";
+        if (sourceIds.length) {
+          sourceLine.append(document.createTextNode("Sources: "));
+          sourceIds.forEach((sourceId, index) => {
+            if (index) sourceLine.append(document.createTextNode(", "));
+            const link = document.createElement("a");
+            link.href = "#" + recordAnchor(sourceId);
+            link.textContent = sourceId;
+            sourceLine.append(link);
+          });
+        } else {
+          sourceLine.textContent = "No source references recorded.";
+        }
+        item.append(sourceLine);
+        list.append(item);
+      }
+    }
+
     function renderResearchWorkspace() {
       let data;
       try { data = parseDossier(); } catch { return; }
+      renderChronologyTimeline(data);
       const fields = ["sources", "evidence", "claims", "events", "relationships"];
       for (const field of fields) {
         const records = Array.isArray(data[field]) ? data[field] : [];
@@ -878,6 +1046,11 @@ const starter = JSON.stringify(template, null, 2);
     } catch { /* The validation panel reports malformed JSON when requested. */ }
     editor.addEventListener("input", scheduleAutosave);
 
+    for (const control of document.querySelectorAll("#chronology-search, #chronology-from, #chronology-to, #chronology-precision")) {
+      control.addEventListener(control.type === "search" ? "input" : "change", () => {
+        try { renderChronologyTimeline(parseDossier()); } catch { /* Validation reports malformed JSON separately. */ }
+      });
+    }
     document.querySelector("#relationship-map-search").addEventListener("input", () => {
       try { renderRelationshipMap(parseDossier()); } catch { /* Validation reports malformed JSON separately. */ }
     });

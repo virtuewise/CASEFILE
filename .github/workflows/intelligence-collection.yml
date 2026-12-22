@@ -1,0 +1,41 @@
+name: CASEFILE public cyber intelligence intake
+
+on:
+  schedule:
+    - cron: "0,30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: casefile-public-intelligence-intake
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect curated public intelligence
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify pinned Node.js
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Collect public-source intelligence
+        run: node platform/intelligence/collect.mjs --out="$RUNNER_TEMP/casefile-public-intelligence.json"
+
+      - name: Upload review-only intake snapshot
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: casefile-public-intelligence-${{ github.run_id }}
+          path: ${{ runner.temp }}/casefile-public-intelligence.json
+          if-no-files-found: error
+          retention-days: 7

@@ -96,13 +96,12 @@ test("rejects redirects rather than following an untrusted destination", async (
 
 test("rejects arbitrary and non-HTTPS source URLs before making a request", async () => {
   let calls = 0;
-  const result = await collectIntelligence({
+  await assert.rejects(collectIntelligence({
     sources: [{ ...source, url: "http://127.0.0.1/private" }],
     fetchImpl: async () => { calls += 1; return response(feed); },
     enrich: false,
-  });
+  }), /HTTPS URL/);
   assert.equal(calls, 0);
-  assert.equal(result.summary.sourcesSucceeded, 0);
 });
 
 test("enriches only robots-permitted article pages from configured source hosts", async () => {

@@ -140,6 +140,20 @@ const starter = JSON.stringify(template, null, 2);
         <label class="wide">Review notes<textarea name="notes" rows="3"></textarea></label><button type="submit">Update review metadata</button>
       </form>
       <div class="notice"><strong>HUMAN APPROVAL REQUIRED</strong>A status change does not establish accuracy, fairness, legality or safety. Publication still requires an authorized human decision.</div>
+      <section class="review-task-section" aria-labelledby="review-task-heading">
+        <div class="chronology-view-heading"><h4 id="review-task-heading">Investigation work tracker</h4><span id="review-task-count" class="results-count">No tasks</span></div>
+        <p class="small-note">Track research and editorial work separately from evidence quality. Task completion is not a finding that a claim is verified or publication-ready.</p>
+        <form id="review-task-form" class="record-form">
+          <label>Task description<input name="title" required maxlength="180" placeholder="Obtain and authenticate the original record" /></label>
+          <label>Workstream<select name="category"><option>Research</option><option>Source verification</option><option>Evidence assessment</option><option>Counter-evidence</option><option>Editorial</option><option>Legal</option><option>Privacy</option><option>Safety</option><option>Accessibility</option></select></label>
+          <label>Assigned reviewer / owner<input name="owner" maxlength="100" placeholder="Non-sensitive identifier" /></label>
+          <label>Due date<input name="dueDate" type="date" /></label>
+          <label class="wide">Context / completion notes<textarea name="notes" rows="2"></textarea></label>
+          <button type="submit">Add work item</button>
+        </form>
+        <div id="review-task-summary" class="review-task-summary" aria-live="polite">No work items recorded.</div>
+        <div id="review-task-list" class="review-task-list"><p class="empty-state">Add a work item to track outstanding investigation tasks.</p></div>
+      </section>
     </section>
     <div class="editor-actions"><button id="save-local" type="button">Save draft in this browser</button><button id="clear-local" type="button">Clear browser draft and history</button></div>
     <div class="revision-history">
@@ -844,6 +858,82 @@ const starter = JSON.stringify(template, null, 2);
       }
     }
 
+    function renderReviewTasks(dossier) {
+      const list = document.querySelector("#review-task-list");
+      const count = document.querySelector("#review-task-count");
+      const summaryText = document.querySelector("#review-task-summary");
+      if (!list || !count || !summaryText) return;
+      const tasks = Array.isArray(dossier.review?.tasks) ? dossier.review.tasks.filter((task) => task && typeof task === "object") : [];
+      const complete = tasks.filter((task) => task.status === "complete").length;
+      const open = tasks.length - complete;
+      count.textContent = tasks.length + (tasks.length === 1 ? " work item" : " work items");
+      summaryText.textContent = tasks.length
+        ? complete + " completed · " + open + " outstanding. Completion records workflow progress only; it does not validate evidence or authorize publication."
+        : "No work items recorded. Add specific, verifiable next actions and record unresolved work.";
+      list.replaceChildren();
+      if (!tasks.length) {
+        appendText(list, "p", "No work items recorded. Add a work item to track outstanding investigation tasks.", "empty-state");
+        return;
+      }
+      for (const task of tasks) {
+        const card = document.createElement("article");
+        card.className = "review-task-card";
+        const heading = document.createElement("div");
+        heading.className = "review-task-heading";
+        appendText(heading, "strong", task.title || "Untitled work item");
+        appendText(heading, "span", task.status === "complete" ? "Completed" : "Open", "review-task-state");
+        card.append(heading);
+        appendText(card, "p", [task.category || "General", task.owner ? "Owner: " + task.owner : "Unassigned", task.dueDate ? "Due: " + task.dueDate : "No due date"].join(" · "), "small-note");
+        if (task.notes) appendText(card, "p", task.notes);
+        const actions = document.createElement("div");
+        actions.className = "editor-actions";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "remove-record";
+        toggle.textContent = task.status === "complete" ? "Reopen task" : "Mark complete";
+        toggle.addEventListener("click", () => updateDossier((data) => {
+          const target = data.review?.tasks?.find((item) => item.id === task.id);
+          if (target) {
+            target.status = target.status === "complete" ? "open" : "complete";
+            target.completedAt = target.status === "complete" ? new Date().toISOString().slice(0, 10) : null;
+          }
+        }));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-record";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          if (!window.confirm("Remove this work item from the dossier?")) return;
+          updateDossier((data) => { data.review.tasks = data.review.tasks.filter((item) => item.id !== task.id); });
+        });
+        actions.append(toggle, remove);
+        card.append(actions);
+        list.append(card);
+      }
+    }
+
+    document.querySelector("#review-task-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const values = formValues(form);
+      updateDossier((data) => {
+        data.review = data.review && typeof data.review === "object" ? data.review : {};
+        data.review.tasks = Array.isArray(data.review.tasks) ? data.review.tasks : [];
+        data.review.tasks.push({
+          id: "TASK-" + Date.now().toString(36).toUpperCase(),
+          title: values.title.trim(),
+          category: values.category,
+          owner: values.owner.trim(),
+          dueDate: values.dueDate || null,
+          notes: values.notes.trim(),
+          status: "open",
+          completedAt: null
+        });
+      });
+      form.reset();
+    });
+
     function renderResearchWorkspace() {
       let data;
       try { data = parseDossier(); } catch { return; }
@@ -911,6 +1001,7 @@ const starter = JSON.stringify(template, null, 2);
       form.elements.reviewer.value = data.review?.reviewer || "";
       form.elements.reviewedAt.value = data.review?.reviewedAt || "";
       form.elements.notes.value = data.review?.notes || "";
+      renderReviewTasks(data);
     }
     function updateDossier(mutator) {
       try {
@@ -996,7 +1087,8 @@ const starter = JSON.stringify(template, null, 2);
       const values = formValues(event.currentTarget);
       updateDossier((data) => {
         data.status = values.status;
-        data.review = { status: values.reviewStatus, reviewer: values.reviewer || null, reviewedAt: values.reviewedAt || null, notes: values.notes || "" };
+        const existingTasks = Array.isArray(data.review?.tasks) ? data.review.tasks : [];
+        data.review = { status: values.reviewStatus, reviewer: values.reviewer || null, reviewedAt: values.reviewedAt || null, notes: values.notes || "", tasks: existingTasks };
       });
     });
     for (const tab of document.querySelectorAll("[data-tab]")) tab.addEventListener("click", () => {

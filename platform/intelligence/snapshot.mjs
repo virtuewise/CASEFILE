@@ -91,6 +91,24 @@ export function validateIntelligenceSnapshot(snapshot) {
       throw new TypeError("Snapshot must not contain scraped article bodies");
     }
   }
+  for (const source of snapshot.sources) {
+    const actualCount = snapshot.items.filter((item) => item.sourceId === source.sourceId).length;
+    if (source.count !== actualCount) {
+      throw new TypeError("Per-source item count does not match snapshot items");
+    }
+  }
+  const errorSourceIds = new Set();
+  for (const error of snapshot.errors) {
+    if (!error || !sourceIds.has(error.sourceId) || errorSourceIds.has(error.sourceId)) {
+      throw new TypeError("Snapshot source errors must reference unique configured sources");
+    }
+    requireString(error.message, "errors.message", { max: 2_000 });
+    errorSourceIds.add(error.sourceId);
+  }
+  if (snapshot.sources.filter((source) => source.status === "error").length !== snapshot.errors.length
+    || snapshot.sources.some((source) => (source.status === "error") !== errorSourceIds.has(source.sourceId))) {
+    throw new TypeError("Source error records do not match source health statuses");
+  }
   for (const suggestion of snapshot.correlationSuggestions) {
     if (suggestion.assessment !== "unverified" || suggestion.attributionEstablished !== false
       || !Array.isArray(suggestion.itemIds) || suggestion.itemIds.length < 2

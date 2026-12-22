@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decideIntelligenceReview } from "./review.mjs";
+import { createIntelligenceReviewQueue, decideIntelligenceReview } from "./review.mjs";
 import { createSourceHealthHistory } from "./source-health.mjs";
 import { createIntelligenceInbox, queryIntelligenceInbox } from "./inbox.mjs";
 
@@ -15,15 +15,16 @@ function snapshot() {
       scope: "curated-public-sources-only",
     },
     summary: {
-      sourcesAttempted: 2,
-      sourcesSucceeded: 1,
+      sourcesAttempted: 3,
+      sourcesSucceeded: 2,
       itemsCollected: 2,
       correlationCandidates: 1,
       errors: 1,
     },
     sources: [
       { sourceId: "source-a", status: "ok", count: 1, httpStatus: 200, durationMs: 40, responseBytes: 512 },
-      { sourceId: "source-b", status: "error", count: 1 },
+      { sourceId: "source-b", status: "ok", count: 1, httpStatus: 200, durationMs: 55, responseBytes: 640 },
+      { sourceId: "source-c", status: "error", count: 0 },
     ],
     items: [
       {
@@ -55,7 +56,7 @@ function snapshot() {
       assessment: "unverified",
       attributionEstablished: false,
     }],
-    errors: [{ sourceId: "source-b", message: "Feed unavailable" }],
+    errors: [{ sourceId: "source-c", message: "Feed unavailable" }],
   };
 }
 
@@ -65,7 +66,7 @@ test("projects validated records, review states, correlations and source health"
   const inbox = createIntelligenceInbox(value, { sourceHealthHistory: health });
   assert.deepEqual(inbox.counts, {
     total: 2, pending: 2, accepted: 0, dismissed: 0, duplicates: 0,
-    correlationCandidates: 1, sources: 2, sourceFailures: 1,
+    correlationCandidates: 1, sources: 3, sourceFailures: 1,
   });
   assert.equal(inbox.items[0].sourceHealth.latestStatus, "ok");
   assert.equal(inbox.items[1].sourceHealth.latestStatus, "error");
@@ -76,7 +77,6 @@ test("projects validated records, review states, correlations and source health"
 test("reflects analyst decisions without promoting leads to verified findings", () => {
   const value = snapshot();
   let queue = createIntelligenceInbox(value);
-  const { createIntelligenceReviewQueue } = await import("./review.mjs");
   const reviewQueue = decideIntelligenceReview(createIntelligenceReviewQueue(value), {
     itemId: "item-a",
     analystId: "analyst-1",
@@ -103,7 +103,6 @@ test("rejects unsupported statuses and mismatched review queues", () => {
   const value = snapshot();
   const inbox = createIntelligenceInbox(value);
   assert.throws(() => queryIntelligenceInbox(inbox, { status: "verified" }), /Unsupported/);
-  const { createIntelligenceReviewQueue } = await import("./review.mjs");
   const mismatched = createIntelligenceReviewQueue({
     ...value,
     generatedAt: "2026-12-22T12:01:00.000Z",

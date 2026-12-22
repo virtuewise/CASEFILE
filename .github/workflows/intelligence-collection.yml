@@ -66,14 +66,16 @@ jobs:
           retention-days: 1
 
   publish-status:
-    name: Publish sanitized collection status and clean legacy artifacts
+    name: Publish sanitized collection status
     needs: collect
-    if: always() && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      actions: write
+      actions: read
       contents: write
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
     steps:
       - name: Download aggregate collection status
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -81,7 +83,8 @@ jobs:
           name: casefile-collection-status-${{ github.run_id }}
           path: ${{ runner.temp }}/casefile-status
 
-      - name: Update public status and dispatch Pages
+      - name: Update public status file
+        id: update
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -93,24 +96,26 @@ jobs:
             const status = JSON.parse(fs.readFileSync(statusPath, 'utf8'));
             const exactKeys = (value, expected) =>
               JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...expected].sort());
+            const allowedSources = new Set([
+              'cisa-advisories', 'cisa-kev', 'uk-ncsc', 'acsc-alerts',
+              'bleepingcomputer', 'krebs-security', 'the-record', 'sophos-news',
+            ]);
+            const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
             if (!exactKeys(status, ['schemaVersion', 'generatedAt', 'runId', 'summary', 'sources'])) {
               throw new Error('Public status contains unexpected fields');
             }
             if (!exactKeys(status.summary, ['sourcesAttempted', 'sourcesSucceeded', 'itemsCollected', 'itemsPendingReview', 'itemsPublished', 'errors'])) {
               throw new Error('Public status summary contains unexpected fields');
             }
-            const allowedSources = new Set([
-              'cisa-advisories', 'cisa-kev', 'uk-ncsc', 'acsc-alerts',
-              'bleepingcomputer', 'krebs-security', 'the-record', 'sophos-news',
-            ]);
-            const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
             if (status.schemaVersion !== 1 || !isCount(status.runId) || !Number.isFinite(Date.parse(status.generatedAt))) {
               throw new Error('Invalid public collection status envelope');
             }
             for (const field of ['sourcesAttempted', 'sourcesSucceeded', 'itemsCollected', 'itemsPendingReview', 'itemsPublished', 'errors']) {
-              if (!isCount(status.summary?.[field])) throw new Error('Invalid aggregate count: ' + field);
+              if (!isCount(status.summary[field])) throw new Error('Invalid aggregate count: ' + field);
             }
-            if (status.summary.sourcesSucceeded > status.summary.sourcesAttempted || status.summary.errors > status.summary.sourcesAttempted || status.summary.itemsPendingReview > status.summary.itemsCollected) {
+            if (status.summary.sourcesSucceeded > status.summary.sourcesAttempted ||
+                status.summary.errors > status.summary.sourcesAttempted ||
+                status.summary.itemsPendingReview > status.summary.itemsCollected) {
               throw new Error('Public collection summary counts do not reconcile');
             }
             if (!Array.isArray(status.sources) || status.sources.length !== status.summary.sourcesAttempted) {
@@ -121,7 +126,8 @@ jobs:
               if (!exactKeys(source, ['sourceId', 'status', 'count', 'httpStatus', 'durationMs'])) {
                 throw new Error('Source status contains unexpected fields');
               }
-              if (!allowedSources.has(source.sourceId) || seenSources.has(source.sourceId) || !['ok', 'error'].includes(source.status) || !isCount(source.count)) {
+              if (!allowedSources.has(source.sourceId) || seenSources.has(source.sourceId) ||
+                  !['ok', 'error'].includes(source.status) || !isCount(source.count)) {
                 throw new Error('Invalid or unregistered source health entry');
               }
               if (source.httpStatus !== null && !isCount(source.httpStatus)) {
@@ -140,24 +146,49 @@ jobs:
             const nextContent = JSON.stringify(status, null, 2) + '\n';
             const current = await github.rest.repos.getContent({ owner, repo, path: filePath, ref: 'main' });
             const currentContent = Buffer.from(current.data.content, 'base64').toString('utf8');
-            if (currentContent !== nextContent) {
-              await github.rest.repos.createOrUpdateFileContents({
-                owner, repo, path: filePath,
-                message: 'chore(intelligence): update sanitized collection status',
-                content: Buffer.from(nextContent).toString('base64'),
-                sha: current.data.sha,
-                branch: 'main',
-              });
-              await github.rest.actions.createWorkflowDispatch({
-                owner, repo, workflow_id: 'astro.yml', ref: 'main',
-              });
-              core.info('Public status updated and Pages deployment dispatched.');
-            } else {
+            if (currentContent === nextContent) {
+              core.setOutput('changed', 'false');
               core.info('Public status unchanged; no Pages deployment required.');
+              return;
             }
+            await github.rest.repos.createOrUpdateFileContents({
+              owner, repo, path: filePath,
+              message: 'chore(intelligence): update sanitized collection status',
+              content: Buffer.from(nextContent).toString('base64'),
+              sha: current.data.sha,
+              branch: 'main',
+            });
+            core.setOutput('changed', 'true');
+            core.info('Public status updated.');
 
-      - name: Delete legacy raw intake artifacts
-        if: always()
+  dispatch-pages:
+    name: Rebuild public archive after status update
+    needs: publish-status
+    if: needs.publish-status.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch GitHub Pages deployment
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'astro.yml',
+              ref: 'main',
+            });
+            core.info('Dispatched the public archive deployment.');
+
+  cleanup-legacy-artifacts:
+    name: Delete legacy raw intake artifacts
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Remove public raw review-queue artifacts
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |

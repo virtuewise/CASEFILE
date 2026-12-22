@@ -124,9 +124,7 @@ export async function validateBuildDirectory(buildDirectory = DEFAULT_BUILD_DIRE
     }));
   }
   if (errors.length) {
-    throw new Error(`Generated archive validation failed with ${errors.length} issue(s):
-- ${errors.join("
-- ")}`);
+    throw new Error(`Generated archive validation failed with ${errors.length} issue(s):\n- ${errors.join("\n- ")}`);
   }
   return { filesChecked: files.length, errors: 0 };
 }

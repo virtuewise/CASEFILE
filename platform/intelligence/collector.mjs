@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { suggestCorrelations } from "./correlation.mjs";
 
 const MAX_FEED_BYTES = 2_000_000;
 const MAX_ARTICLE_BYTES = 1_000_000;
@@ -403,6 +404,8 @@ export async function collectIntelligence({
   }
   items.sort((a, b) => (Date.parse(b.publishedAt ?? b.collectedAt) || 0)
     - (Date.parse(a.publishedAt ?? a.collectedAt) || 0));
+  const correlationInput = items.slice(0, 500);
+  const correlationSuggestions = suggestCorrelations(correlationInput);
   return {
     schemaVersion: 1,
     generatedAt: now().toISOString(),
@@ -415,10 +418,16 @@ export async function collectIntelligence({
       sourcesAttempted: sources.length,
       sourcesSucceeded: results.filter((result) => result.status === "ok").length,
       itemsCollected: items.length,
+      correlationCandidates: correlationSuggestions.length,
       errors: errors.length,
     },
     sources: results.map(({ items: _items, ...source }) => source),
     items,
+    correlationAnalysis: {
+      itemsAnalyzed: correlationInput.length,
+      itemsOmitted: Math.max(0, items.length - correlationInput.length),
+    },
+    correlationSuggestions,
     errors,
   };
 }

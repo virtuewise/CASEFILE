@@ -57,6 +57,13 @@
   --cf-shadow-none: none;
   --cf-rule-hairline: 1px solid var(--cf-rule);
   --cf-content-width: 76rem;
+
+  /* Backwards-compatible aliases used by existing archive components. */
+  --cf-archive: var(--cf-rule);
+  --cf-evidence: var(--cf-evidence-verified);
+  --cf-reported: var(--cf-evidence-reported);
+  --cf-unknown: var(--cf-evidence-unknown);
+  --cf-white: var(--cf-paper-raised);
 }
 
 [data-theme="obsidian"] {

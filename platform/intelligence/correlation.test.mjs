@@ -53,3 +53,21 @@ test("validates input records and bounded options", () => {
   assert.throws(() => suggestCorrelations([], { maxSuggestions: 1001 }), /maxSuggestions/);
   assert.throws(() => suggestCorrelations(Array.from({ length: 3 }, (_, index) => item(String(index), "source", "Valid title")), { maxItems: 2 }), /input limit/);
 });
+
+test("retains valid relationships when shared title terms are frequent across the dataset", () => {
+  const records = [
+    item("a", "source-a", "Ransomware gang targets regional hospital north"),
+    item("b", "source-b", "Ransomware gang targets regional hospital south"),
+    item("c", "source-c", "Ransomware gang targets regional hospital east"),
+    item("d", "source-d", "Ransomware gang targets regional hospital west"),
+  ];
+  const suggestions = suggestCorrelations(records);
+  assert.equal(suggestions.length, 6);
+  assert.deepEqual(
+    suggestions.map((suggestion) => suggestion.itemIds),
+    [
+      ["a", "b"], ["a", "c"], ["a", "d"],
+      ["b", "c"], ["b", "d"], ["c", "d"],
+    ],
+  );
+});

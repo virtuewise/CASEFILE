@@ -206,6 +206,13 @@ function parseKev(json, source, collectedAt) {
   });
 }
 
+function robotsPatternMatches(pattern, path) {
+  const anchored = pattern.endsWith("$");
+  const expression = pattern.replace(/\$$/, "").split("*")
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*");
+  return new RegExp(`^${expression}${anchored ? "$" : ""}`).test(path);
+}
+
 function robotsAllows(robots, path) {
   const groups = [];
   let group = null;
@@ -231,12 +238,18 @@ function robotsAllows(robots, path) {
     }
   }
   if (group?.agents.length) groups.push(group);
-  const matching = groups.filter((candidate) => candidate.agents.some(
-    (agent) => agent === "*" || agent === "casefile-researchbot",
-  ));
+  const exactGroups = groups.filter((candidate) =>
+    candidate.agents.includes("casefile-researchbot"));
+  const matching = exactGroups.length
+    ? exactGroups
+    : groups.filter((candidate) => candidate.agents.includes("*"));
   const rules = matching.flatMap((candidate) => candidate.rules)
-    .filter((rule) => path.startsWith(rule.value))
-    .sort((a, b) => b.value.length - a.value.length || (a.key === "allow" ? -1 : 1));
+    .filter((rule) => robotsPatternMatches(rule.value, path))
+    .sort((a, b) => {
+      const specificityA = a.value.replace(/[\*$]/g, "").length;
+      const specificityB = b.value.replace(/[\*$]/g, "").length;
+      return specificityB - specificityA || (a.key === "allow" ? -1 : 1);
+    });
   return rules[0]?.key !== "disallow";
 }
 

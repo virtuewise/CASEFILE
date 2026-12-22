@@ -65,3 +65,5 @@ jobs:
           ASTRO_BASE: /CASEFILE
       - name: Validate generated archive links and accessibility structure
         run: npm run validate:build
+        env:
+          ASTRO_BASE: /CASEFILE

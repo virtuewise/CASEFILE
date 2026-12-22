@@ -151,7 +151,7 @@
 }
 .chronology-scrubber {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 2fr) minmax(12rem, 1.5fr);
+  grid-template-columns: minmax(12rem, 2fr) minmax(12rem, 1fr);
   align-items: center;
   gap: 0.75rem;
   margin: 1rem 0;
@@ -159,13 +159,36 @@
   border: 1px solid var(--cf-rule);
   background: var(--cf-paper-raised);
 }
-.chronology-scrubber label {
+.chronology-slider {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 2fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+.chronology-slider [data-sw-slider-label] {
   font-size: 0.78rem;
   font-weight: 700;
 }
-.chronology-scrubber input {
-  width: 100%;
-  accent-color: var(--cf-accent);
+.chronology-slider [data-sw-slider-control] {
+  padding: 0.75rem 0.2rem;
+  cursor: pointer;
+}
+.chronology-slider [data-sw-slider-track] {
+  position: relative;
+  height: 0.25rem;
+  background: var(--cf-rule-strong);
+}
+.chronology-slider [data-sw-slider-indicator] {
+  position: absolute;
+  inset-block: 0;
+  background: var(--cf-accent);
+}
+.chronology-slider [data-sw-slider-thumb] {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--cf-ink);
+  background: var(--cf-paper-raised);
+  transform: translate(-50%, -50%);
 }
 .chronology-scrubber output {
   color: var(--cf-ink-muted);
@@ -226,7 +249,8 @@
   font-size: 0.82rem;
 }
 @media (width <= 760px) {
-  .chronology-scrubber {
+  .chronology-scrubber,
+  .chronology-slider {
     grid-template-columns: 1fr;
   }
   .claim-inspector-heading,

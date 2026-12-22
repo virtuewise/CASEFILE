@@ -103,11 +103,35 @@ structured evaluator signals and returns an immutable decision record. Tests
 cover allow, block, review, confidence thresholds, trust boundaries, policy
 versioning, and all three enforcement stages.
 
-It does **not** classify natural-language prompts, contact model providers,
-authenticate users, authorize tools, persist audit records, or enforce network
-traffic by itself. A trusted evaluator, authenticated server gateway, provider
-adapters, durable audit storage, and workbench review interface are separate
-implementation milestones.
+### Open-model runtime adapters and gateway
+
+`runtimes.mjs` provides server-configured adapters for Ollama, vLLM, llama.cpp,
+SGLang, LocalAI, LM Studio, Hugging Face Text Generation Inference, and generic
+OpenAI-compatible servers. This compatibility layer can connect to many models
+served by those runtimes; it is not a catalogue of every open-weight model.
+Model IDs are supplied by the deployment operator and are not downloaded or
+executed automatically.
+
+The adapter requires a trusted configured endpoint, uses HTTPS for remote
+servers (HTTP is permitted only for loopback development), rejects redirects,
+keeps credentials outside URLs, applies timeouts and bounded response reads,
+and does not log prompts or credentials. Endpoint configuration must be
+restricted to administrators; production deployments also need network egress
+controls to prevent server-side request forgery and access to internal services.
+
+`gateway.mjs` evaluates requests before dispatch, model responses before
+returning them, and proposed tool calls before exposing them to the caller.
+Audit persistence is mandatory and failure stops the interaction. The gateway
+never executes tools. The application must separately authorize every tool,
+validate arguments, and execute only approved operations. Review/block decisions
+withhold the model response from the caller.
+
+The evaluator remains an injected trusted service: this repository does not yet
+include a natural-language safety classifier, model-provider credentials, live
+model discovery, a hosted inference fleet, a production audit database, or an
+authenticated workbench connection. No live external model has been contacted
+by CI. Runtime support must be verified against the specific server and model
+version deployed by an operator.
 
 Run the focused tests:
 

@@ -27,3 +27,13 @@ node --test platform/security/*.test.mjs
 ```
 
 Tests cover unauthenticated requests, inactive memberships, cross-user and cross-workspace access, unknown roles/actions, role-specific capabilities, role escalation, and append-only audit policy.
+
+## Server request context boundary
+
+`request-context.mjs` composes the policy with two server-owned adapters:
+- `verifySession(request)` verifies the identity provider's session and returns only a trusted user ID.
+- `loadMembership({ userId, workspaceId })` loads the current membership using both identifiers in the database query.
+
+The resulting context is available only after both steps and the role policy succeed. Browser-supplied user IDs, roles, and membership objects are ignored. Session verification failures return an unauthenticated response; membership-store failures return a service-unavailable response rather than falling through to access.
+
+This is an integration seam, not a complete API server. A production host must still implement secure cookie/session handling, CSRF protections where applicable, rate limits, database row-level security, private object-storage policies, request validation, and trusted append-only audit writes. Do not expose this module or its adapters as a browser bundle.

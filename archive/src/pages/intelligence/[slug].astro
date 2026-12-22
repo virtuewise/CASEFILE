@@ -36,7 +36,7 @@ const sourceDate = new Date(briefing.sourcePublishedAt);
     </section>
     <section class="briefing-release">
       <span class="eyebrow">EDITORIAL RELEASE</span>
-      <p>Published after human review by {briefing.publication.approvedBy}. Review completed {new Date(briefing.review.reviewedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })}.</p>
+      <p>Published after human editorial review. Review completed {new Date(briefing.review.reviewedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" })}.</p>
     </section>
   </article>
 </BaseLayout>

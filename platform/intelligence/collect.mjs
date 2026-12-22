@@ -1,11 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { collectIntelligence } from "./collector.mjs";
+import { validateIntelligenceSnapshot } from "./snapshot.mjs";
 import { INTELLIGENCE_SOURCES } from "./sources.mjs";
 
 const outputArg = process.argv.find((arg) => arg.startsWith("--out="));
 const output = outputArg ? resolve(outputArg.slice("--out=".length)) : null;
-const result = await collectIntelligence({ sources: INTELLIGENCE_SOURCES });
+const result = validateIntelligenceSnapshot(
+  await collectIntelligence({ sources: INTELLIGENCE_SOURCES }),
+);
 const json = `${JSON.stringify(result, null, 2)}\n`;
 
 if (output) {

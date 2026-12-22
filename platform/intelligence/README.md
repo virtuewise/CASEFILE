@@ -84,3 +84,17 @@ Requires the Node.js version pinned in the repository's .nvmrc.
     node platform/intelligence/collect.mjs --out=./casefile-intelligence-review.json
 
 The collector has no third-party runtime dependencies. Treat output as untrusted external content: escape it in user interfaces, validate URLs again before opening them, and never render source HTML.
+
+## Intelligence-to-dossier handoff
+
+`dossier.mjs` compiles analyst-accepted public-source leads into deterministic, unpublished archive dossier drafts. Each draft carries the original source URL, feed provenance, publisher, collection/publication dates, an evidence record, a narrowly worded source-publication claim, a chronology entry, and explicit source-to-evidence-to-claim relationships.
+
+The handoff is deliberately review-gated:
+
+1. Public collection creates unverified source items.
+2. An analyst may accept an item as a lead with a recorded rationale.
+3. The compiler creates a `Researching` dossier with `published: null`, `review.status: in-review`, and no publication authorization.
+4. Investigators add corroborating and contradictory sources, evidence, claims, entities, chronology, and relationship records.
+5. A separate human editorial review and the archive's strict publication validator must approve a dossier before it can enter the public site.
+
+A lead acceptance is not a finding that the reported activity occurred. The compiler never upgrades an allegation to verified, never identifies a suspect from a keyword match, and never sets a dossier to `Approved` or `Published`. Pending, dismissed, and duplicate items are not compiled. Drafts must remain in private storage; do not commit unreviewed intelligence dossiers to this public repository.

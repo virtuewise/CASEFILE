@@ -39,6 +39,14 @@ Public reporting leads are labelled unverified. A catalogue entry may be labelle
 
 No scraped article body is stored. The collector stores only metadata and feed summaries.
 
+## Analyst review boundary
+
+review.mjs builds a deterministic, in-memory queue from a validated collection snapshot. Analysts can accept an item as a lead, dismiss it with a rationale, or mark it as a duplicate of another item in the same queue. Each terminal decision records the analyst identifier, decision, rationale, and timestamp.
+
+Accepted lead proposals preserve the original source item ID and provenance. A proposal is always labelled unverified, including when its underlying catalogue record is documented. Accepting a lead does not create a case record, prove a crime, establish attribution, or publish anything.
+
+The module is a pure transition boundary, not durable storage or authorization. A production integration must call it only after server-side authentication and workspace authorization, then persist decisions through a tenant-scoped repository and append-only audit service. Client-provided analyst IDs must never be trusted.
+
 ## Run locally
 
 Requires the Node.js version pinned in the repository's .nvmrc.

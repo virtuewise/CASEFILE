@@ -32,4 +32,6 @@ Task `relatedRecordIds` remain untyped references in this contract and are not r
 
 ## Deliberate limits
 
-These contracts are not a database, encryption layer, source authenticity verifier, evidence truth engine, or publication validator. They do not store attachments. A production storage adapter still needs private object storage, malware scanning, retention and deletion policy, backups, restore tests, and audit integration. Evidence assessment is an explicit human/research state, not a score computed by software. A record's existence does not make it verified or publishable.
+These contracts are not a database, encryption layer, source authenticity verifier, evidence truth engine, or publication validator. They do not store attachments. A production storage adapter still needs private object storage, malware scanning, retention and deletion policy, backups, restore tests, and audit integration.
+
+Evidence assessment is an explicit human/research state, not a score computed by software. A record's existence does not make it verified or publishable.

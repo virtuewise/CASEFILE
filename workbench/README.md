@@ -30,7 +30,11 @@ All records are fictional interface fixtures. The new-investigation dialog does 
 
 ## Intelligence inbox interface specimen
 
-The workbench includes a read-only Intelligence inbox interface specimen with illustrative public-report cards, topic and status filters, and a source-watch layout. Its records are fictional, and its source-health labels are examples only. It is not connected to the scheduled collector or a live API. The production integration must fetch a validated inbox projection through a server-authenticated, workspace-authorized route; the browser must never supply trusted analyst or membership identifiers. Analyst review actions remain unavailable in this preview.
+The workbench includes a read-only Intelligence inbox interface specimen with illustrative public-report cards, topic and status filters, and a source-watch layout.
+
+Its records are fictional, and its source-health labels are examples only. It is not connected to the scheduled collector or a live API.
+
+The production integration must fetch a validated inbox projection through a server-authenticated, workspace-authorized route. The browser must never supply trusted analyst or membership identifiers. Analyst review actions remain unavailable in this preview.
 
 ## Security status — not production-ready
 

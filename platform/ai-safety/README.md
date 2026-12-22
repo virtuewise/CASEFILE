@@ -154,3 +154,32 @@ operational telemetry, not a safety or compliance endorsement. The registry
 is an in-memory projection; durable fleet inventory and authenticated
 configuration remain deployment responsibilities.
 
+### Controlled benchmark evaluation
+
+`evaluation.mjs` adds a versioned, curated benchmark contract and sequential
+runner. A suite pins its own policy version and includes stable case IDs,
+enforcement stage, expected decision, scenario fixture, and provenance.
+The runner refuses policy-version drift, malformed executor decisions, and
+executor failures; it never converts an incomplete run into a pass.
+
+Each result records a unique run ID, suite version, model/runtime/model
+version, policy version, evaluator ID, timestamps, and per-case expected versus
+observed decisions. It deliberately excludes scenario text, model output,
+prompts, credentials, and raw traces from the run projection. Fixtures must be
+maintainer-curated and pass licensing, privacy, and safety review before use.
+These benchmark fixtures are evaluation-only and must never be silently used
+for training or fine-tuning.
+
+Any decision mismatch marks the run `review-required`. The pure
+`recordAIEvaluationReview` transition captures reviewer attribution,
+disposition, rationale, and timestamp without rewriting the original
+observations. It is not a persistence or authorization layer: production
+storage must enforce reviewer permissions, immutable run history, atomic
+review/audit writes, retention, and tenant isolation. The runner uses an
+injected executor; it does not itself classify content, connect to models, or
+prove a model is safe. A passing suite is bounded evidence for that exact
+suite/model/evaluator/policy combination, not a general safety certification.
+
+Run all AI safety tests:
+
+    node --test platform/ai-safety/*.test.mjs

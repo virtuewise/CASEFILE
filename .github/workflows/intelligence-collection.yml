@@ -104,22 +104,27 @@ jobs:
               'bleepingcomputer', 'krebs-security', 'the-record', 'sophos-news',
             ]);
             const isCount = (value) => Number.isSafeInteger(value) && value >= 0;
-            if (status.schemaVersion !== 1 || !Number.isFinite(Date.parse(status.generatedAt))) {
+            if (status.schemaVersion !== 1 || !isCount(status.runId) || !Number.isFinite(Date.parse(status.generatedAt))) {
               throw new Error('Invalid public collection status envelope');
             }
             for (const field of ['sourcesAttempted', 'sourcesSucceeded', 'itemsCollected', 'itemsPendingReview', 'itemsPublished', 'errors']) {
               if (!isCount(status.summary?.[field])) throw new Error('Invalid aggregate count: ' + field);
             }
+            if (status.summary.sourcesSucceeded > status.summary.sourcesAttempted || status.summary.errors > status.summary.sourcesAttempted || status.summary.itemsPendingReview > status.summary.itemsCollected) {
+              throw new Error('Public collection summary counts do not reconcile');
+            }
             if (!Array.isArray(status.sources) || status.sources.length !== status.summary.sourcesAttempted) {
               throw new Error('Source health list does not match attempted source count');
             }
+            const seenSources = new Set();
             for (const source of status.sources) {
               if (!exactKeys(source, ['sourceId', 'status', 'count', 'httpStatus', 'durationMs'])) {
                 throw new Error('Source status contains unexpected fields');
               }
-              if (!allowedSources.has(source.sourceId) || !['ok', 'error'].includes(source.status) || !isCount(source.count)) {
+              if (!allowedSources.has(source.sourceId) || seenSources.has(source.sourceId) || !['ok', 'error'].includes(source.status) || !isCount(source.count)) {
                 throw new Error('Invalid or unregistered source health entry');
               }
+              seenSources.add(source.sourceId);
             }
             const filePath = 'archive/src/data/intelligence-status.json';
             const nextContent = JSON.stringify(status, null, 2) + '\n';

@@ -2,10 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { Dialog } from "@starwind-ui/astro/dialog";
 import { investigations } from "../data/investigations";
+import { intelligenceStatus } from "../data/intelligence";
 import "../styles/global.css";
 const topics = [...new Set(investigations.map((item) => item.topic))].sort();
 const statuses = [...new Set(investigations.map((item) => item.status))].sort();
 const featured = investigations[0];
+const intake = intelligenceStatus.summary;
 const remaining = investigations.slice(1);
 ---
 <BaseLayout title="Public Archive" description="Explore CASEFILE investigations, source registers, evidence, timelines, and corrections.">
@@ -38,6 +40,20 @@ const remaining = investigations.slice(1);
     <div><span class="principle-number">01</span><strong>Source-led</strong><p>Every important finding should point back to its record.</p></div>
     <div><span class="principle-number">02</span><strong>Evidence-aware</strong><p>What is documented stays distinct from what is inferred.</p></div>
     <div><span class="principle-number">03</span><strong>Open to scrutiny</strong><p>Limitations, corrections and uncertainty remain visible.</p></div>
+  </section>
+
+  <section class="intelligence-entry">
+    <div class="intelligence-entry-copy">
+      <span class="eyebrow">THE INTELLIGENCE DESK / 02</span>
+      <h2>Public signals.<br /><em>Editorially cleared.</em></h2>
+      <p>Follow the curated source network, collection health and briefings that have passed human review. Raw leads stay out of the public record.</p>
+      <a href={import.meta.env.BASE_URL + "intelligence/"}>Open intelligence archive <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="intelligence-entry-stats" aria-label="Latest public-source collection">
+      <div><strong>{intake.itemsCollected}</strong><span>Latest run</span></div>
+      <div><strong>{intake.itemsPendingReview}</strong><span>Pending</span></div>
+      <div><strong>{intake.itemsPublished}</strong><span>Public</span></div>
+    </div>
   </section>
 
   <section class="publication-archive" id="investigation-archive">
@@ -188,3 +204,17 @@ const remaining = investigations.slice(1);
     });
   </script>
 </BaseLayout>
+<style>
+  .intelligence-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,.65fr);gap:2rem;align-items:center;margin:3rem 0;padding:clamp(1.5rem,4vw,3rem);background:#171a1c;color:#f4f1e9;border-top:4px solid #b58b54}
+  .intelligence-entry .eyebrow{color:#d7c7a9}
+  .intelligence-entry h2{font-size:clamp(1.8rem,4vw,3rem);line-height:1.02;margin:.7rem 0}
+  .intelligence-entry h2 em{font-family:var(--cf-font-serif);font-weight:500;color:#f1d5a8}
+  .intelligence-entry p{max-width:55ch;color:#c8c4ba}
+  .intelligence-entry a{display:inline-block;margin-top:.7rem;color:#f1d5a8;font-weight:700}
+  .intelligence-entry-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .intelligence-entry-stats div{border-left:1px solid #5b5e5e;padding-left:1rem}
+  .intelligence-entry-stats strong{display:block;font:600 2rem var(--cf-font-serif);color:#f1d5a8}
+  .intelligence-entry-stats span{font:.65rem var(--cf-font-mono);text-transform:uppercase;color:#c8c4ba}
+  @media(max-width:700px){.intelligence-entry{grid-template-columns:1fr}.intelligence-entry-stats{max-width:30rem}}
+</style>
+

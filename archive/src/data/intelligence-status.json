@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T21:22:38.633Z",
+  "runId": 51173221401,
+  "summary": {
+    "sourcesAttempted": 8,
+    "sourcesSucceeded": 4,
+    "itemsCollected": 45,
+    "itemsPendingReview": 45,
+    "itemsPublished": 0,
+    "errors": 4
+  },
+  "sources": [
+    {
+      "sourceId": "cisa-advisories",
+      "status": "error",
+      "count": 0,
+      "httpStatus": null,
+      "durationMs": null
+    },
+    {
+      "sourceId": "cisa-kev",
+      "status": "error",
+      "count": 0,
+      "httpStatus": null,
+      "durationMs": null
+    },
+    {
+      "sourceId": "uk-ncsc",
+      "status": "ok",
+      "count": 20,
+      "httpStatus": 200,
+      "durationMs": 174
+    },
+    {
+      "sourceId": "acsc-alerts",
+      "status": "error",
+      "count": 0,
+      "httpStatus": null,
+      "durationMs": null
+    },
+    {
+      "sourceId": "bleepingcomputer",
+      "status": "ok",
+      "count": 15,
+      "httpStatus": 200,
+      "durationMs": 92
+    },
+    {
+      "sourceId": "krebs-security",
+      "status": "ok",
+      "count": 10,
+      "httpStatus": 200,
+      "durationMs": 264
+    },
+    {
+      "sourceId": "the-record",
+      "status": "ok",
+      "count": 0,
+      "httpStatus": 200,
+      "durationMs": 270
+    },
+    {
+      "sourceId": "sophos-news",
+      "status": "error",
+      "count": 0,
+      "httpStatus": null,
+      "durationMs": null
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { isIP } from "node:net";
 import { suggestCorrelations } from "./correlation.mjs";
 
 const MAX_FEED_BYTES = 2_000_000;
+const MAX_SOURCE_FEED_BYTES = 8_000_000;
 const MAX_ARTICLE_BYTES = 1_000_000;
 const MAX_ROBOTS_BYTES = 100_000;
 const MAX_ARTICLES_PER_RUN = 30;
@@ -357,6 +358,10 @@ function validateCollectorOptions({ sources, maxArticles, timeoutMs, now }) {
       }
     }
     if (!Array.isArray(source.tags)) throw new TypeError(`Source ${source.id} tags must be an array`);
+    if (source.maxFeedBytes !== undefined && (!Number.isInteger(source.maxFeedBytes)
+      || source.maxFeedBytes < MAX_FEED_BYTES || source.maxFeedBytes > MAX_SOURCE_FEED_BYTES)) {
+      throw new RangeError(`Source ${source.id} maxFeedBytes must be between ${MAX_FEED_BYTES} and ${MAX_SOURCE_FEED_BYTES}`);
+    }
   }
   const timestamp = now();
   if (!(timestamp instanceof Date) || !Number.isFinite(timestamp.getTime())) {
@@ -382,7 +387,7 @@ export async function collectIntelligence({
   for (const source of sources) {
     try {
       const result = await safeFetch(source.url, {
-        allowedHosts, fetchImpl, timeoutMs, maxBytes: MAX_FEED_BYTES,
+        allowedHosts, fetchImpl, timeoutMs, maxBytes: source.maxFeedBytes ?? MAX_FEED_BYTES,
       });
       const contentType = (result.response.headers.get("content-type") ?? "").toLowerCase();
       let items;

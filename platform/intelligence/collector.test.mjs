@@ -212,3 +212,21 @@ test("normalizes the CISA KEV JSON catalogue as documented vulnerability records
   assert.equal(result.items[0].publishedAt, "2026-12-20T00:00:00.000Z");
   assert.equal(result.items[0].collectedAt, "2026-12-22T12:00:00.000Z");
 });
+
+test("uses explicit per-source feed limits without removing the global hard cap", async () => {
+  const largeFeed = "<rss><channel></channel></rss>" + " ".repeat(2_100_000);
+  const largerSource = { ...source, maxFeedBytes: 3_000_000 };
+  const result = await collectIntelligence({
+    sources: [largerSource],
+    fetchImpl: async () => response(largeFeed),
+    enrich: false,
+  });
+  assert.equal(result.summary.sourcesSucceeded, 1);
+  assert.equal(result.sources[0].count, 0);
+
+  await assert.rejects(collectIntelligence({
+    sources: [{ ...source, maxFeedBytes: 8_000_001 }],
+    fetchImpl: async () => response(feed),
+    enrich: false,
+  }), /maxFeedBytes/);
+});

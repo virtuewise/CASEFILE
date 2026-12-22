@@ -14,6 +14,8 @@ Run the structural UI tests:
 npm test
 ```
 
+The interface uses local system font stacks and does not request remote font files. The page also sets a no-referrer policy.
+
 ## Current scope
 
 The first interface increment includes:

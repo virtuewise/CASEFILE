@@ -27,8 +27,8 @@ jobs:
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-          package-manager-cache: false
         with:
+          package-manager-cache: false
           node-version-file: .nvmrc
 
       - name: Test validator
@@ -129,8 +129,8 @@ jobs:
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-          package-manager-cache: false
         with:
+          package-manager-cache: false
           node-version-file: .nvmrc
 
       - name: Validate and test archive

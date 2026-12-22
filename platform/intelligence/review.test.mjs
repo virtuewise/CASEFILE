@@ -30,8 +30,29 @@ const item = {
 const snapshot = {
   schemaVersion: 1,
   generatedAt,
-  sources: [{ sourceId: "feed-a" }],
+  collector: {
+    name: "CASEFILE public intelligence intake",
+    version: "1.1.0",
+    scope: "curated-public-sources-only",
+  },
+  summary: {
+    sourcesAttempted: 1,
+    sourcesSucceeded: 1,
+    itemsCollected: 1,
+    correlationCandidates: 0,
+    errors: 0,
+  },
+  sources: [{
+    sourceId: "feed-a",
+    status: "ok",
+    count: 1,
+    httpStatus: 200,
+    durationMs: 18,
+    responseBytes: 512,
+  }],
   items: [item],
+  correlationSuggestions: [],
+  errors: [],
 };
 const decision = (overrides = {}) => ({
   itemId: item.id,

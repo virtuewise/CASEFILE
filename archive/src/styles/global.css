@@ -285,3 +285,44 @@ button:focus-visible, .button-like:focus-visible { outline: 3px solid var(--cf-s
   .chronology-filters { grid-template-columns:1fr; }
   .chronology-view { padding:.65rem; }
 }
+
+.review-task-section {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border, #6b7280);
+}
+
+.review-task-summary {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--color-accent, #64748b);
+  background: var(--color-surface-muted, #f1f5f9);
+}
+
+.review-task-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.review-task-card {
+  padding: 1rem;
+  border: 1px solid var(--color-border, #6b7280);
+  border-radius: 0.25rem;
+  background: var(--color-surface, #ffffff);
+}
+
+.review-task-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.review-task-state {
+  display: inline-flex;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--color-border, #6b7280);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}

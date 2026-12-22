@@ -30,6 +30,12 @@ const snapshot = await collectGitHubPublicIntelligence({
 
 The returned snapshot has a versioned envelope, generated timestamp, source status, bounded items, error summaries and collection counters. Items retain stable identifiers and source provenance and can be adapted into the existing intelligence snapshot/review pipeline. Validate at the ingestion boundary before persistence.
 
+## Scheduled collection
+
+`.github/workflows/github-intelligence.yml` runs twice hourly and can be started manually. It calls `collect.mjs` and uploads a short-lived, seven-day GitHub Actions artifact for analyst review. It does not write collected intelligence into the public archive or a durable private case database.
+
+To add release metadata for specific public repositories, configure the repository Actions variable `CASEFILE_GITHUB_REPOSITORIES` as a comma-separated list of exact `owner/repository` identifiers. Leave it unset to collect only GitHub's public security advisories. This variable is an explicit collection allowlist, not a search query.
+
 ## Limits and operational requirements
 
 - Advisory page size: 1–100 records per request.

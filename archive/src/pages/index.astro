@@ -23,7 +23,7 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
     <div class="field"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option>{statuses.map((status) => <option value={status}>{status}</option>)}</select></div>
   </div>
   <div class="case-grid" id="case-grid">
-    {investigations.map((item) => <a class="case-card" href={`/investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status}>
+    {investigations.map((item) => <a class="case-card" href={`${import.meta.env.BASE_URL}investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status}>
       <div class="card-top"><span>{item.id}</span><span>{item.published}</span></div>
       <h3>{item.title}</h3>
       <p>{item.summary}</p>

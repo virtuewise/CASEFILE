@@ -293,7 +293,7 @@ test("collects sources with bounded concurrency while preserving every record an
       await new Promise((resolve) => setTimeout(resolve, 8));
       active -= 1;
       const host = new URL(url).hostname;
-      const index = Number(host.match(/^feed-(\\d+)/)?.[1]);
+      const index = Number(host.match(/^feed-(\d+)/)?.[1]);
       const body = `<rss><channel><item><title>Distinct public report ${index}</title><link>https://${host}/story/${index}</link></item></channel></rss>`;
       return response(body);
     },

@@ -15,7 +15,7 @@ export function classifySourceError(error) {
   const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : "";
   if (/response exceeds configured size limit/i.test(message)) return "response-too-large";
   if (/redirects are not followed/i.test(message)) return "redirect-blocked";
-  if (/\\bHTTP \\d{3}\\b/i.test(message)) return "http-error";
+  if (/HTTP [0-9]{3}/i.test(message)) return "http-error";
   if (/timeout/i.test(message) || /TIMEOUT/i.test(causeCode)) return "timeout";
   if (/fetch failed/i.test(message) || /^(ECONN|ENOTFOUND|EAI_AGAIN|UND_ERR)/.test(causeCode)) return "network-error";
   return "source-error";

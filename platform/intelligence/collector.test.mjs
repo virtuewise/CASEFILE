@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { collectIntelligence } from "./collector.mjs";
+import { classifySourceError, collectIntelligence } from "./collector.mjs";
 
 const source = {
   id: "test-feed", name: "Test Feed", kind: "rss", url: "https://feed.example.test/rss",
@@ -253,4 +253,25 @@ test("supports bounded per-source network timeouts", async () => {
     enrich: false,
   }), /timeoutMs/);
   assert.equal(calls, 1);
+});
+
+test("classifies source failures without exposing raw error text", () => {
+  assert.equal(classifySourceError(new Error("Response exceeds configured size limit")), "response-too-large");
+  assert.equal(classifySourceError(new Error("Redirects are not followed")), "redirect-blocked");
+  assert.equal(classifySourceError(new Error("Source returned HTTP 403")), "http-error");
+  assert.equal(classifySourceError(Object.assign(new Error("fetch failed"), { cause: { code: "UND_ERR_CONNECT_TIMEOUT" } })), "timeout");
+  assert.equal(classifySourceError(Object.assign(new Error("fetch failed"), { cause: { code: "ECONNRESET" } })), "network-error");
+});
+
+test("records sanitized source error codes and transport causes", async () => {
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => {
+      throw Object.assign(new Error("fetch failed"), { cause: { code: "ECONNRESET" } });
+    },
+    enrich: false,
+  });
+  assert.equal(result.sources[0].errorCode, "network-error");
+  assert.equal(result.errors[0].errorCode, "network-error");
+  assert.equal(result.errors[0].causeCode, "ECONNRESET");
 });

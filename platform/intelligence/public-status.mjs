@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { INTELLIGENCE_SOURCES } from "./sources.mjs";
 
 const sourceIds = new Set(INTELLIGENCE_SOURCES.map((source) => source.id));
@@ -31,6 +32,9 @@ export function createPublicCollectionStatus(snapshot, reviewQueue, { runId, pub
   for (const field of ["sourcesAttempted", "sourcesSucceeded", "itemsCollected", "errors"]) {
     if (!nonNegativeInteger(summary[field])) throw new TypeError("Invalid collection summary: " + field);
   }
+  if (sources.length !== summary.sourcesAttempted) throw new TypeError("Source list does not match attempted source count");
+  if (sources.filter((source) => source.status === "ok").length !== summary.sourcesSucceeded) throw new TypeError("Successful source count does not match source health list");
+  if (sources.filter((source) => source.status === "error").length !== summary.errors) throw new TypeError("Source error count does not match source health list");
   const itemsPendingReview = reviewQueue.entries.filter((entry) => entry.status === "pending").length;
   if (itemsPendingReview > summary.itemsCollected) throw new TypeError("Review queue exceeds collected item count");
 
@@ -71,6 +75,6 @@ async function main() {
   process.stdout.write("Sanitized collection status generated; individual leads and review entries were excluded.\n");
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   await main();
 }

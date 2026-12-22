@@ -15,11 +15,11 @@ This package defines the data boundary shared by the public archive, the profess
 
 ## Schemas
 
-| Schema | Purpose |
-| --- | --- |
-| `workspace.schema.json` | Private individual or shared team workspace metadata |
-| `membership.schema.json` | Explicit workspace roles and membership lifecycle |
-| `audit-event.schema.json` | Append-only record of security- and research-relevant actions |
+| Schema                         | Purpose                                                               |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `workspace.schema.json`        | Private individual or shared team workspace metadata                  |
+| `membership.schema.json`       | Explicit workspace roles and membership lifecycle                     |
+| `audit-event.schema.json`      | Append-only record of security- and research-relevant actions          |
 | `dossier-publication.schema.json` | Human review and validator evidence required for a publication handoff |
 
 The publication schema references the canonical investigation schema in `packages/validator`; it does not fork or redefine dossier evidence fields.

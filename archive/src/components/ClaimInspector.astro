@@ -36,6 +36,12 @@ const { claim, evidence, sources } = Astro.props;
 const supporting = (claim.supportingEvidence ?? []).map((id) => evidence.find((record) => record.id === id)).filter(Boolean);
 const contradicting = (claim.contradictingEvidence ?? []).map((id) => evidence.find((record) => record.id === id)).filter(Boolean);
 const sourceFor = (id: string) => sources.find((source) => source.id === id);
+const statusClassFor = (status: string) => {
+  const key = status.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+  return ["verified", "documented", "reported", "alleged", "disputed", "unverified", "unknown", "inference"].includes(key)
+    ? `cf-label--${key}`
+    : "cf-label--unknown";
+};
 ---
 <article class="claim-entry claim-inspector" id={claim.id}>
   <div class="claim-inspector-heading">
@@ -43,7 +49,7 @@ const sourceFor = (id: string) => sources.find((source) => source.id === id);
       <span class="cf-id">{claim.id}</span>
       <h3>{claim.text}</h3>
     </div>
-    <span class="cf-label cf-label--disputed">{claim.status}</span>
+    <span class={`cf-label ${statusClassFor(claim.status)}`}>{claim.status}</span>
   </div>
   <p class="small-note">{claim.type}</p>
   <p><strong>Publication wording:</strong> {claim.publicationWording}</p>
@@ -80,7 +86,7 @@ const sourceFor = (id: string) => sources.find((source) => source.id === id);
         </Tabs.Panel>
         <Tabs.Panel value="counter" class="claim-inspector-panel">
           {contradicting.length ? contradicting.map((record) => <section class="inspector-evidence inspector-counter">
-            <div class="inspector-evidence-heading"><strong>{record!.id}</strong><span class="cf-label cf-label--disputed">{record!.status}</span></div>
+            <div class="inspector-evidence-heading"><strong>{record!.id}</strong><span class={`cf-label ${statusClassFor(record!.status)}`}>{record!.status}</span></div>
             <p>{record!.description}</p>
             <p><strong>Recorded relevance:</strong> {record!.supports}</p>
             <p class="small-note">Source: {sourceFor(record!.sourceId)?.title ?? record!.sourceId}</p>

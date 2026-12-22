@@ -63,12 +63,11 @@ const readActions = [
 ];
 
 const permissions = Object.freeze({
-  owner: new Set([
-    ...WORKSPACE_ACTIONS,
-  ]),
+  owner: new Set(WORKSPACE_ACTIONS.filter((action) => action !== "review.decide")),
   administrator: new Set(WORKSPACE_ACTIONS.filter((action) => ![
     "workspace.delete",
     "publication.release",
+    "review.decide",
   ].includes(action))),
   investigator: new Set([
     ...readActions,

@@ -6,7 +6,8 @@
  * This wrapper is defence in depth, not a substitute for database isolation.
  */
 import { authorizeWorkspaceAction } from "../security/authorization.mjs";
-import { assertResearchRecord, RESEARCH_RECORD_TYPES } from "./records.mjs";
+import { isTrustedWorkspaceContext } from "../security/request-context.mjs";
+import { assertResearchRecord } from "./records.mjs";
 
 const clone = (value) => structuredClone(value);
 
@@ -18,9 +19,7 @@ function fail(code, message, details = undefined) {
 }
 
 function contextFor(context, action) {
-  if (!context || typeof context.actorId !== "string" || !context.actorId.trim()
-    || typeof context.workspaceId !== "string" || !context.workspaceId.trim()
-    || !RESEARCH_RECORD_TYPES.length) {
+  if (!isTrustedWorkspaceContext(context)) {
     throw fail("INVALID_REQUEST_CONTEXT", "A trusted workspace request context is required");
   }
 

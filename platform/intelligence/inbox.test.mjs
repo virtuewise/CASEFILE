@@ -108,3 +108,34 @@ test("rejects unsupported statuses and mismatched review queues", () => {
   });
   assert.throws(() => createIntelligenceInbox(value, { reviewQueue: mismatched }), /timestamps do not match/);
 });
+
+
+test("rejects missing, extra, or altered review records before projection", () => {
+  const value = snapshot();
+  const queue = createIntelligenceReviewQueue(value);
+
+  const missing = structuredClone(queue);
+  missing.entries.pop();
+  assert.throws(
+    () => createIntelligenceInbox(value, { reviewQueue: missing }),
+    /exactly the snapshot items/,
+  );
+
+  const extra = structuredClone(queue);
+  extra.entries.push({
+    ...structuredClone(extra.entries[0]),
+    itemId: "item-extra",
+    item: { ...structuredClone(extra.entries[0].item), id: "item-extra" },
+  });
+  assert.throws(
+    () => createIntelligenceInbox(value, { reviewQueue: extra }),
+    /exactly the snapshot items/,
+  );
+
+  const altered = structuredClone(queue);
+  altered.entries[0].item.title = "Tampered title";
+  assert.throws(
+    () => createIntelligenceInbox(value, { reviewQueue: altered }),
+    /exactly match the collection snapshot/,
+  );
+});

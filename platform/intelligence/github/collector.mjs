@@ -27,7 +27,7 @@ function validateOptions({ repositories, maxAdvisories, maxReleasesPerRepository
   if (new Set(repositories).size !== repositories.length
     || repositories.some((repo) => typeof repo !== "string" || !REPOSITORY_PATTERN.test(repo)
       || repo.split("/").some((part) => part === "." || part === ".."))) {
-    throw new TypeError("repositories must contain unique owner/repository identifiers");
+    throw new TypeError("repositories must be an explicit allowlist of unique owner/repository identifiers");
   }
   if (!Number.isInteger(maxAdvisories) || maxAdvisories < 1 || maxAdvisories > 100) {
     throw new RangeError("maxAdvisories must be between 1 and 100");

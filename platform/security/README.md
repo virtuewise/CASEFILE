@@ -16,7 +16,7 @@ This directory contains the first provider-neutral authorization policy for CASE
 
 `authorization.mjs` is a dependency-free policy primitive. It is not an authentication provider, session verifier, API middleware, database adapter, or substitute for row-level security. Its inputs are trusted server-side values only.
 
-The six roles and their action matrix follow the shared membership contract. Ownership cannot be granted through an ordinary invitation; ownership transfer requires a separate explicit workflow. Role changes and revocations must use the contextual policy functions, which protect owner memberships, prevent administrator peer escalation, and deny self-service role changes or self-revocation.
+The six roles and their action matrix follow the shared membership contract. Editorial review decisions are reserved for the reviewer role; investigators, editors, administrators, and owners cannot approve reviews through this policy. Publication release is a separate owner-only permission and must additionally require a successful canonical validation result and an approved review record in the eventual service. Ownership cannot be granted through an ordinary invitation; ownership transfer requires a separate explicit workflow. Role changes and revocations must use the contextual policy functions, which protect owner memberships, prevent administrator peer escalation, and deny self-service role changes or self-revocation.
 
 ## Tests
 

@@ -12,7 +12,7 @@ const { item } = Astro.props;
 const sourceTitle = (id: string) => item.sources.find((source) => source.id === id)?.title ?? "Unknown source";
 ---
 <BaseLayout title={item.title} description={item.summary}>
-  <a class="back-link" href="/">← Back to archive</a>
+  <a class="back-link" href={import.meta.env.BASE_URL}>← Back to archive</a>
   <header class="case-hero">
     <span class="eyebrow">{item.id} / {item.topic}</span>
     <h1>{item.title}</h1>

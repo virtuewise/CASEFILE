@@ -4,6 +4,7 @@ import {
   appendSourceHealthRun,
   createSourceHealthHistory,
   summarizeSourceHealth,
+  validateSourceHealthHistory,
 } from "./source-health.mjs";
 
 function makeSnapshot(generatedAt, statuses = ["ok"]) {
@@ -102,4 +103,26 @@ test("summarizes all-failure sources without inventing a successful timestamp", 
   assert.equal(summary.lastSuccessfulAt, null);
   assert.equal(summary.averageSuccessfulDurationMs, null);
   assert.equal(summary.consecutiveFailures, 1);
+});
+
+
+test("validates persisted source health history ordering and retention bounds", () => {
+  const history = createSourceHealthHistory(makeSnapshot("2026-12-22T10:00:00.000Z"));
+  assert.equal(validateSourceHealthHistory(history), history);
+
+  const future = structuredClone(history);
+  future.observations[0].observedAt = "2026-12-22T11:00:00.000Z";
+  assert.throws(() => validateSourceHealthHistory(future), /precedes its observations/);
+
+  const malformed = structuredClone(history);
+  malformed.observations[0].durationMs = -1;
+  assert.throws(() => validateSourceHealthHistory(malformed), /duration/);
+
+  const tooMany = structuredClone(history);
+  tooMany.observations = Array.from({ length: 501 }, (_, index) => ({
+    ...history.observations[0],
+    observedAt: new Date(Date.parse("2026-12-22T00:00:00.000Z") + index * 60_000).toISOString(),
+  }));
+  tooMany.generatedAt = tooMany.observations.at(-1).observedAt;
+  assert.throws(() => validateSourceHealthHistory(tooMany), /retention limit/);
 });

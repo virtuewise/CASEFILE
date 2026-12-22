@@ -1,0 +1,39 @@
+# Continuous public cyber intelligence intake
+
+CASEFILE's public-source collector periodically gathers new items from a reviewed set of government advisories, national cyber-security agencies, and established security reporting outlets. The scheduled GitHub Actions workflow runs every 30 minutes and can also be started manually.
+
+## What it collects
+
+The initial source set includes CISA cybersecurity advisories, UK NCSC reports, Australian Cyber Security Centre alerts, BleepingComputer, Krebs on Security, The Record, and Sophos News. Source definitions, publisher, jurisdiction, authority class, feed URL, and topic tags are maintained in sources.mjs.
+
+The collector supports RSS/Atom and JSON catalogues. Feed entries are deduplicated by canonical URL and retain publisher, source URL, collection timestamp, publication timestamp when supplied, and provenance. A limited article enrichment pass fetches metadata only from configured source hosts, checks the host's robots.txt policy, and does not follow links from article pages.
+
+## Safety and research integrity
+
+- Only HTTPS endpoints on the curated host allowlist are fetched.
+- Redirects are rejected rather than followed.
+- No arbitrary URL input, search-engine scraping, dark-web access, account login, credential collection, port scanning, exploit testing, malware execution, or form submission is performed.
+- Response size, request duration, and article-enrichment count are bounded.
+- Article enrichment is limited to one page (depth 1) per feed item and only runs when the source is configured for it.
+- Robots.txt disallow rules are respected; if the robots policy cannot be read, article enrichment fails closed.
+- Items are leads, not findings. News language and keyword tags are not proof of criminal conduct.
+- A source's authority class describes the publisher, not the truth of every statement it publishes.
+- The collector does not create investigation, claim, evidence, entity, or publication records and does not automatically publish content.
+- Collection snapshots are uploaded as short-lived GitHub Actions artifacts for analyst review, retained for seven days. They are not a permanent database or a confidential case store.
+
+## Output contract
+
+The JSON snapshot contains schemaVersion and generatedAt, a run summary, per-source status, and an items array. Each item retains a stable source-scoped ID, title, URL, publisher, jurisdiction, publication time, summary, topic tags, assessment, and provenance.
+
+Public reporting leads are labelled unverified. A catalogue entry may be labelled documented to describe the catalogue's published record, not a claim of criminal guilt. Optional crawl metadata records whether article enrichment succeeded or was skipped.
+
+No scraped article body is stored. The collector stores only metadata and feed summaries.
+
+## Run locally
+
+Requires the Node.js version pinned in the repository's .nvmrc.
+
+    node --test platform/intelligence/*.test.mjs
+    node platform/intelligence/collect.mjs --out=./casefile-intelligence-review.json
+
+The collector has no third-party runtime dependencies. Treat output as untrusted external content: escape it in user interfaces, validate URLs again before opening them, and never render source HTML.

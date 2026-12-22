@@ -29,6 +29,24 @@ test("collects public feed items with provenance and cautious labels", async () 
   assert.equal(result.items[0].url, "https://feed.example.test/story/1");
 });
 
+test("returns cross-source review candidates without asserting attribution", async () => {
+  const secondSource = {
+    ...source, id: "second-feed", name: "Second Feed",
+    url: "https://second.example.test/rss", tags: ["ransomware"],
+  };
+  const firstFeed = '<rss><channel><item><title>Ransomware gang targets regional hospital network</title><link>https://feed.example.test/one</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>';
+  const secondFeed = '<rss><channel><item><title>Regional hospital network targeted by ransomware gang</title><link>https://second.example.test/two</link><pubDate>Tue, 22 Dec 2026 11:00:00 GMT</pubDate></item></channel></rss>';
+  const result = await collectIntelligence({
+    sources: [source, secondSource],
+    fetchImpl: async (url) => response(url.includes("second.example") ? secondFeed : firstFeed),
+    enrich: false,
+  });
+  assert.equal(result.correlationSuggestions.length, 1);
+  assert.equal(result.summary.correlationCandidates, 1);
+  assert.equal(result.correlationSuggestions[0].attributionEstablished, false);
+  assert.equal(result.correlationSuggestions[0].assessment, "unverified");
+});
+
 test("decodes XML entities once without recursively unescaping nested content", async () => {
   const entityFeed = `<rss><channel><item><title>Fish &amp; Chips &amp;lt;literal&amp;gt;</title><link>https://feed.example.test/entity</link><description>Copyright &#169; &apos;quoted&apos;</description></item></channel></rss>`;
   const result = await collectIntelligence({

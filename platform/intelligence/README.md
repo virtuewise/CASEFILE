@@ -59,11 +59,15 @@ The history functions are deterministic and vendor-neutral. They do not persist 
 
 ## Obsidian Record intelligence inbox projection
 
-inbox.mjs composes a validated collection snapshot, analyst review queue, correlation suggestions, and optional source-health history into a read-only workbench view model. It exposes queue counts, source status, item provenance, review decisions, lead proposals, and the correlation candidates associated with each item. Query helpers filter the projection by text, review status, source, or topic without mutating records.
+`inbox.mjs` composes a validated collection snapshot, analyst review queue, correlation suggestions, and optional source-health history into a read-only workbench view model.
 
-The inbox projection is not an authorization layer and does not persist data. A private server route must authenticate the analyst, authorize workspace membership, scope repository reads to that workspace, and only then compose the view. Client-side filters are convenience features, never access controls. The model preserves unverified assessments and does not turn correlation candidates into attribution claims.
+It exposes queue counts, source status, item provenance, review decisions, lead proposals, and the correlation candidates associated with each item.
 
-## Run locally
+Query helpers filter the projection by text, review status, source, or topic without mutating records.
+
+The inbox projection is not an authorization layer and does not persist data. A private server route must authenticate the analyst, authorize workspace membership, and scope repository reads to that workspace before composing the view.
+
+Client-side filters are convenience features, never access controls. The model preserves unverified assessments and does not turn correlation candidates into attribution claims.
 
 Requires the Node.js version pinned in the repository's .nvmrc.
 

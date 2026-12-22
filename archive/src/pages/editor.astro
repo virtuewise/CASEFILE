@@ -11,7 +11,7 @@ const starter = JSON.stringify(template, null, 2);
     <p>Draft, validate and inspect structured investigation data in your browser. Drafts autosave to this browser's local storage, and recent valid JSON revisions can be restored. Nothing is uploaded to a CASEFILE server.</p>
   </section>
   <div class="notice"><strong>LOCAL TOOL — NOT A PUBLICATION APPROVAL</strong>The diagnostics identify structural and reference problems; they do not verify the truth of sources, assess legal rights, or replace independent editorial, legal, privacy and safety review. Do not paste confidential, private, or unlawfully obtained material here.</div>
-  <section class="editor-workspace" aria-label="Dossier authoring workspace">
+  <section class="editor-workspace" data-theme="obsidian" aria-label="Dossier authoring workspace">
     <div class="editor-pane">
       <div class="field">
         <label for="dossier-json">Investigation JSON</label>
@@ -55,7 +55,7 @@ const starter = JSON.stringify(template, null, 2);
       </section>
     </aside>
   </section>
-  <section class="research-workspace" aria-labelledby="research-workspace-heading">
+  <section class="research-workspace" data-theme="obsidian" aria-labelledby="research-workspace-heading">
     <div class="rule-heading"><h2 id="research-workspace-heading">Research workspace</h2><span class="results-count" id="autosave-status">Browser autosave ready</span></div>
     <p class="small-note">Structured forms update the dossier JSON above. Drafts are stored only in this browser; nothing is uploaded to CASEFILE.</p>
     <div class="research-progress">

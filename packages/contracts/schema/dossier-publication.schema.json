@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:casefile:schema:dossier-publication:1.0",
+  "title": "CASEFILE Dossier Publication Handoff",
+  "description": "A reviewed publication handoff. Passing validation alone never constitutes editorial approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "dossier", "validation", "approval", "requestedAt"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "dossier": { "$ref": "../../validator/schema/investigation.schema.json" },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validatorVersion", "passed", "completedAt", "reportDigest"],
+      "properties": {
+        "validatorVersion": { "type": "string", "minLength": 1 },
+        "passed": { "const": true },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "reportDigest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reviewerId", "approvedAt"],
+      "properties": {
+        "status": { "const": "approved" },
+        "reviewerId": { "type": "string", "format": "uuid" },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "decisionRecordId": { "type": "string", "format": "uuid" }
+      }
+    },
+    "requestedAt": { "type": "string", "format": "date-time" }
+  }
+}

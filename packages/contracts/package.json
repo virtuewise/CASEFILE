@@ -1,0 +1,16 @@
+{
+  "name": "@casefile/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared, vendor-neutral data contracts for CASEFILE public publishing and authenticated research services.",
+  "exports": {
+    "./schemas/*": "./schema/*"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=26.15.1"
+  }
+}

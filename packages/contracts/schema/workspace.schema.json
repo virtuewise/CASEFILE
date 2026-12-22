@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:casefile:schema:workspace:1.0",
+  "title": "CASEFILE Workspace",
+  "description": "A private individual workspace or an invitation-only team workspace. This schema does not authorize access.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "kind", "ownerId", "createdAt", "updatedAt"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "kind": { "enum": ["individual", "team"] },
+    "ownerId": { "type": "string", "format": "uuid" },
+    "description": { "type": "string", "maxLength": 1000 },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

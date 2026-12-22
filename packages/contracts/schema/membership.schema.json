@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:casefile:schema:membership:1.0",
+  "title": "CASEFILE Workspace Membership",
+  "description": "A role assignment scoped to exactly one workspace. Authorization is enforced by the service and database.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "workspaceId", "userId", "role", "status", "createdAt", "updatedAt"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "workspaceId": { "type": "string", "format": "uuid" },
+    "userId": { "type": "string", "format": "uuid" },
+    "role": { "enum": ["owner", "administrator", "investigator", "editor", "reviewer", "reader"] },
+    "status": { "enum": ["invited", "active", "suspended", "revoked"] },
+    "invitedBy": { "type": ["string", "null"], "format": "uuid" },
+    "acceptedAt": { "type": ["string", "null"], "format": "date-time" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  }
+}

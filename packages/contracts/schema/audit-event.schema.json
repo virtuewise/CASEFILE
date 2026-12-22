@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:casefile:schema:audit-event:1.0",
+  "title": "CASEFILE Audit Event",
+  "description": "An append-only audit record. Do not include credentials, raw invitation tokens, or unnecessary personal data.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "workspaceId", "actorId", "action", "resourceType", "resourceId", "occurredAt", "requestId"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "workspaceId": { "type": "string", "format": "uuid" },
+    "actorId": { "type": ["string", "null"], "format": "uuid" },
+    "action": {
+      "enum": [
+        "workspace.created",
+        "membership.invited",
+        "membership.accepted",
+        "membership.role_changed",
+        "membership.suspended",
+        "membership.revoked",
+        "investigation.created",
+        "investigation.updated",
+        "source.created",
+        "claim.updated",
+        "review.submitted",
+        "review.approved",
+        "review.rejected",
+        "publication.requested",
+        "publication.released",
+        "export.created",
+        "access.denied"
+      ]
+    },
+    "resourceType": {
+      "enum": ["workspace", "membership", "investigation", "source", "claim", "review", "publication", "export"]
+    },
+    "resourceId": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "summary": { "type": "string", "maxLength": 500 },
+    "metadata": { "type": "object", "maxProperties": 30 }
+  }
+}

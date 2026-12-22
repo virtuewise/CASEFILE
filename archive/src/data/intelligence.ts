@@ -27,3 +27,7 @@ const records = Object.values(
 // Only fully reviewed and explicitly released briefings enter the public archive.
 export const intelligenceBriefings = records.filter(isPublishableIntelligenceBriefing);
 export const intelligenceStatus = status;
+
+export function getIntelligenceBriefing(slug: string) {
+  return intelligenceBriefings.find((item) => item.slug === slug);
+}

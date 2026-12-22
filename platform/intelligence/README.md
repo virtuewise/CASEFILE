@@ -57,6 +57,14 @@ These measurements describe collector availability and transport performance onl
 
 The history functions are deterministic and vendor-neutral. They do not persist data themselves. A production service must store the returned history in a private, tenant-scoped repository with atomic revision checks and append-only audit events. The current scheduled workflow still emits short-lived collection artifacts; it does not yet maintain cross-run durable health history.
 
+## Private intelligence persistence boundary
+
+repository.mjs adds a provider-neutral server repository boundary for loading an investigation-scoped intelligence inbox and recording analyst review decisions. It requires a trusted request context created by the server request-context resolver; browser-provided actor IDs, roles, and workspace IDs are not accepted as authority.
+
+Every adapter call receives both workspace and investigation identifiers. The adapter must enforce both in database predicates and row-level security. Review writes use an expected revision and require the adapter to atomically compare-and-swap the review queue and append the supplied audit event in one transaction. A stale revision fails closed rather than overwriting another analyst's work.
+
+The adapter contract deliberately does not implement a database, session provider, encryption, or audit store. Production adapters must additionally enforce private storage policies, encryption at rest, retention rules, operational monitoring, and transactional audit guarantees. The in-memory tests demonstrate the boundary contract only; they are not evidence of production persistence.
+
 ## Obsidian Record intelligence inbox projection
 
 `inbox.mjs` composes a validated collection snapshot, analyst review queue, correlation suggestions, and optional source-health history into a read-only workbench view model.

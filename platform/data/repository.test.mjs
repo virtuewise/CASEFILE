@@ -1,10 +1,25 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createResearchRepository } from "./repository.mjs";
+import { createWorkspaceRequestContext } from "../security/request-context.mjs";
 
-const context = Object.freeze({ actorId: "user-1", workspaceId: "workspace-a", role: "investigator" });
-const otherContext = Object.freeze({ actorId: "user-2", workspaceId: "workspace-b", role: "investigator" });
 const now = "2026-12-22T10:00:00.000Z";
+
+async function trustedContext(role = "investigator", userId = "user-1", workspaceId = "workspace-a") {
+  const resolve = createWorkspaceRequestContext({
+    verifySession: async () => ({ userId }),
+    loadMembership: async () => ({
+      userId, workspaceId, role, status: "active",
+    }),
+  });
+  const result = await resolve({
+    request: { headers: { cookie: "verified-by-test-adapter" } },
+    workspaceId,
+    action: "investigation.read",
+  });
+  assert.equal(result.ok, true);
+  return result.context;
+}
 
 function makeInvestigation(overrides = {}) {
   return {
@@ -66,7 +81,18 @@ test("requires a complete provider adapter", () => {
   assert.throws(() => createResearchRepository({ adapter: {} }), TypeError);
 });
 
+test("rejects browser-forged request context objects", async () => {
+  const adapter = fakeAdapter();
+  const repository = createResearchRepository({ adapter });
+  await assert.rejects(repository.list({
+    context: { actorId: "user-1", workspaceId: "workspace-a", role: "owner" },
+    investigationId: "case-1", type: "investigation",
+  }), (error) => error.code === "INVALID_REQUEST_CONTEXT");
+  assert.equal(adapter.calls.length, 0);
+});
+
 test("creates a record with trusted actor and workspace attribution", async () => {
+  const context = await trustedContext();
   const adapter = fakeAdapter();
   const repository = createResearchRepository({ adapter });
   const created = await repository.create({
@@ -82,6 +108,7 @@ test("creates a record with trusted actor and workspace attribution", async () =
 });
 
 test("scopes reads and lists by both workspace and investigation", async () => {
+  const context = await trustedContext();
   const adapter = fakeAdapter([makeInvestigation()]);
   const repository = createResearchRepository({ adapter });
   const found = await repository.get({
@@ -97,6 +124,7 @@ test("scopes reads and lists by both workspace and investigation", async () => {
 });
 
 test("does not reveal records from another workspace", async () => {
+  const context = await trustedContext();
   const foreign = makeInvestigation({ workspaceId: "workspace-b", createdBy: "user-2", updatedBy: "user-2" });
   const adapter = fakeAdapter([foreign]);
   const repository = createResearchRepository({ adapter });
@@ -106,10 +134,11 @@ test("does not reveal records from another workspace", async () => {
 });
 
 test("enforces role policy before adapter access", async () => {
+  const context = await trustedContext("reader");
   const adapter = fakeAdapter([makeInvestigation()]);
   const repository = createResearchRepository({ adapter });
   await assert.rejects(repository.create({
-    context: { ...context, role: "reader" },
+    context,
     record: {
       ...makeInvestigation({ type: "claim", title: "Claim", text: "A proposition", assessment: "unknown" }),
       type: "claim", id: "claim-1",
@@ -119,6 +148,7 @@ test("enforces role policy before adapter access", async () => {
 });
 
 test("uses optimistic revisions and blocks immutable-field updates", async () => {
+  const context = await trustedContext();
   const adapter = fakeAdapter([makeInvestigation()]);
   const repository = createResearchRepository({ adapter });
   await assert.rejects(repository.update({
@@ -139,13 +169,15 @@ test("uses optimistic revisions and blocks immutable-field updates", async () =>
 });
 
 test("rejects malformed limits, contexts, and adapter scope violations", async () => {
+  const context = await trustedContext();
+  const readerContext = await trustedContext("reader");
   const adapter = fakeAdapter([makeInvestigation()]);
   const repository = createResearchRepository({ adapter });
   await assert.rejects(repository.list({
     context, investigationId: "case-1", type: "investigation", limit: 1000,
   }), (error) => error.code === "INVALID_LIMIT");
   await assert.rejects(repository.get({
-    context: { actorId: "user-1", workspaceId: "workspace-a", role: "reader" },
+    context: readerContext,
     investigationId: "case-1", id: "case-1", type: "investigation",
   }), (error) => error.code === "RESOURCE_NOT_FOUND");
   const leakingAdapter = {
@@ -159,6 +191,7 @@ test("rejects malformed limits, contexts, and adapter scope violations", async (
 });
 
 test("does not accept unsupported record types or missing scope identifiers", async () => {
+  const context = await trustedContext();
   const repository = createResearchRepository({ adapter: fakeAdapter() });
   await assert.rejects(repository.list({ context, investigationId: "case-1", type: "unknown" }),
     (error) => error.code === "INVALID_RECORD_TYPE");

@@ -36,7 +36,7 @@ export function createModelSafetyGateway({
   assertFunction(appendAudit, "appendAudit");
   assertFunction(clock, "clock");
 
-  async function assess({ interactionId, stage, content }) {
+  async function assess({ interactionId, stage, content, model }) {
     const evaluatedAt = clock();
     const signals = await evaluateSignals({ interactionId, stage, content });
     const decision = evaluateAIInteraction({
@@ -48,6 +48,8 @@ export function createModelSafetyGateway({
 
     await appendAudit(Object.freeze({
       eventType: "ai.safety.decision",
+      model: typeof model === "string" ? model : null,
+      runtime: adapter.runtime ?? "custom",
       ...decision,
     }));
 
@@ -61,6 +63,7 @@ export function createModelSafetyGateway({
         interactionId,
         stage: "input",
         content: request?.messages,
+        model: request?.model,
       });
 
       if (input.decision !== "allow") {
@@ -78,6 +81,7 @@ export function createModelSafetyGateway({
         interactionId,
         stage: "output",
         content: response.content,
+        model: request.model,
       });
 
       if (output.decision !== "allow") {
@@ -97,6 +101,7 @@ export function createModelSafetyGateway({
           interactionId,
           stage: "tool-call",
           content: toolCall,
+          model: request.model,
         });
         toolCallDecisions.push(decision);
         if (decision.decision !== "allow") {

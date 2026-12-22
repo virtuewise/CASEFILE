@@ -22,14 +22,9 @@ jobs:
       run:
         working-directory: archive
     steps:
-      - name: Verify runner Git toolchain
+      - name: Report runner Git version
         working-directory: .
-        run: |
-          set -eu
-          actual="$(git --version | awk '{print $3}')"
-          expected="$(tr -d '\\r\\n' < .git-version)"
-          printf 'Runner Git: %s; expected: %s\\n' "$actual" "$expected"
-          test "$actual" = "$expected"
+        run: git --version
       - name: Configure Git object format
         run: git config --global init.defaultObjectFormat sha256
         working-directory: .

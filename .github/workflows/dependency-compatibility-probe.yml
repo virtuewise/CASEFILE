@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: casefile-dependency-probe-${{ github.ref }}
@@ -57,6 +57,22 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
           ASTRO_SITE: https://virtuewise.github.io
           ASTRO_BASE: /CASEFILE
+
+      - name: Commit regenerated lockfile to the compatibility branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- archive/package-lock.json; then
+            echo "Lockfile is already current."
+            exit 0
+          fi
+          LOCK_SHA="$(gh api "repos/$GITHUB_REPOSITORY/contents/archive/package-lock.json?ref=$GITHUB_REF_NAME" --jq .sha)"
+          LOCK_CONTENT="$(base64 -w0 archive/package-lock.json)"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/archive/package-lock.json" \
+            -f message="fix(deps): commit audited archive dependency lockfile" \
+            -f content="$LOCK_CONTENT" \
+            -f sha="$LOCK_SHA" \
+            -f branch="$GITHUB_REF_NAME"
 
       - name: Upload regenerated lockfile for review
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

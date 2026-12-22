@@ -42,7 +42,7 @@ function tagValue(xml, names) {
     const match = xml.match(new RegExp(
       `<(?:[\\w.-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${name}\\s*>`, "i",
     ));
-    if (match) return decodeEntities(match[1].trim());
+    if (match) return match[1].trim();
   }
   return "";
 }
@@ -103,10 +103,10 @@ function parseFeed(xml, source, allowedHosts) {
   const blocks = [...xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1\s*>/gi)];
   return blocks.map(([, , block]) => {
     const title = cleanText(tagValue(block, ["title"]));
-    const rawLink = tagValue(block, ["link"]);
+    const rawLink = decodeEntities(tagValue(block, ["link"]));
     const atomHref = block.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i)?.[1] ?? "";
     const link = safeArticleUrl(rawLink || atomHref, allowedHosts);
-    const publishedAt = tagValue(block, ["pubDate", "published", "updated", "date"]);
+    const publishedAt = cleanText(tagValue(block, ["pubDate", "published", "updated", "date"]));
     const description = cleanText(tagValue(block, ["description", "summary", "content"]));
     const guid = cleanText(tagValue(block, ["guid", "id"]));
     if (!title || !link) return null;

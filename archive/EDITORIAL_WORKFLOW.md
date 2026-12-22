@@ -150,3 +150,11 @@ The dossier editor includes a relationship map for source, evidence and claim re
 Select a node to jump to its record in the reference map. Search narrows the displayed records and their connecting links. An accessible text list provides the same relationships without relying on the diagram.
 
 The map is a visualization of recorded dossier references. It does not infer causation, assess source reliability, resolve contradictory material, or establish that a claim is true. Missing or unrecorded links must not be interpreted as evidence that no relationship exists.
+
+## Investigation work tracker
+
+The Review panel includes a local investigation work tracker stored in the dossier's optional `review.tasks` array. Each work item records a stable task identifier, description, workstream, optional non-sensitive owner identifier, optional due date, notes, open/completed state, and completion date.
+
+Use work items for concrete next actions such as obtaining an original record, checking provenance, seeking counter-evidence, reviewing publication wording, or completing legal, privacy, safety and accessibility checks. Tasks can be marked complete, reopened, or removed. The summary distinguishes completed work from outstanding work.
+
+Task completion is an administrative progress marker only. It does not establish source authenticity, corroboration, claim accuracy, legal clearance, or publication approval. Keep unresolved work visible and do not mark a task complete merely to improve a progress figure. Task data remains subject to the editor's browser-local storage limitations and should not contain confidential or sensitive personal information.

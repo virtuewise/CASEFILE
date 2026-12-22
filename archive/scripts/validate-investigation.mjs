@@ -75,9 +75,20 @@ for (const event of data.events) {
   for (const sourceId of event.sourceIds ?? []) if (!sourceIds.has(sourceId)) errors.push(`${event.id}: unknown source reference ${sourceId}`);
   if (!event.date || !event.precision) warnings.push(`${event.id}: date or date precision is missing`);
 }
+const relationshipKeys = new Set();
 for (const link of data.relationships) {
   if (!knownIds.has(link.from)) errors.push(`Relationship has unknown 'from' reference: ${link.from}`);
   if (!knownIds.has(link.to)) errors.push(`Relationship has unknown 'to' reference: ${link.to}`);
+  const fromType = sourceIds.has(link.from) ? "source" : evidenceIds.has(link.from) ? "evidence" : claimIds.has(link.from) ? "claim" : "unknown";
+  const toType = sourceIds.has(link.to) ? "source" : evidenceIds.has(link.to) ? "evidence" : claimIds.has(link.to) ? "claim" : "unknown";
+  const validPair = (fromType === "source" && toType === "evidence" && link.type === "supports")
+    || (fromType === "evidence" && toType === "claim" && link.type === "informs");
+  if (knownIds.has(link.from) && knownIds.has(link.to) && !validPair) {
+    errors.push(`Relationship has invalid direction or type: ${fromType} ${link.type} ${toType} (${link.from} -> ${link.to})`);
+  }
+  const key = `${link.from}| ${link.type}| ${link.to}`;
+  if (relationshipKeys.has(key)) errors.push(`Duplicate relationship: ${link.from} -> ${link.to} (${link.type})`);
+  relationshipKeys.add(key);
 }
 for (const entry of data.history) {
   if (!entry.version || !entry.date || !entry.detail) warnings.push("A version history entry is missing version, date, or detail");

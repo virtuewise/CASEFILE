@@ -11,6 +11,18 @@ export function getStaticPaths() {
 }
 const { item } = Astro.props;
 const sourceTitle = (id: string) => item.sources.find((source) => source.id === id)?.title ?? "Unknown source";
+const graphColumns = { source: 24, evidence: 300, claim: 576 };
+const graphNodeWidth = 220;
+const graphNodeHeight = 42;
+const graphTop = 52;
+const graphRowGap = 68;
+const graphSources = item.sources.map((record, index) => ({ id: record.id, label: record.title, kind: "source", x: graphColumns.source, y: graphTop + index * graphRowGap }));
+const graphEvidence = item.evidence.map((record, index) => ({ id: record.id, label: record.description, kind: "evidence", x: graphColumns.evidence, y: graphTop + index * graphRowGap }));
+const graphClaims = item.claims.map((record, index) => ({ id: record.id, label: record.text, kind: "claim", x: graphColumns.claim, y: graphTop + index * graphRowGap }));
+const graphNodes = [...graphSources, ...graphEvidence, ...graphClaims];
+const graphNodeById = new Map(graphNodes.map((node) => [node.id, node]));
+const graphEdges = item.relationships.map((link) => ({ ...link, fromNode: graphNodeById.get(link.from), toNode: graphNodeById.get(link.to) })).filter((link) => link.fromNode && link.toNode);
+const graphHeight = Math.max(190, graphTop + Math.max(item.sources.length, item.evidence.length, item.claims.length, 1) * graphRowGap + 20);
 ---
 <BaseLayout title={item.title} description={item.summary}>
   <a class="back-link" href={import.meta.env.BASE_URL}>← Back to archive</a>
@@ -27,32 +39,29 @@ const sourceTitle = (id: string) => item.sources.find((source) => source.id === 
       <section id="summary"><h2>Executive summary</h2><p>{item.summary}</p><p><strong>Finding:</strong> {item.finding}</p></section>
       <section id="scope"><h2>Scope and limitations</h2><h3>Included in this review</h3><ul>{item.scope.map((entry) => <li>{entry}</li>)}</ul><h3>Excluded</h3><ul>{item.exclusions.map((entry) => <li>{entry}</li>)}</ul><h3>Limitations</h3><ul>{item.limitations.map((entry) => <li>{entry}</li>)}</ul></section>
       <section id="chronology"><h2>Chronology</h2><p class="small-note">Date precision is preserved as recorded. The scrubber highlights one event at a time; the complete ordered list remains available below.</p><div class="chronology-scrubber"><Slider.Root id="chronology-scrubber" class="chronology-slider" defaultValue={0} min={0} max={Math.max(item.events.length - 1, 0)} step={1} disabled={item.events.length < 2}><Slider.Label>Focus chronology event</Slider.Label><Slider.Control><Slider.Track><Slider.Indicator /><Slider.Thumb /></Slider.Track></Slider.Control></Slider.Root><output id="chronology-scrubber-output" aria-live="polite">{item.events[0]?.label ?? "No events recorded"}</output></div><ol class="timeline" id="chronology-events">{item.events.map((event, index) => <li data-chronology-index={index}><PrecisionDisclosure date={event.date} precision={event.precision} caveat={event.notes} /><h3>{event.label}</h3><p>{event.notes}</p><span class="small-note">{event.sourceIds.map(sourceTitle).join(" · ")}</span></li>)}</ol></section>
-      <section id="sources"><h2>Source register</h2><p class="small-note">Source links open the cited material at its recorded location. Availability and authenticity should be assessed alongside the provenance and limitations recorded here.</p><div class="data-table-wrap"><table><thead><tr><th>Source ID</th><th>Record</th><th>Type / origin</th><th>Provenance and limitation</th><th>Access</th></tr></thead><tbody>{item.sources.map((source) => <tr><td><code>{source.id}</code></td><td>{source.title}</td><td>{source.type}<br />{source.originDate}</td><td>{source.provenance}<br /><span class="small-note">{source.limitations}</span></td><td>{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">Open source ↗</a> : <span class="small-note">No public URL recorded</span>}</td></tr>)}</tbody></table></div></section>
-      <section id="evidence"><h2>Evidence register</h2><div class="data-table-wrap"><table><thead><tr><th>Evidence ID</th><th>Description</th><th>Supports</th><th>Status / confidence</th><th>Notes</th></tr></thead><tbody>{item.evidence.map((entry) => <tr><td><code>{entry.id}</code><br /><span class="small-note">{entry.sourceId}</span></td><td>{entry.description}</td><td>{entry.supports}</td><td>{entry.status}<br />{entry.confidence}</td><td>{entry.notes}</td></tr>)}</tbody></table></div></section>
+      <section id="sources"><h2>Source register</h2><p class="small-note">Source links open the cited material at its recorded location. Availability and authenticity should be assessed alongside the provenance and limitations recorded here.</p><div class="data-table-wrap"><table><thead><tr><th>Source ID</th><th>Record</th><th>Type / origin</th><th>Provenance and limitation</th><th>Access</th></tr></thead><tbody>{item.sources.map((source) => <tr id={source.id}><td><code>{source.id}</code></td><td>{source.title}</td><td>{source.type}<br />{source.originDate}</td><td>{source.provenance}<br /><span class="small-note">{source.limitations}</span></td><td>{source.url ? <a href={source.url} target="_blank" rel="noopener noreferrer">Open source ↗</a> : <span class="small-note">No public URL recorded</span>}</td></tr>)}</tbody></table></div></section>
+      <section id="evidence"><h2>Evidence register</h2><div class="data-table-wrap"><table><thead><tr><th>Evidence ID</th><th>Description</th><th>Supports</th><th>Status / confidence</th><th>Notes</th></tr></thead><tbody>{item.evidence.map((entry) => <tr id={entry.id}><td><code>{entry.id}</code><br /><span class="small-note">{entry.sourceId}</span></td><td>{entry.description}</td><td>{entry.supports}</td><td>{entry.status}<br />{entry.confidence}</td><td>{entry.notes}</td></tr>)}</tbody></table></div></section>
       <section id="claims"><h2>Claim assessment</h2><p class="small-note">Open the evidence inspector to trace supporting records, counter-evidence, source provenance and unresolved limitations for each claim.</p>{item.claims.map((claim) => <ClaimInspector claim={claim} evidence={item.evidence} sources={item.sources} />)}</section>
-      <section id="relationships"><h2>Evidence relationships</h2><p>This diagram shows only the links recorded in this dossier. It is a navigation aid, not an independent proof of the claims.</p>
-        <svg class="relationships" viewBox="0 0 760 330" role="img" aria-labelledby="rel-title rel-desc">
-          <title id="rel-title">Source to evidence to claim relationships</title>
-          <desc id="rel-desc">Four source records support four evidence items. The first three evidence items inform claim one. The fourth evidence item informs qualified claim two. Claim three has no supporting evidence.</desc>
-          <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#66717c" stroke-width="1" /></marker></defs>
-          {item.relationships.map((link) => {
-            const fromType = link.from.includes("-SRC-") ? "source" : "evidence";
-            const toType = link.to.includes("-EV-") ? "evidence" : "claim";
-            const fromIndex = Number(link.from.slice(-3)) - 1;
-            const toIndex = Number(link.to.slice(-3)) - 1;
-            const x1 = fromType === "source" ? 125 : 380;
-            const y1 = fromType === "source" ? 48 + fromIndex * 68 : 48 + fromIndex * 68;
-            const x2 = toType === "evidence" ? 380 : 635;
-            const y2 = toType === "evidence" ? 48 + toIndex * 68 : 78 + toIndex * 105;
-            return <line x1={x1 + 75} y1={y1 + 15} x2={x2 - 75} y2={y2 + 15} stroke="#66717c" stroke-width="1.5" marker-end="url(#arrow)" />;
-          })}
-          <text x="50" y="22">SOURCES</text><text x="305" y="22">EVIDENCE</text><text x="555" y="22">CLAIMS</text>
-          {item.sources.map((source, i) => <g><rect class="node" x="35" y={38 + i * 68} width="180" height="32" rx="2" /><text x="125" y={58 + i * 68} text-anchor="middle">{source.id.slice(-7)}</text></g>)}
-          {item.evidence.map((entry, i) => <g><rect class="node" x="290" y={38 + i * 68} width="180" height="32" rx="2" /><text x="380" y={58 + i * 68} text-anchor="middle">{entry.id.slice(-7)}</text></g>)}
-          {item.claims.map((claim, i) => <g><rect class="claim-node" x="545" y={68 + i * 105} width="180" height="32" rx="2" /><text x="635" y={88 + i * 105} text-anchor="middle">{claim.id.slice(-7)}</text></g>)}
-        </svg>
+      <section id="relationships">
+        <h2>Evidence relationships</h2>
+        <p>This map is generated from the dossier's recorded relationship register. It shows documented links between source records, evidence items and claims; a link records an analytical relationship, not independent proof.</p>
+        <div class="relationship-graph-wrap" role="region" aria-label="Evidence relationship map" tabindex="0">
+          <svg class="relationships" viewBox={`0 0 820 ${graphHeight}`} role="img" aria-labelledby="rel-title rel-desc">
+            <title id="rel-title">Recorded source, evidence and claim relationships</title>
+            <desc id="rel-desc">{`${item.sources.length} sources, ${item.evidence.length} evidence records, ${item.claims.length} claims and ${graphEdges.length} recorded relationships. Nodes link to their register entries below.`}</desc>
+            <defs><marker id="relationship-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#66717c" stroke-width="1" /></marker></defs>
+            <text x="24" y="28">SOURCES</text><text x="300" y="28">EVIDENCE</text><text x="576" y="28">CLAIMS</text>
+            {graphEdges.map((edge) => <line x1={edge.fromNode.x + graphNodeWidth} y1={edge.fromNode.y + graphNodeHeight / 2} x2={edge.toNode.x} y2={edge.toNode.y + graphNodeHeight / 2} stroke="#66717c" stroke-width="1.5" marker-end="url(#relationship-arrow)" />)}
+            {graphNodes.map((node) => <a href={`#${node.id}`} aria-label={`Open ${node.kind}: ${node.label}`}>
+              <rect class={node.kind === "claim" ? "claim-node" : "node"} x={node.x} y={node.y} width={graphNodeWidth} height={graphNodeHeight} rx="2" />
+              <text x={node.x + 10} y={node.y + 17} class="graph-node-id">{node.id}</text>
+              <text x={node.x + 10} y={node.y + 32} class="graph-node-label">{node.label.length > 28 ? `${node.label.slice(0, 25)}…` : node.label}</text>
+            </a>)}
+          </svg>
+        </div>
         <h3>Relationship register (text alternative)</h3>
-        <ul class="relationship-list">{item.relationships.map((link) => <li><code>{link.from}</code> {link.type} <code>{link.to}</code></li>)}</ul>
+        {item.relationships.length ? <ul class="relationship-list">{item.relationships.map((link) => <li><a href={`#${link.from}`}><code>{link.from}</code></a> {link.type} <a href={`#${link.to}`}><code>{link.to}</code></a></li>)}</ul> : <p class="empty-state">No source-to-evidence or evidence-to-claim relationships have been recorded for this dossier.</p>}
+        <p class="small-note">The map excludes unresolved references; publication validation must reject those records before release. Use the text register to inspect each recorded edge.</p>
       </section>
       <section id="downloads"><h2>Download the dossier</h2><p>Download the supporting files attached to this published investigation for offline review. Each file remains subject to its stated rights and limitations.</p><ul class="download-list">{item.downloads.map((download) => <li><a href={`${import.meta.env.BASE_URL}${download.file.replace(/^\//, "")}`} download>{download.label}</a><span class="small-note">{download.format}</span></li>)}</ul></section>
       <section id="history"><h2>Version history and corrections</h2><ul class="history-list">{item.history.map((entry) => <li><span><strong>v{entry.version}</strong> · {entry.type}<br /><span class="small-note">{entry.detail}</span></span><time>{entry.date}</time></li>)}</ul>{item.corrections.length ? <ul>{item.corrections.map((entry) => <li>{entry.date}: {entry.detail}</li>)}</ul> : <p>No corrections recorded as of the current version.</p>}</section>

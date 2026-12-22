@@ -52,6 +52,32 @@ function validateId(value, label) {
   }
 }
 
+async function assertReference(adapter, scope, investigationId, id, type, field) {
+  const record = await adapter.findById({
+    workspaceId: scope.workspaceId, investigationId, id, type,
+  });
+  if (!record || record.id !== id || record.type !== type
+    || record.workspaceId !== scope.workspaceId || record.investigationId !== investigationId) {
+    throw fail("INVALID_REFERENCE", `${field} must reference an existing ${type} in this investigation`, {
+      field, targetType: type,
+    });
+  }
+}
+
+async function assertReferences(adapter, scope, record) {
+  const references = [];
+  if (record.type === "evidence") {
+    references.push(["claimId", record.claimId, "claim"], ["sourceId", record.sourceId, "source"]);
+  } else if (record.type === "chronology_event") {
+    for (const id of record.sourceIds ?? []) references.push(["sourceIds", id, "source"]);
+    for (const id of record.claimIds ?? []) references.push(["claimIds", id, "claim"]);
+  }
+
+  for (const [field, id, type] of references) {
+    await assertReference(adapter, scope, record.investigationId, id, type, field);
+  }
+}
+
 const ACTIONS = Object.freeze({
   investigation: { read: "investigation.read", create: "investigation.create", update: "investigation.update" },
   source: { read: "source.read", create: "source.create", update: "source.update" },
@@ -94,6 +120,7 @@ export function createResearchRepository({ adapter } = {}) {
         throw fail("INVALID_INVESTIGATION_SCOPE", "An investigation record must use its own ID as investigationId");
       }
       if (candidate.type !== "investigation") validateId(candidate.investigationId, "investigationId");
+      if (candidate.type !== "investigation") await assertReferences(adapter, scope, candidate);
       const saved = await adapter.insert({
         workspaceId: scope.workspaceId,
         investigationId: candidate.investigationId,
@@ -149,10 +176,20 @@ export function createResearchRepository({ adapter } = {}) {
       if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
         throw fail("INVALID_PATCH", "patch must be an object");
       }
-      const forbidden = ["id", "type", "workspaceId", "investigationId", "createdAt", "createdBy", "revision", "updatedBy"];
+      const forbidden = ["id", "type", "workspaceId", "investigationId", "createdAt", "updatedAt", "createdBy", "revision", "updatedBy"];
       if (forbidden.some((key) => Object.hasOwn(patch, key))) {
         throw fail("IMMUTABLE_FIELD", "Patch attempts to change an immutable record field");
       }
+
+      const current = await adapter.findById({ workspaceId: scope.workspaceId, investigationId, id, type });
+      assertScope(current, scope.workspaceId, investigationId);
+      if (current.type !== type) throw fail("RESOURCE_NOT_FOUND", "Research record was not found in this workspace");
+      const candidate = {
+        ...current, ...patch, updatedBy: scope.actorId, revision: expectedRevision + 1,
+      };
+      assertResearchRecord(candidate);
+      if (candidate.type !== "investigation") await assertReferences(adapter, scope, candidate);
+
       const saved = await adapter.update({
         workspaceId: scope.workspaceId,
         investigationId,

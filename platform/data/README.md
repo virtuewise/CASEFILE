@@ -24,7 +24,13 @@ Every adapter operation receives both `workspaceId` and `investigationId`. A pro
 
 Updates require an `expectedRevision`. The adapter must perform an atomic compare-and-swap update and increment the revision by exactly one. A conflict should be surfaced to the caller (for example, as a `REVISION_CONFLICT`) rather than silently overwriting another investigator's work.
 
-The wrapper prevents updates to record identity, tenant, investigation, creator and revision fields. It validates returned records and rejects cross-workspace or cross-investigation responses.
+The wrapper prevents updates to record identity, tenant, investigation, creator, timestamps and revision fields. It validates returned records and rejects cross-workspace or cross-investigation responses.
+
+Evidence records must reference an existing claim and source in the same workspace and investigation. Chronology events validate every supplied source and claim reference. These checks run before create and update operations reach the storage adapter.
+
+A failed lookup is reported as an invalid reference without exposing the contents of another workspace. Production adapters must still enforce the same scope in their database queries and constraints. Application checks are not a substitute for transactional database integrity.
+
+Task `relatedRecordIds` remain untyped references in this contract and are not resolved by the repository. A future typed relationship contract should define allowed target types and lifecycle semantics before those links are treated as authoritative.
 
 ## Deliberate limits
 

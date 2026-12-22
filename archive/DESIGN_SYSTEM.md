@@ -19,7 +19,7 @@ Use explicit labels alongside color. Distinguish verified, documented, reported,
 
 ## Component principles
 
-Starwind is integrated as selectively copied, Astro-native accessible primitives, not a runtime dependency. Prefer native HTML semantics and progressive enhancement. Add client-side JavaScript only for interactions that materially benefit from it.
+Starwind UI v3.7 is integrated through its pinned Astro primitive adapter, which supplies accessible Dialog and Tabs interactions. CASEFILE owns the composition, semantics, and visual styling. Prefer native HTML semantics and progressive enhancement; add client-side JavaScript only where it materially improves an interaction.
 
 - Claim-to-evidence inspector: disclosure panel with keyboard-operable tabs and a visible text alternative.
 - Status and precision: semantic labels and native disclosure descriptions.

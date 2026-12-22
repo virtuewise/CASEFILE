@@ -62,8 +62,13 @@ td code { font-size: .75rem; overflow-wrap: anywhere; }
 .timeline li { position: relative; padding: 0 0 1.4rem 1.2rem; }
 .timeline li::before { content: ""; position: absolute; left: -.42rem; top: .3rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--cf-evidence); border: 2px solid var(--cf-paper); }
 .timeline time { font-size: .75rem; color: #59636c; }
-.relationships { width: 100%; height: auto; background: #ffffff; border: var(--cf-rule); }
-.relationships text { font-family: var(--cf-font-mono); fill: var(--cf-ink); font-size: 12px; }
+.relationship-graph-wrap { max-width: 100%; overflow: auto; border: var(--cf-rule); background: #ffffff; }
+.relationships { display: block; width: 100%; min-width: 48rem; height: auto; background: #ffffff; }
+.relationships text { font-family: var(--cf-font-mono); fill: var(--cf-ink); font-size: 11px; }
+.relationships .graph-node-id { font-size: 9px; fill: #59636c; }
+.relationships .graph-node-label { font-size: 11px; }
+.relationships a:focus rect { stroke: #8c2d19; stroke-width: 3; }
+.relationships a:hover rect { stroke-width: 3; }
 .relationships .node { fill: #f4f1e9; stroke: #236b63; stroke-width: 1.5; }
 .relationships .claim-node { fill: #e8e1d4; stroke: #b64a35; stroke-width: 1.5; }
 .relationship-list { font-size: .85rem; }

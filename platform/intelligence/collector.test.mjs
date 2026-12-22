@@ -11,7 +11,7 @@ const response = (body, headers = {}) => new Response(body, {
   status: 200, headers: { "content-type": "application/rss+xml", ...headers },
 });
 const feed = `<?xml version="1.0"?><rss><channel>
-<item><title>Police announce ransomware arrests</title><link>https://feed.example.test/story/1</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[Authorities describe an alleged ransomware investigation.]]></description><guid>story-1</guid></item>
+<item><title>Police operation leads to ransomware arrests</title><link>https://feed.example.test/story/1</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[Authorities describe an alleged ransomware investigation.]]></description><guid>story-1</guid></item>
 <item><title>Unsafe external link</title><link>https://unlisted.example/story</link></item>
 </channel></rss>`;
 

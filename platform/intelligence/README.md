@@ -6,7 +6,9 @@ CASEFILE's public-source collector periodically gathers new items from a reviewe
 
 The initial source set includes CISA cybersecurity advisories, UK NCSC reports, Australian Cyber Security Centre alerts, BleepingComputer, Krebs on Security, The Record, and Sophos News. Source definitions, publisher, jurisdiction, authority class, feed URL, and topic tags are maintained in sources.mjs.
 
-The collector supports RSS/Atom and JSON catalogues. Feed entries are deduplicated by canonical URL and retain publisher, source URL, collection timestamp, publication timestamp when supplied, and provenance. A limited article enrichment pass fetches metadata only from configured source hosts, checks the host's robots.txt policy, and does not follow links from article pages.
+The collector supports RSS/Atom and JSON catalogues. Feed entries are deduplicated by normalized URL, including removal of common tracking parameters. They retain publisher, source URL, collection timestamp, valid publication timestamps, and provenance. Invalid dates and malformed catalogue entries do not discard otherwise valid records. Article metadata enrichment is limited to configured source hosts, applies robots.txt rules, and does not follow links from article pages.
+
+Source definitions and options are validated before network access. Fetches have explicit timeouts and streamed byte limits; redirects and IP-literal destinations are rejected. The parser bounds records per source and metadata fetches per run.
 
 ## Safety and research integrity
 

@@ -23,7 +23,7 @@ function attributes(tag) {
   return values;
 }
 
-function decodeHtml(value) {
+export function decodeHtml(value) {
   const entities = new Map([
     ["&amp;", "&"],
     ["&#39;", "'"],

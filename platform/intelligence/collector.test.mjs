@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { collectIntelligence } from "./collector.mjs";
+
+const source = {
+  id: "test-feed", name: "Test Feed", kind: "rss", url: "https://feed.example.test/rss",
+  publisher: "Test Publisher", authority: "journalism", jurisdiction: "International",
+  tags: ["cybercrime"], crawlArticles: false,
+};
+const response = (body, headers = {}) => new Response(body, {
+  status: 200, headers: { "content-type": "application/rss+xml", ...headers },
+});
+const feed = `<?xml version="1.0"?><rss><channel>
+<item><title>Police announce ransomware arrests</title><link>https://feed.example.test/story/1</link><pubDate>Tue, 22 Dec 2026 10:00:00 GMT</pubDate><description><![CDATA[Authorities describe an alleged ransomware investigation.]]></description><guid>story-1</guid></item>
+<item><title>Unsafe external link</title><link>https://unlisted.example/story</link></item>
+</channel></rss>`;
+
+test("collects public feed items with provenance and cautious labels", async () => {
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => response(feed),
+    now: () => new Date("2026-12-22T12:00:00.000Z"),
+    enrich: false,
+  });
+  assert.equal(result.summary.itemsCollected, 1);
+  assert.equal(result.items[0].assessment, "unverified");
+  assert.ok(result.items[0].tags.includes("law-enforcement"));
+  assert.equal(result.items[0].provenance.publisher, "Test Publisher");
+  assert.equal(result.items[0].url, "https://feed.example.test/story/1");
+});
+
+test("rejects redirects rather than following an untrusted destination", async () => {
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => new Response(null, { status: 302, headers: { location: "http://127.0.0.1/" } }),
+    enrich: false,
+  });
+  assert.equal(result.summary.sourcesSucceeded, 0);
+  assert.match(result.errors[0].message, /Redirects are not followed/);
+});
+
+test("rejects arbitrary and non-HTTPS source URLs before making a request", async () => {
+  let calls = 0;
+  const result = await collectIntelligence({
+    sources: [{ ...source, url: "http://127.0.0.1/private" }],
+    fetchImpl: async () => { calls += 1; return response(feed); },
+    enrich: false,
+  });
+  assert.equal(calls, 0);
+  assert.equal(result.summary.sourcesSucceeded, 0);
+});
+
+test("enriches only robots-permitted article pages from configured source hosts", async () => {
+  const calls = [];
+  const result = await collectIntelligence({
+    sources: [{ ...source, crawlArticles: true }],
+    fetchImpl: async (url) => {
+      calls.push(url);
+      if (url.endsWith("/rss")) return response(feed);
+      if (url.endsWith("/robots.txt")) return response("User-agent: *\nAllow: /story/");
+      return new Response('<html><head><title>Ransomware case report</title><meta name="description" content="Public report summary"></head></html>', {
+        status: 200, headers: { "content-type": "text/html" },
+      });
+    },
+    now: () => new Date("2026-12-22T12:00:00.000Z"),
+    enrich: true,
+  });
+  assert.equal(result.items[0].crawl.status, "metadata-enriched");
+  assert.equal(result.items[0].title, "Ransomware case report");
+  assert.ok(calls.includes("https://feed.example.test/robots.txt"));
+  assert.ok(calls.includes("https://feed.example.test/story/1"));
+});
+
+test("does not fetch article pages disallowed by robots.txt", async () => {
+  const calls = [];
+  const result = await collectIntelligence({
+    sources: [{ ...source, crawlArticles: true }],
+    fetchImpl: async (url) => {
+      calls.push(url);
+      if (url.endsWith("/rss")) return response(feed);
+      return response("User-agent: *\nDisallow: /story/");
+    },
+    enrich: true,
+  });
+  assert.equal(result.items[0].crawl.status, "skipped-robots-policy");
+  assert.equal(calls.some((url) => url.endsWith("/story/1")), false);
+});

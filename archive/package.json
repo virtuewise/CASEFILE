@@ -8,16 +8,23 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "validate": "node scripts/validate-investigation.mjs",
     "validate:release": "node scripts/validate-investigation.mjs --strict-publication",
     "validate:publication": "node scripts/validate-publication.mjs src/data/investigations",
     "test": "node --test",
     "compare": "node scripts/compare-investigations.mjs",
-    "export": "node scripts/export-investigation.mjs"
+    "export": "node scripts/export-investigation.mjs",
+    "build:astro": "astro build"
   },
   "dependencies": {
     "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "@starwind-ui/astro": "1.6.0",
+    "@tailwindcss/vite": "4.3.5",
+    "pagefind": "1.6.0",
+    "tailwindcss": "4.3.5"
   }
 }

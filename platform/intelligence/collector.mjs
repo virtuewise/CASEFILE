@@ -1,6 +1,5 @@
 import { isIP } from "node:net";
 
-
 const MAX_FEED_BYTES = 2_000_000;
 const MAX_ARTICLE_BYTES = 1_000_000;
 const MAX_ROBOTS_BYTES = 100_000;
@@ -129,7 +128,7 @@ async function safeFetch(rawUrl, { allowedHosts, fetchImpl, timeoutMs, maxBytes 
 function tagValue(xml, names) {
   for (const name of names) {
     const match = xml.match(new RegExp(
-      `<(?:[\\\\w.-]+:)?${name}(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/(?:[\\\\w.-]+:)?${name}\\\\s*>`, "i",
+      `<(?:[\\w.-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${name}\\s*>`, "i",
     ));
     if (match) return match[1].trim();
   }

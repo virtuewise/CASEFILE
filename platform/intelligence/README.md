@@ -49,6 +49,14 @@ Accepted lead proposals preserve the original source item ID and provenance. A p
 
 The module is a pure transition boundary, not durable storage or authorization. A production integration must call it only after server-side authentication and workspace authorization, then persist decisions through a tenant-scoped repository and append-only audit service. Client-provided analyst IDs must never be trusted.
 
+## Source health history
+
+source-health.mjs converts validated collection snapshots into timestamped per-source health observations. It supports ordered run appends, a bounded rolling window of 500 observations per source, and summaries including successful/failed run counts, observed success rate, consecutive failures, last successful observation, and average successful response duration.
+
+These measurements describe collector availability and transport performance only. They do not rate publisher credibility, validate reporting, or establish the accuracy of an intelligence item. A failed collection is represented without inventing an HTTP status or response size.
+
+The history functions are deterministic and vendor-neutral. They do not persist data themselves. A production service must store the returned history in a private, tenant-scoped repository with atomic revision checks and append-only audit events. The current scheduled workflow still emits short-lived collection artifacts; it does not yet maintain cross-run durable health history.
+
 ## Run locally
 
 Requires the Node.js version pinned in the repository's .nvmrc.

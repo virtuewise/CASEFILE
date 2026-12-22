@@ -31,6 +31,35 @@ test("lists open and self-hosted model runtimes", () => {
   }
 });
 
+
+test("discovers installed models and reports runtime health", async () => {
+  const adapter = createModelRuntimeAdapter({
+    runtime: "ollama",
+    baseUrl: "http://localhost:11434",
+    fetchImpl: async (url, options) => {
+      assert.equal(options.method, "GET");
+      assert.equal(String(url), "http://localhost:11434/api/tags");
+      return jsonResponse({ models: [{ name: "qwen:latest" }, { name: "llama3:latest" }] });
+    },
+  });
+
+  assert.deepEqual(await adapter.listModels(), ["qwen:latest", "llama3:latest"]);
+  assert.deepEqual(await adapter.health(), { status: "available", modelCount: 2 });
+});
+
+test("discovers models from OpenAI-compatible servers", async () => {
+  const adapter = createModelRuntimeAdapter({
+    runtime: "vllm",
+    baseUrl: "https://models.example.com",
+    fetchImpl: async (url) => {
+      assert.equal(String(url), "https://models.example.com/v1/models");
+      return jsonResponse({ data: [{ id: "Qwen/Qwen3" }, { id: "meta-llama/Llama" }] });
+    },
+  });
+
+  assert.deepEqual(await adapter.listModels(), ["Qwen/Qwen3", "meta-llama/Llama"]);
+});
+
 test("normalizes OpenAI-compatible runtime responses", async () => {
   let request;
   const adapter = createModelRuntimeAdapter({

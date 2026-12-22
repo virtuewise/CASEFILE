@@ -44,7 +44,8 @@ function comparePair(left, right, tokenSets, topicSets) {
   const rightTime = publicationTime(right);
   const gapDays = leftTime === null || rightTime === null
     ? null : Math.abs(leftTime - rightTime) / (24 * 60 * 60 * 1_000);
-  if (gapDays !== null && gapDays > 30) return null;
+  if (leftTime !== null && rightTime !== null
+    && Math.abs(leftTime - rightTime) > MAX_PUBLICATION_GAP_MS) return null;
   const score = Math.min(100, Math.round(similarity * 80 + Math.min(sharedTopics.length, 2) * 10));
   const ordered = [left, right].sort((a, b) => a.id.localeCompare(b.id));
   return {

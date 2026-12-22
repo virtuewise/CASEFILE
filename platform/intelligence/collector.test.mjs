@@ -275,3 +275,34 @@ test("records sanitized source error codes and transport causes", async () => {
   assert.equal(result.errors[0].errorCode, "network-error");
   assert.equal(result.errors[0].causeCode, "ECONNRESET");
 });
+
+test("collects sources with bounded concurrency while preserving every record and source order", async () => {
+  const sources = Array.from({ length: 9 }, (_, index) => ({
+    ...source,
+    id: `source-${index}`,
+    name: `Source ${index}`,
+    url: `https://feed-${index}.example.test/rss`,
+  }));
+  let active = 0;
+  let maximumActive = 0;
+  const result = await collectIntelligence({
+    sources,
+    fetchImpl: async (url) => {
+      active += 1;
+      maximumActive = Math.max(maximumActive, active);
+      await new Promise((resolve) => setTimeout(resolve, 8));
+      active -= 1;
+      const host = new URL(url).hostname;
+      const index = Number(host.match(/^feed-(\\d+)/)?.[1]);
+      const body = `<rss><channel><item><title>Distinct public report ${index}</title><link>https://${host}/story/${index}</link></item></channel></rss>`;
+      return response(body);
+    },
+    enrich: false,
+  });
+  assert.ok(maximumActive > 1, "independent sources should be fetched concurrently");
+  assert.ok(maximumActive <= 4, `concurrency exceeded hard limit: ${maximumActive}`);
+  assert.equal(result.summary.sourcesSucceeded, sources.length);
+  assert.equal(result.summary.itemsCollected, sources.length);
+  assert.deepEqual(result.sources.map((entry) => entry.sourceId), sources.map((entry) => entry.id));
+  assert.deepEqual(new Set(result.items.map((entry) => entry.sourceId)), new Set(sources.map((entry) => entry.id)));
+});

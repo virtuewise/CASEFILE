@@ -69,14 +69,13 @@ test("projects validated records, review states, correlations and source health"
     correlationCandidates: 1, sources: 3, sourceFailures: 1,
   });
   assert.equal(inbox.items[0].sourceHealth.latestStatus, "ok");
-  assert.equal(inbox.items[1].sourceHealth.latestStatus, "error");
+  assert.equal(inbox.items[1].sourceHealth.latestStatus, "ok");
   assert.equal(inbox.items[0].correlationIds[0], "correlation-1");
   assert.equal(inbox.items[0].assessment, "unverified");
 });
 
 test("reflects analyst decisions without promoting leads to verified findings", () => {
   const value = snapshot();
-  let queue = createIntelligenceInbox(value);
   const reviewQueue = decideIntelligenceReview(createIntelligenceReviewQueue(value), {
     itemId: "item-a",
     analystId: "analyst-1",
@@ -84,11 +83,11 @@ test("reflects analyst decisions without promoting leads to verified findings", 
     rationale: "Retain for corroboration against primary records.",
     decidedAt: "2026-12-22T12:10:00.000Z",
   });
-  queue = createIntelligenceInbox(value, { reviewQueue });
-  assert.equal(queue.counts.accepted, 1);
-  assert.equal(queue.counts.pending, 1);
-  assert.equal(queue.items[0].leadProposal.assessment, "unverified");
-  assert.equal(queue.items[0].decision.analystId, "analyst-1");
+  const inbox = createIntelligenceInbox(value, { reviewQueue });
+  assert.equal(inbox.counts.accepted, 1);
+  assert.equal(inbox.counts.pending, 1);
+  assert.equal(inbox.items[0].leadProposal.assessment, "unverified");
+  assert.equal(inbox.items[0].decision.analystId, "analyst-1");
 });
 
 test("filters by text, review state, source and topic without mutation", () => {

@@ -120,7 +120,12 @@ test("dismissal records an analyst rationale without creating a lead", () => {
 
 test("duplicate decisions require a different item in the same queue", () => {
   const second = { ...item, id: "feed-a:story-2", url: "https://news.example.test/story/2" };
-  const queue = createIntelligenceReviewQueue({ ...snapshot, items: [item, second] });
+  const queue = createIntelligenceReviewQueue({
+    ...snapshot,
+    summary: { ...snapshot.summary, itemsCollected: 2 },
+    sources: [{ ...snapshot.sources[0], count: 2 }],
+    items: [item, second],
+  });
   assert.throws(() => decideIntelligenceReview(queue, decision({
     decision: "mark-duplicate",
     duplicateOf: "missing-item",

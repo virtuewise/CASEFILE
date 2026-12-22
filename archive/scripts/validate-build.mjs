@@ -24,7 +24,13 @@ function attributes(tag) {
 }
 
 function decodeHtml(value) {
-  return value.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"');
+  const entities = new Map([
+    ["&amp;", "&"],
+    ["&#39;", "'"],
+    ["&apos;", "'"],
+    ["&quot;", '"'],
+  ]);
+  return value.replace(/&(?:amp|#39|apos|quot);/g, (entity) => entities.get(entity));
 }
 
 function normalizedBuildPath(pathname, buildDirectory) {

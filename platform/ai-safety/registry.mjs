@@ -50,9 +50,12 @@ export function createModelFleetRegistry({ runtimes, clock = () => new Date().to
           if (!Array.isArray(discovered)) {
             throw new TypeError("invalid model catalogue");
           }
-          const modelIds = [...new Set(discovered)].filter((id) =>
-            typeof id === "string" && id.trim() !== "" && id.length <= 256,
-          ).sort();
+          if (discovered.some((id) =>
+            typeof id !== "string" || id.trim() === "" || id.length > 256,
+          )) {
+            throw new TypeError("invalid model identifier in catalogue");
+          }
+          const modelIds = [...new Set(discovered)].sort();
           return Object.freeze({
             runtimeId,
             status: "available",

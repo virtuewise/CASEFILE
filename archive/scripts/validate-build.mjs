@@ -38,7 +38,11 @@ function normalizedBuildPath(pathname, buildDirectory) {
 async function resolveLocalTarget(value, sourceFile, buildDirectory, basePath = "/") {
   const url = new URL(decodeHtml(value), "https://casefile.invalid" + sourceFile);
   if (url.origin !== "https://casefile.invalid") return { external: true };
-  const normalizedBase = basePath.endsWith("/") ? basePath : basePath + "/";\n  const pathname = normalizedBase !== "/" && url.pathname.startsWith(normalizedBase)\n    ? "/" + url.pathname.slice(normalizedBase.length)\n    : url.pathname;\n  let target = normalizedBuildPath(pathname, buildDirectory);
+  const normalizedBase = basePath.endsWith("/") ? basePath : basePath + "/";
+  const pathname = normalizedBase !== "/" && url.pathname.startsWith(normalizedBase)
+    ? "/" + url.pathname.slice(normalizedBase.length)
+    : url.pathname;
+  let target = normalizedBuildPath(pathname, buildDirectory);
   if (!target) return { missing: value };
   try {
     const info = await stat(target);
@@ -120,12 +124,15 @@ export async function validateBuildDirectory(buildDirectory = DEFAULT_BUILD_DIRE
     }));
   }
   if (errors.length) {
-    throw new Error(`Generated archive validation failed with ${errors.length} issue(s):\n- ${errors.join("\n- ")}`);
+    throw new Error(`Generated archive validation failed with ${errors.length} issue(s):
+- ${errors.join("
+- ")}`);
   }
   return { filesChecked: files.length, errors: 0 };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const result = await validateBuildDirectory(process.argv[2] ? resolve(process.argv[2]) : DEFAULT_BUILD_DIRECTORY);
-  process.stdout.write(`Validated ${result.filesChecked} generated HTML pages; no broken local links, fragments, or basic accessibility structure found.\n`);
+  process.stdout.write(`Validated ${result.filesChecked} generated HTML pages; no broken local links, fragments, or basic accessibility structure found.
+`);
 }

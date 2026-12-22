@@ -137,3 +137,20 @@ version deployed by an operator.
 Run the focused tests:
 
     node --test platform/ai-safety/*.test.mjs
+
+### Model fleet registry
+
+`registry.mjs` aggregates live model catalogues from explicitly configured
+runtime adapters. It reports per-runtime availability, model identifiers and
+partial fleet failures without exposing upstream error details. Model IDs are
+namespaced by runtime so identical identifiers from different servers remain
+distinct.
+
+The registry is read-only: it does not accept user-supplied endpoints, download
+or execute models, infer model licences, or imply that a discovered model has
+passed a safety evaluation. Every discovered model begins with
+`safetyStatus: not-evaluated` and `licenseStatus: unknown`. Availability is
+operational telemetry, not a safety or compliance endorsement. The registry
+is an in-memory projection; durable fleet inventory and authenticated
+configuration remain deployment responsibilities.
+

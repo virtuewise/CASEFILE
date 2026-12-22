@@ -1,3 +1,5 @@
+import { validateIntelligenceSnapshot } from "./snapshot.mjs";
+
 const DECISIONS = new Set(["accept-as-lead", "dismiss", "mark-duplicate"]);
 const TERMINAL_STATUSES = new Set(["accepted", "dismissed", "duplicate"]);
 
@@ -62,10 +64,7 @@ function validateItem(item) {
  * Queue entries retain source records verbatim for traceability.
  */
 export function createIntelligenceReviewQueue(snapshot) {
-  if (!snapshot || snapshot.schemaVersion !== 1 || !Array.isArray(snapshot.items)
-    || !Array.isArray(snapshot.sources)) {
-    throw new TypeError("A version 1 intelligence snapshot is required");
-  }
+  validateIntelligenceSnapshot(snapshot);
   requireIsoDate(snapshot.generatedAt, "snapshot.generatedAt");
   const sourceIds = new Set(snapshot.sources.map((source) => source.sourceId));
   const itemIds = new Set();

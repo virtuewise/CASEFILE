@@ -7,16 +7,23 @@
  */
 import { authorizeWorkspaceAction } from "./authorization.mjs";
 
+const trustedContexts = new WeakSet();
+
+export function isTrustedWorkspaceContext(context) {
+  return context !== null && typeof context === "object" && trustedContexts.has(context);
+}
+
 const failure = (status, code) => Object.freeze({
   ok: false,
   status,
   error: code,
 });
 
-const success = (context) => Object.freeze({
-  ok: true,
-  context: Object.freeze(context),
-});
+const success = (context) => {
+  const trustedContext = Object.freeze(context);
+  trustedContexts.add(trustedContext);
+  return Object.freeze({ ok: true, context: trustedContext });
+};
 
 /**
  * Create a request context only after verifying the session and loading the

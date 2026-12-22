@@ -108,6 +108,37 @@ test("enriches only robots-permitted article pages from configured source hosts"
   ]);
 });
 
+test("applies the most specific robots agent group and path rule", async () => {
+  const calls = [];
+  const result = await collectIntelligence({
+    sources: [{ ...source, crawlArticles: true }],
+    fetchImpl: async (url) => {
+      calls.push(url);
+      if (url.endsWith("/rss")) return response(feed);
+      if (url.endsWith("/robots.txt")) {
+        return response("User-agent: *\\nDisallow: /\\n\\nUser-agent: CASEFILE-ResearchBot\\nAllow: /story/\\nDisallow: /story/private*");
+      }
+      return new Response("<html><title>Allowed report</title></html>", {
+        status: 200, headers: { "content-type": "text/html" },
+      });
+    },
+    enrich: true,
+  });
+  assert.equal(result.items[0].crawl.status, "metadata-enriched");
+  assert.ok(calls.includes(new URL("/story/1", source.url).href));
+});
+
+test("deduplicates feed URLs after removing common tracking parameters", async () => {
+  const duplicateFeed = '<rss><channel><item><title>First report</title><link>https://feed.example.test/story/duplicate?utm_source=one</link></item><item><title>Duplicate report</title><link>https://feed.example.test/story/duplicate</link></item></channel></rss>';
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => response(duplicateFeed),
+    enrich: false,
+  });
+  assert.equal(result.summary.itemsCollected, 1);
+  assert.equal(result.items[0].title, "First report");
+});
+
 test("does not fetch article pages disallowed by robots.txt", async () => {
   const calls = [];
   const result = await collectIntelligence({

@@ -36,7 +36,17 @@ Browser storage is not encrypted case management. Do not store confidential, pri
 
 The Research workspace provides structured forms for source, evidence, claim, event, and relationship records. Evidence records reference source IDs; claims can reference supporting evidence IDs; chronology entries can reference source IDs; relationship records connect existing source, evidence, and claim IDs.
 
-Records with stable IDs can be edited without changing their identifiers. The workspace checks new IDs across registers and warns before removing records that other records reference. Chronology entries are sorted by their recorded date for display; the original date precision and stored order are not rewritten.
+Records with stable IDs can be edited without changing their identifiers.
+
+The workspace checks new IDs across registers and warns before removing records that other records reference.
+
+Chronology entries are sorted by their recorded date for display; the original date precision and stored order are not rewritten.
+
+The chronology view adds date-range, text and precision filters, a visual timeline, and an accessible event list with links to each recorded source.
+
+Year-only, month-only and approximate dates retain their recorded precision; entries without parseable dates remain visible unless a date filter is applied.
+
+These filters organize the dossier's recorded dates and do not resolve conflicting chronology or infer causation.
 
 Autosave retains the current working JSON in browser storage and keeps up to 15 recent valid JSON revisions for recovery. Revision history is local to the browser and is not encrypted case management. Invalid JSON remains in the working draft but is not added to revision history. Clear browser draft and history when using a shared device; export JSON backups independently.
 
@@ -120,3 +130,33 @@ The claim form exposes both registers independently. A blank counter-evidence li
 It does not mean a claim has been disproved. Nor does it establish that a complete search for contrary material has been conducted.
 
 Investigators must document search scope and limitations. The absence of recorded counter-evidence must never be treated as proof.
+
+## Evidence traceability workspace
+
+The editor includes a claim-to-evidence traceability view. It brings together each claim's supporting evidence, recorded counter-evidence, and the source referenced by each evidence record. Links navigate to the corresponding register entries in the record reference map.
+
+Investigators can search claims and filter the view by evidence coverage: no supporting evidence linked, supporting evidence only, counter-evidence only, or both supporting and counter-evidence. The summary reports how many claims have no supporting evidence linked and how many have counter-evidence recorded.
+
+These are workflow indicators, not findings about truth or completeness. A claim with no linked supporting evidence needs further assessment; it must not be presented as established.
+
+A blank counter-evidence list means only that none has been recorded in the dossier. It does not prove that contrary material does not exist, or that a comprehensive search has been completed.
+
+Investigators remain responsible for documenting search scope, source limitations and unresolved questions.
+
+## Relationship map
+
+The dossier editor includes a relationship map for source, evidence and claim records. It derives links from evidence-to-source references, claim support and counter-evidence references, and explicit relationship records.
+
+Select a node to jump to its record in the reference map. Search narrows the displayed records and their connecting links. An accessible text list provides the same relationships without relying on the diagram.
+
+The map is a visualization of recorded dossier references. It does not infer causation, assess source reliability, resolve contradictory material, or establish that a claim is true. Missing or unrecorded links must not be interpreted as evidence that no relationship exists.
+
+## Investigation work tracker
+
+The Review panel includes a local investigation work tracker stored in the dossier's optional `review.tasks` array. Each work item records a stable task identifier, description, workstream, optional non-sensitive owner identifier, optional due date, notes, open/completed state, and completion date.
+
+Use work items for concrete next actions such as obtaining an original record, checking provenance, seeking counter-evidence, reviewing publication wording, or completing legal, privacy, safety and accessibility checks. Tasks can be marked complete, reopened, or removed. The summary distinguishes completed work from outstanding work.
+
+Task completion is an administrative progress marker only. It does not establish source authenticity, corroboration, claim accuracy, legal clearance, or publication approval.
+
+Keep unresolved work visible. Do not mark a task complete merely to improve a progress figure. Task data remains subject to the editor's browser-local storage limitations. Do not store confidential or sensitive personal information in task records.

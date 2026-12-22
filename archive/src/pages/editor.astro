@@ -106,7 +106,23 @@ const starter = JSON.stringify(template, null, 2);
         <label>Precision<input name="precision" required placeholder="Year, month, exact, approximate…" /></label><label>Event label<input name="label" required /></label>
         <label>Source references<select name="sourceIds" multiple size="4"></select></label><label>Status<input name="status" placeholder="Documented, reported, disputed…" /></label>
         <label class="wide">Notes<textarea name="notes" rows="2"></textarea></label><button type="submit">Add event</button>
-      </form><div class="register-list" id="list-events"></div>
+      </form><section class="chronology-view" aria-labelledby="chronology-view-heading">
+        <div class="chronology-view-heading"><h4 id="chronology-view-heading">Visual timeline</h4><span id="chronology-results" class="results-count">No events</span></div>
+        <p class="small-note">Filter by recorded date range, precision and event text. Events without a parseable date remain visible unless a date filter is active.</p>
+        <div class="chronology-filters">
+          <label>Find an event<input id="chronology-search" type="search" placeholder="Search event ID, label or notes" /></label>
+          <label>From<input id="chronology-from" type="date" /></label>
+          <label>To<input id="chronology-to" type="date" /></label>
+          <label>Date precision<select id="chronology-precision"><option value="all">All precision levels</option><option value="year">Year</option><option value="month">Month</option><option value="day">Day / exact</option><option value="approximate">Approximate</option><option value="range">Date range</option><option value="unknown">Unparsed / unknown</option></select></label>
+        </div>
+        <p id="chronology-summary" class="traceability-summary" aria-live="polite">Add events to build the timeline.</p>
+        <div id="chronology-timeline" class="chronology-timeline"><p class="empty-state">No chronology events are available yet.</p></div>
+        <details class="chronology-details">
+          <summary>Accessible event and source list</summary>
+          <ol id="chronology-list" class="chronology-list"><li>No events recorded yet.</li></ol>
+        </details>
+      </section>
+      <div class="register-list" id="list-events"></div>
     </section>
     <section class="research-panel" id="research-relationships" role="tabpanel" aria-labelledby="tab-relationships" hidden>
       <h3>Evidence relationships</h3><p class="small-note">Connect source, evidence and claim IDs. A link records an analytical relationship; it is not independent proof.</p>
@@ -124,6 +140,20 @@ const starter = JSON.stringify(template, null, 2);
         <label class="wide">Review notes<textarea name="notes" rows="3"></textarea></label><button type="submit">Update review metadata</button>
       </form>
       <div class="notice"><strong>HUMAN APPROVAL REQUIRED</strong>A status change does not establish accuracy, fairness, legality or safety. Publication still requires an authorized human decision.</div>
+      <section class="review-task-section" aria-labelledby="review-task-heading">
+        <div class="chronology-view-heading"><h4 id="review-task-heading">Investigation work tracker</h4><span id="review-task-count" class="results-count">No tasks</span></div>
+        <p class="small-note">Track research and editorial work separately from evidence quality. Task completion is not a finding that a claim is verified or publication-ready.</p>
+        <form id="review-task-form" class="record-form">
+          <label>Task description<input name="title" required maxlength="180" placeholder="Obtain and authenticate the original record" /></label>
+          <label>Workstream<select name="category"><option>Research</option><option>Source verification</option><option>Evidence assessment</option><option>Counter-evidence</option><option>Editorial</option><option>Legal</option><option>Privacy</option><option>Safety</option><option>Accessibility</option></select></label>
+          <label>Assigned reviewer / owner<input name="owner" maxlength="100" placeholder="Non-sensitive identifier" /></label>
+          <label>Due date<input name="dueDate" type="date" /></label>
+          <label class="wide">Context / completion notes<textarea name="notes" rows="2"></textarea></label>
+          <button type="submit">Add work item</button>
+        </form>
+        <div id="review-task-summary" class="review-task-summary" aria-live="polite">No work items recorded.</div>
+        <div id="review-task-list" class="review-task-list"><p class="empty-state">Add a work item to track outstanding investigation tasks.</p></div>
+      </section>
     </section>
     <div class="editor-actions"><button id="save-local" type="button">Save draft in this browser</button><button id="clear-local" type="button">Clear browser draft and history</button></div>
     <div class="revision-history">
@@ -135,6 +165,31 @@ const starter = JSON.stringify(template, null, 2);
       <p class="small-note">Up to 15 recent valid JSON revisions are retained in this browser only. Download independent backups for long-term preservation.</p>
     </div>
     <p class="small-note" id="draft-message" aria-live="polite">Browser autosave is enabled after editing. Export JSON regularly for an independent backup.</p>
+  </section>
+  <section class="traceability-section" aria-labelledby="traceability-heading">
+    <div class="rule-heading"><h2 id="traceability-heading">Evidence traceability</h2><span id="traceability-count" class="results-count">No claims assessed</span></div>
+    <p class="small-note">Inspect how each claim connects to supporting evidence, counter-evidence and the underlying sources. This is a navigation and completeness aid, not an automated verdict on whether a claim is true.</p>
+    <div class="traceability-filters">
+      <label>Find a claim<input id="traceability-search" type="search" placeholder="Search claim text or ID" /></label>
+      <label>Evidence coverage<select id="traceability-filter">
+        <option value="all">All claims</option><option value="unsupported">No supporting evidence linked</option>
+        <option value="support-only">Supporting evidence only</option><option value="counter-only">Counter-evidence only</option>
+        <option value="both">Support and counter-evidence</option>
+      </select></label>
+    </div>
+    <p id="traceability-summary" class="traceability-summary" aria-live="polite">Add claims and evidence to build the traceability view.</p>
+    <div id="traceability-list" class="traceability-list"><p class="empty-state">No claims are available yet.</p></div>
+  </section>
+  <section class="relationship-map-section" aria-labelledby="relationship-map-heading">
+    <div class="rule-heading"><h2 id="relationship-map-heading">Relationship map</h2><span id="relationship-map-count" class="results-count">No links mapped</span></div>
+    <p class="small-note">Explore recorded connections between sources, evidence and claims. Lines show dossier references and analytical relationships, not proof of causation or truth.</p>
+    <label class="relationship-map-search">Find a record<input id="relationship-map-search" type="search" placeholder="Search IDs or record text" /></label>
+    <p id="relationship-map-summary" class="traceability-summary" aria-live="polite">Add linked sources, evidence and claims to build the map.</p>
+    <div id="relationship-map-canvas" class="relationship-map-canvas"><p class="empty-state">No relationships are available yet.</p></div>
+    <details class="relationship-map-details">
+      <summary>Accessible relationship list</summary>
+      <ul id="relationship-map-list" class="relationship-map-list"><li>No relationships mapped yet.</li></ul>
+    </details>
   </section>
   <section class="record-reference-section" aria-labelledby="record-reference-heading">
     <div class="rule-heading"><h2 id="record-reference-heading">Record reference map</h2><span id="record-count" class="results-count">No records indexed</span></div>
@@ -201,6 +256,266 @@ const starter = JSON.stringify(template, null, 2);
       if (!count) appendText(recordMap, "p", "No register records are available to index.", "empty-state");
     }
 
+    function renderEvidenceTraceability(dossier) {
+      const list = document.querySelector("#traceability-list");
+      const count = document.querySelector("#traceability-count");
+      const summaryText = document.querySelector("#traceability-summary");
+      if (!list || !count || !summaryText) return;
+      const claims = Array.isArray(dossier.claims) ? dossier.claims : [];
+      const evidence = Array.isArray(dossier.evidence) ? dossier.evidence : [];
+      const sources = Array.isArray(dossier.sources) ? dossier.sources : [];
+      const evidenceById = new Map(evidence.filter((item) => item && item.id).map((item) => [item.id, item]));
+      const sourceById = new Map(sources.filter((item) => item && item.id).map((item) => [item.id, item]));
+      const query = (document.querySelector("#traceability-search")?.value || "").trim().toLowerCase();
+      const filter = document.querySelector("#traceability-filter")?.value || "all";
+      const assessed = claims.map((claim) => {
+        const supportingIds = Array.isArray(claim.supportingEvidence) ? claim.supportingEvidence : [];
+        const counterIds = Array.isArray(claim.contradictingEvidence) ? claim.contradictingEvidence : [];
+        return { claim, supportingIds, counterIds };
+      });
+      const unsupported = assessed.filter((item) => item.supportingIds.length === 0).length;
+      const withCounter = assessed.filter((item) => item.counterIds.length > 0).length;
+      count.textContent = claims.length + (claims.length === 1 ? " claim" : " claims");
+      summaryText.textContent = claims.length
+        ? unsupported + " claim(s) have no supporting evidence linked; " + withCounter + " have counter-evidence recorded. An empty counter-evidence register is not proof that contrary material does not exist."
+        : "No claims are recorded. Add claims and link evidence to inspect traceability.";
+      const visible = assessed.filter(({ claim, supportingIds, counterIds }) => {
+        const text = [claim.id, claim.text, claim.status, claim.type].filter(Boolean).join(" ").toLowerCase();
+        if (query && !text.includes(query)) return false;
+        if (filter === "unsupported") return supportingIds.length === 0;
+        if (filter === "support-only") return supportingIds.length > 0 && counterIds.length === 0;
+        if (filter === "counter-only") return supportingIds.length === 0 && counterIds.length > 0;
+        if (filter === "both") return supportingIds.length > 0 && counterIds.length > 0;
+        return true;
+      });
+      list.replaceChildren();
+      if (!visible.length) {
+        appendText(list, "p", claims.length ? "No claims match the current filters." : "No claims are available yet.", "empty-state");
+        return;
+      }
+      for (const item of visible) {
+        const { claim, supportingIds, counterIds } = item;
+        const card = document.createElement("article");
+        card.className = "traceability-card";
+        const heading = document.createElement("div");
+        heading.className = "traceability-card-heading";
+        const title = claim.id || "Claim without stable ID";
+        appendText(heading, "strong", title);
+        appendText(heading, "span", claim.status || "Status not recorded", "traceability-status");
+        card.append(heading);
+        appendText(card, "p", claim.text || "No claim text recorded.", "traceability-claim");
+        const columns = document.createElement("div");
+        columns.className = "traceability-columns";
+        for (const [kind, ids] of [["Supporting evidence", supportingIds], ["Counter-evidence", counterIds]]) {
+          const group = document.createElement("section");
+          group.className = "traceability-evidence";
+          appendText(group, "h4", kind);
+          if (!ids.length) {
+            appendText(group, "p", kind === "Supporting evidence" ? "No supporting evidence linked." : "No counter-evidence recorded in this dossier. This does not establish that no contrary material exists.", "traceability-empty");
+          }
+          for (const evidenceId of ids) {
+            const record = evidenceById.get(evidenceId);
+            const entry = document.createElement("div");
+            entry.className = "traceability-entry";
+            const link = document.createElement("a");
+            link.href = "#" + recordAnchor(evidenceId);
+            link.textContent = evidenceId;
+            entry.append(link);
+            appendText(entry, "p", record ? (record.description || record.supports || "Evidence description not recorded.") : "Referenced evidence record is missing.", record ? "" : "traceability-missing");
+            if (record?.sourceId) {
+              const source = sourceById.get(record.sourceId);
+              const sourceLink = document.createElement("a");
+              sourceLink.href = "#" + recordAnchor(record.sourceId);
+              sourceLink.textContent = "Source: " + record.sourceId + (source?.title ? " — " + source.title : "");
+              sourceLink.className = "traceability-source";
+              entry.append(sourceLink);
+            } else if (record) {
+              appendText(entry, "p", "No source reference recorded.", "traceability-missing");
+            }
+            group.append(entry);
+          }
+          columns.append(group);
+        }
+        card.append(columns);
+        const unresolved = [...supportingIds, ...counterIds].filter((id) => !evidenceById.has(id));
+        if (unresolved.length) appendText(card, "p", "Unresolved evidence references: " + unresolved.join(", "), "traceability-missing");
+        list.append(card);
+      }
+    }
+
+    function renderRelationshipMap(dossier) {
+      const canvas = document.querySelector("#relationship-map-canvas");
+      const list = document.querySelector("#relationship-map-list");
+      const count = document.querySelector("#relationship-map-count");
+      const summaryText = document.querySelector("#relationship-map-summary");
+      if (!canvas || !list || !count || !summaryText) return;
+
+      const sources = Array.isArray(dossier.sources) ? dossier.sources.filter((record) => record && typeof record === "object") : [];
+      const evidence = Array.isArray(dossier.evidence) ? dossier.evidence.filter((record) => record && typeof record === "object") : [];
+      const claims = Array.isArray(dossier.claims) ? dossier.claims.filter((record) => record && typeof record === "object") : [];
+      const records = [
+        ...sources.map((record) => ({ record, kind: "source", label: record.title || record.name || record.id })),
+        ...evidence.map((record) => ({ record, kind: "evidence", label: record.description || record.supports || record.id })),
+        ...claims.map((record) => ({ record, kind: "claim", label: record.text || record.id }))
+      ].filter((item) => item.record && item.record.id);
+      const nodes = new Map(records.map((item) => [item.record.id, item]));
+      const edges = [];
+      const edgeKeys = new Set();
+      function addEdge(from, to, label) {
+        if (!nodes.has(from) || !nodes.has(to)) return;
+        const key = [from, to, label].join("\\u0000");
+        if (edgeKeys.has(key)) return;
+        edgeKeys.add(key);
+        edges.push({ from, to, label });
+      }
+
+      for (const item of evidence) {
+        if (item?.sourceId) addEdge(item.sourceId, item.id, "source");
+      }
+      for (const claim of claims) {
+        for (const evidenceId of Array.isArray(claim.supportingEvidence) ? claim.supportingEvidence : []) {
+          addEdge(evidenceId, claim.id, "supports");
+        }
+        for (const evidenceId of Array.isArray(claim.contradictingEvidence) ? claim.contradictingEvidence : []) {
+          addEdge(evidenceId, claim.id, "counter-evidence");
+        }
+      }
+      for (const relationship of Array.isArray(dossier.relationships) ? dossier.relationships : []) {
+        if (relationship?.from && relationship?.to) {
+          addEdge(relationship.from, relationship.to, relationship.type || "related");
+        }
+      }
+
+      const query = (document.querySelector("#relationship-map-search")?.value || "").trim().toLowerCase();
+      const visibleNodes = records.filter((item) => {
+        const searchable = [item.record.id, item.label, item.kind].filter(Boolean).join(" ").toLowerCase();
+        return !query || searchable.includes(query);
+      });
+      const visibleIds = new Set(visibleNodes.map((item) => item.record.id));
+      const visibleEdges = edges.filter((edge) => visibleIds.has(edge.from) && visibleIds.has(edge.to));
+      count.textContent = visibleNodes.length + " records · " + visibleEdges.length + " links";
+      summaryText.textContent = visibleNodes.length
+        ? visibleEdges.length + " recorded relationship(s) connect the visible records. Search filters nodes and only shows links whose two endpoints remain visible."
+        : "No source, evidence or claim records match this search.";
+      canvas.replaceChildren();
+      list.replaceChildren();
+      if (!visibleNodes.length) {
+        appendText(canvas, "p", records.length ? "No records match the current search." : "Add sources, evidence and claims to build the relationship map.", "empty-state");
+        appendText(list, "li", "No relationships match the current view.");
+        return;
+      }
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      const columnX = { source: 24, evidence: 350, claim: 676 };
+      const columnLabels = [
+        ["source", "Sources"],
+        ["evidence", "Evidence"],
+        ["claim", "Claims"]
+      ];
+      const nodeWidth = 244;
+      const nodeHeight = 56;
+      const rowGap = 28;
+      const top = 72;
+      const byId = new Map();
+      const positions = {};
+      for (const [kind] of columnLabels) {
+        positions[kind] = visibleNodes.filter((item) => item.kind === kind);
+      }
+      const maxRows = Math.max(1, ...Object.values(positions).map((items) => items.length));
+      const height = top + maxRows * (nodeHeight + rowGap) + 24;
+      svg.setAttribute("viewBox", "0 0 944 " + height);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Relationship map showing " + visibleNodes.length + " records and " + visibleEdges.length + " links.");
+      svg.setAttribute("focusable", "false");
+      const defs = document.createElementNS(svgNS, "defs");
+      const marker = document.createElementNS(svgNS, "marker");
+      marker.setAttribute("id", "relationship-arrow");
+      marker.setAttribute("viewBox", "0 0 10 10");
+      marker.setAttribute("refX", "9");
+      marker.setAttribute("refY", "5");
+      marker.setAttribute("markerWidth", "6");
+      marker.setAttribute("markerHeight", "6");
+      marker.setAttribute("orient", "auto-start-reverse");
+      const arrow = document.createElementNS(svgNS, "path");
+      arrow.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
+      arrow.setAttribute("class", "relationship-arrow");
+      marker.append(arrow);
+      defs.append(marker);
+      svg.append(defs);
+
+      for (const [kind, label] of columnLabels) {
+        const heading = document.createElementNS(svgNS, "text");
+        heading.setAttribute("x", columnX[kind]);
+        heading.setAttribute("y", "34");
+        heading.setAttribute("class", "relationship-column-heading");
+        heading.textContent = label + " (" + positions[kind].length + ")";
+        svg.append(heading);
+        positions[kind].forEach((item, index) => {
+          const x = columnX[kind];
+          const y = top + index * (nodeHeight + rowGap);
+          byId.set(item.record.id, { x, y, kind, item });
+        });
+      }
+
+      for (const edge of visibleEdges) {
+        const from = byId.get(edge.from);
+        const to = byId.get(edge.to);
+        if (!from || !to) continue;
+        const line = document.createElementNS(svgNS, "path");
+        const startX = from.x + nodeWidth;
+        const startY = from.y + nodeHeight / 2;
+        const endX = to.x;
+        const endY = to.y + nodeHeight / 2;
+        const middleX = (startX + endX) / 2;
+        line.setAttribute("d", "M " + startX + " " + startY + " C " + middleX + " " + startY + ", " + middleX + " " + endY + ", " + endX + " " + endY);
+        line.setAttribute("class", "relationship-edge");
+        line.setAttribute("marker-end", "url(#relationship-arrow)");
+        const title = document.createElementNS(svgNS, "title");
+        title.textContent = edge.from + " — " + edge.label + " → " + edge.to;
+        line.append(title);
+        svg.append(line);
+
+        const entry = document.createElement("li");
+        const fromLink = document.createElement("a");
+        fromLink.href = "#" + recordAnchor(edge.from);
+        fromLink.textContent = edge.from;
+        const toLink = document.createElement("a");
+        toLink.href = "#" + recordAnchor(edge.to);
+        toLink.textContent = edge.to;
+        entry.append(fromLink, document.createTextNode(" — " + edge.label + " → "), toLink);
+        list.append(entry);
+      }
+
+      for (const item of visibleNodes) {
+        const position = byId.get(item.record.id);
+        const group = document.createElementNS(svgNS, "a");
+        group.setAttribute("href", "#" + recordAnchor(item.record.id));
+        group.setAttribute("class", "relationship-node relationship-node-" + item.kind);
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("x", position.x);
+        rect.setAttribute("y", position.y);
+        rect.setAttribute("width", nodeWidth);
+        rect.setAttribute("height", nodeHeight);
+        rect.setAttribute("rx", "3");
+        const label = document.createElementNS(svgNS, "text");
+        label.setAttribute("x", position.x + 12);
+        label.setAttribute("y", position.y + 23);
+        label.setAttribute("class", "relationship-node-label");
+        const shortLabel = String(item.label || "").replace(/\s+/g, " ");
+        label.textContent = shortLabel.length > 30 ? shortLabel.slice(0, 27) + "…" : shortLabel;
+        const identifier = document.createElementNS(svgNS, "text");
+        identifier.setAttribute("x", position.x + 12);
+        identifier.setAttribute("y", position.y + 43);
+        identifier.setAttribute("class", "relationship-node-id");
+        identifier.textContent = item.record.id;
+        group.append(rect, label, identifier);
+        svg.append(group);
+      }
+      canvas.append(svg);
+      if (!visibleEdges.length) appendText(list, "li", "No links connect the visible records yet.");
+    }
+
     function renderDiagnostics(diagnostics) {
       const groups = {
         error: document.querySelector("#error-list"),
@@ -263,6 +578,8 @@ const starter = JSON.stringify(template, null, 2);
       appendText(readiness, "strong", "Publication readiness");
       appendText(readiness, "p", "Blocked — fix the JSON syntax before structural validation.");
       renderRecords({});
+      renderEvidenceTraceability({});
+      renderRelationshipMap({});
       return counts;
     }
 
@@ -277,6 +594,8 @@ const starter = JSON.stringify(template, null, 2);
       }
 
       renderRecords(dossier);
+      renderEvidenceTraceability(dossier);
+      renderRelationshipMap(dossier);
       const base = validateInvestigation(dossier);
       const isReleaseCandidate = ["Approved", "Published"].includes(dossier.status);
       const candidate = isReleaseCandidate ? validatePublicationCandidate(dossier) : null;
@@ -388,9 +707,237 @@ const starter = JSON.stringify(template, null, 2);
       for (const record of records) select.append(option(record.id, record.id + " — " + (record.title || record.label || record.text || record.description || "")));
       for (const item of select.options) item.selected = selected.has(item.value);
     }
+    function parseChronologyDate(value) {
+      const matches = String(value || "").match(/\d{4}(?:-\d{2}(?:-\d{2})?)?/g) || [];
+      if (!matches.length) return null;
+      function bounds(token) {
+        if (/^\d{4}$/.test(token)) return { start: token + "-01-01", end: token + "-12-31" };
+        if (/^\d{4}-\d{2}$/.test(token)) {
+          const [year, month] = token.split("-").map(Number);
+          if (month < 1 || month > 12) return null;
+          const end = new Date(Date.UTC(year, month, 0)).getUTCDate();
+          return { start: token + "-01", end: token + "-" + String(end).padStart(2, "0") };
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(token)) {
+          const date = new Date(token + "T00:00:00Z");
+          if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== token) return null;
+          return { start: token, end: token };
+        }
+        return null;
+      }
+      const first = bounds(matches[0]);
+      const last = bounds(matches[matches.length - 1]);
+      return first && last ? { start: first.start, end: last.end, isRange: matches.length > 1 } : null;
+    }
+
+    function chronologyPrecision(event, parsedDate) {
+      const raw = String(event.precision || "").toLowerCase();
+      if (/approx|circa|about|around|estimated/.test(raw)) return "approximate";
+      if (/range|between|from|period/.test(raw) || parsedDate?.isRange) return "range";
+      if (!parsedDate) return "unknown";
+      if (/year|annual/.test(raw) || /^\d{4}$/.test(String(event.date || "").trim())) return "year";
+      if (/month/.test(raw) || /^\d{4}-\d{2}$/.test(String(event.date || "").trim())) return "month";
+      return "day";
+    }
+
+    function renderChronologyTimeline(dossier) {
+      const timeline = document.querySelector("#chronology-timeline");
+      const list = document.querySelector("#chronology-list");
+      const count = document.querySelector("#chronology-results");
+      const summaryText = document.querySelector("#chronology-summary");
+      if (!timeline || !list || !count || !summaryText) return;
+      const events = Array.isArray(dossier.events) ? dossier.events.filter((event) => event && typeof event === "object") : [];
+      const query = (document.querySelector("#chronology-search")?.value || "").trim().toLowerCase();
+      const from = document.querySelector("#chronology-from")?.value || "";
+      const to = document.querySelector("#chronology-to")?.value || "";
+      const precisionFilter = document.querySelector("#chronology-precision")?.value || "all";
+      const assessed = events.map((event) => ({ event, date: parseChronologyDate(event.date), precision: chronologyPrecision(event, parseChronologyDate(event.date)) }));
+      const visible = assessed.filter(({ event, date, precision }) => {
+        const searchable = [event.id, event.date, event.precision, event.label, event.status, event.notes].filter(Boolean).join(" ").toLowerCase();
+        if (query && !searchable.includes(query)) return false;
+        if (precisionFilter !== "all" && precision !== precisionFilter) return false;
+        if ((from || to) && !date) return false;
+        if (from && date && date.end < from) return false;
+        if (to && date && date.start > to) return false;
+        return true;
+      }).sort((a, b) => {
+        if (!a.date && !b.date) return String(a.event.id || "").localeCompare(String(b.event.id || ""));
+        if (!a.date) return 1;
+        if (!b.date) return -1;
+        return a.date.start.localeCompare(b.date.start) || String(a.event.id || "").localeCompare(String(b.event.id || ""));
+      });
+
+      count.textContent = visible.length + " of " + events.length + " events";
+      summaryText.textContent = events.length
+        ? visible.length + " event(s) match the current filters. Recorded date precision is retained; approximate and year/month-only dates are not converted into exact event dates."
+        : "No events are recorded. Add chronology entries with source references to build the timeline.";
+      timeline.replaceChildren();
+      list.replaceChildren();
+      if (!visible.length) {
+        appendText(timeline, "p", events.length ? "No events match the current filters." : "Add events to build the visual timeline.", "empty-state");
+        appendText(list, "li", events.length ? "No events match the current filters." : "No chronology events are available yet.");
+        return;
+      }
+
+      const namespace = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(namespace, "svg");
+      const rowHeight = 104;
+      const top = 42;
+      const height = top + visible.length * rowHeight + 24;
+      svg.setAttribute("viewBox", "0 0 960 " + height);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "Chronology timeline with " + visible.length + " filtered events. A separate accessible event list follows.");
+      svg.setAttribute("focusable", "false");
+      const axis = document.createElementNS(namespace, "line");
+      axis.setAttribute("x1", "480"); axis.setAttribute("x2", "480");
+      axis.setAttribute("y1", "20"); axis.setAttribute("y2", String(height - 18));
+      axis.setAttribute("class", "chronology-axis");
+      svg.append(axis);
+
+      function svgText(parent, x, y, value, className) {
+        const node = document.createElementNS(namespace, "text");
+        node.setAttribute("x", String(x)); node.setAttribute("y", String(y));
+        node.setAttribute("class", className); node.textContent = value;
+        parent.append(node);
+      }
+
+      for (const [index, item] of visible.entries()) {
+        const { event, date, precision } = item;
+        const y = top + index * rowHeight;
+        const left = index % 2 === 0;
+        const cardX = left ? 24 : 516;
+        const line = document.createElementNS(namespace, "line");
+        line.setAttribute("x1", left ? "424" : "480"); line.setAttribute("x2", left ? "480" : "536");
+        line.setAttribute("y1", String(y + 30)); line.setAttribute("y2", String(y + 30));
+        line.setAttribute("class", "chronology-connector");
+        svg.append(line);
+        const card = document.createElementNS(namespace, "rect");
+        card.setAttribute("x", String(cardX)); card.setAttribute("y", String(y));
+        card.setAttribute("width", "420"); card.setAttribute("height", "76");
+        card.setAttribute("rx", "3"); card.setAttribute("class", "chronology-card");
+        svg.append(card);
+        const dot = document.createElementNS(namespace, "circle");
+        dot.setAttribute("cx", "480"); dot.setAttribute("cy", String(y + 30));
+        dot.setAttribute("r", "7"); dot.setAttribute("class", "chronology-dot");
+        svg.append(dot);
+        svgText(svg, cardX + 14, y + 21, String(event.date || "Date not recorded") + " · " + String(event.precision || "Precision not recorded"), "chronology-date");
+        const label = String(event.label || event.id || "Untitled event");
+        svgText(svg, cardX + 14, y + 47, label.length > 48 ? label.slice(0, 45) + "…" : label, "chronology-label");
+        svgText(svg, cardX + 14, y + 64, String(event.id || "No stable ID") + (event.status ? " · " + event.status : ""), "chronology-id");
+      }
+      timeline.append(svg);
+
+      for (const { event, date, precision } of visible) {
+        const item = document.createElement("li");
+        item.className = "chronology-list-item";
+        const heading = document.createElement("div");
+        heading.className = "chronology-list-heading";
+        appendText(heading, "strong", event.label || event.id || "Untitled event");
+        appendText(heading, "span", event.precision || "Precision not recorded", "chronology-precision");
+        item.append(heading);
+        appendText(item, "p", (event.date || "Date not recorded") + " · " + (event.id || "No stable ID"), "chronology-date-text");
+        if (event.status) appendText(item, "p", "Status: " + event.status);
+        if (event.notes) appendText(item, "p", event.notes);
+        const sourceIds = Array.isArray(event.sourceIds) ? event.sourceIds : [];
+        const sourceLine = document.createElement("p");
+        sourceLine.className = "chronology-sources";
+        if (sourceIds.length) {
+          sourceLine.append(document.createTextNode("Sources: "));
+          sourceIds.forEach((sourceId, index) => {
+            if (index) sourceLine.append(document.createTextNode(", "));
+            const link = document.createElement("a");
+            link.href = "#" + recordAnchor(sourceId);
+            link.textContent = sourceId;
+            sourceLine.append(link);
+          });
+        } else {
+          sourceLine.textContent = "No source references recorded.";
+        }
+        item.append(sourceLine);
+        list.append(item);
+      }
+    }
+
+    function renderReviewTasks(dossier) {
+      const list = document.querySelector("#review-task-list");
+      const count = document.querySelector("#review-task-count");
+      const summaryText = document.querySelector("#review-task-summary");
+      if (!list || !count || !summaryText) return;
+      const tasks = Array.isArray(dossier.review?.tasks) ? dossier.review.tasks.filter((task) => task && typeof task === "object") : [];
+      const complete = tasks.filter((task) => task.status === "complete").length;
+      const open = tasks.length - complete;
+      count.textContent = tasks.length + (tasks.length === 1 ? " work item" : " work items");
+      summaryText.textContent = tasks.length
+        ? complete + " completed · " + open + " outstanding. Completion records workflow progress only; it does not validate evidence or authorize publication."
+        : "No work items recorded. Add specific, verifiable next actions and record unresolved work.";
+      list.replaceChildren();
+      if (!tasks.length) {
+        appendText(list, "p", "No work items recorded. Add a work item to track outstanding investigation tasks.", "empty-state");
+        return;
+      }
+      for (const task of tasks) {
+        const card = document.createElement("article");
+        card.className = "review-task-card";
+        const heading = document.createElement("div");
+        heading.className = "review-task-heading";
+        appendText(heading, "strong", task.title || "Untitled work item");
+        appendText(heading, "span", task.status === "complete" ? "Completed" : "Open", "review-task-state");
+        card.append(heading);
+        appendText(card, "p", [task.category || "General", task.owner ? "Owner: " + task.owner : "Unassigned", task.dueDate ? "Due: " + task.dueDate : "No due date"].join(" · "), "small-note");
+        if (task.notes) appendText(card, "p", task.notes);
+        const actions = document.createElement("div");
+        actions.className = "editor-actions";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "remove-record";
+        toggle.textContent = task.status === "complete" ? "Reopen task" : "Mark complete";
+        toggle.addEventListener("click", () => updateDossier((data) => {
+          const target = data.review?.tasks?.find((item) => item.id === task.id);
+          if (target) {
+            target.status = target.status === "complete" ? "open" : "complete";
+            target.completedAt = target.status === "complete" ? new Date().toISOString().slice(0, 10) : null;
+          }
+        }));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "remove-record";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          if (!window.confirm("Remove this work item from the dossier?")) return;
+          updateDossier((data) => { data.review.tasks = data.review.tasks.filter((item) => item.id !== task.id); });
+        });
+        actions.append(toggle, remove);
+        card.append(actions);
+        list.append(card);
+      }
+    }
+
+    document.querySelector("#review-task-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const values = formValues(form);
+      updateDossier((data) => {
+        data.review = data.review && typeof data.review === "object" ? data.review : {};
+        data.review.tasks = Array.isArray(data.review.tasks) ? data.review.tasks : [];
+        data.review.tasks.push({
+          id: "TASK-" + Date.now().toString(36).toUpperCase(),
+          title: values.title.trim(),
+          category: values.category,
+          owner: values.owner.trim(),
+          dueDate: values.dueDate || null,
+          notes: values.notes.trim(),
+          status: "open",
+          completedAt: null
+        });
+      });
+      form.reset();
+    });
+
     function renderResearchWorkspace() {
       let data;
       try { data = parseDossier(); } catch { return; }
+      renderChronologyTimeline(data);
       const fields = ["sources", "evidence", "claims", "events", "relationships"];
       for (const field of fields) {
         const records = Array.isArray(data[field]) ? data[field] : [];
@@ -454,6 +1001,7 @@ const starter = JSON.stringify(template, null, 2);
       form.elements.reviewer.value = data.review?.reviewer || "";
       form.elements.reviewedAt.value = data.review?.reviewedAt || "";
       form.elements.notes.value = data.review?.notes || "";
+      renderReviewTasks(data);
     }
     function updateDossier(mutator) {
       try {
@@ -539,7 +1087,8 @@ const starter = JSON.stringify(template, null, 2);
       const values = formValues(event.currentTarget);
       updateDossier((data) => {
         data.status = values.status;
-        data.review = { status: values.reviewStatus, reviewer: values.reviewer || null, reviewedAt: values.reviewedAt || null, notes: values.notes || "" };
+        const existingTasks = Array.isArray(data.review?.tasks) ? data.review.tasks : [];
+        data.review = { status: values.reviewStatus, reviewer: values.reviewer || null, reviewedAt: values.reviewedAt || null, notes: values.notes || "", tasks: existingTasks };
       });
     });
     for (const tab of document.querySelectorAll("[data-tab]")) tab.addEventListener("click", () => {
@@ -582,8 +1131,21 @@ const starter = JSON.stringify(template, null, 2);
       }
     } catch { autosaveStatus.textContent = "Saved draft unavailable"; draftMessage.textContent = "A saved draft could not be read; the starter dossier remains loaded."; }
     renderResearchWorkspace();
+    try {
+      const initialDossier = parseDossier();
+      renderEvidenceTraceability(initialDossier);
+      renderRelationshipMap(initialDossier);
+    } catch { /* The validation panel reports malformed JSON when requested. */ }
     editor.addEventListener("input", scheduleAutosave);
 
+    for (const control of document.querySelectorAll("#chronology-search, #chronology-from, #chronology-to, #chronology-precision")) {
+      control.addEventListener(control.type === "search" ? "input" : "change", () => {
+        try { renderChronologyTimeline(parseDossier()); } catch { /* Validation reports malformed JSON separately. */ }
+      });
+    }
+    document.querySelector("#relationship-map-search").addEventListener("input", () => {
+      try { renderRelationshipMap(parseDossier()); } catch { /* Validation reports malformed JSON separately. */ }
+    });
     document.querySelector("#validate-json").addEventListener("click", validate);
     let validationTimer;
     editor.addEventListener("input", () => {
@@ -624,6 +1186,8 @@ const starter = JSON.stringify(template, null, 2);
       appendText(readiness, "strong", "Publication readiness");
       appendText(readiness, "p", "Not assessed. Validation is not editorial approval.");
       renderRecords({});
+      renderEvidenceTraceability({});
+      renderRelationshipMap({});
       renderDiagnostics([]);
       scheduleAutosave();
       renderResearchWorkspace();
@@ -638,6 +1202,12 @@ const starter = JSON.stringify(template, null, 2);
         summary.textContent = "File loaded locally. Validate the dossier to inspect its structure.";
         scheduleAutosave();
         renderResearchWorkspace();
+        try {
+          const importedDossier = parseDossier();
+          renderRecords(importedDossier);
+          renderEvidenceTraceability(importedDossier);
+          renderRelationshipMap(importedDossier);
+        } catch { /* The user can run validation to inspect the import error. */ }
       }
     });
   </script>

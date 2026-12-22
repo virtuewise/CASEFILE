@@ -1,4 +1,4 @@
-@import url("./tokens.css");
+@import "./starwind.css";
 
 :root { --cf-content-width: 76rem; }
 html { scroll-behavior: smooth; }

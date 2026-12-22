@@ -230,3 +230,27 @@ test("uses explicit per-source feed limits without removing the global hard cap"
     enrich: false,
   }), /maxFeedBytes/);
 });
+
+test("supports bounded per-source network timeouts", async () => {
+  let calls = 0;
+  let signal;
+  const result = await collectIntelligence({
+    sources: [{ ...source, timeoutMs: 30_000 }],
+    fetchImpl: async (_url, options) => {
+      calls += 1;
+      signal = options.signal;
+      return response(feed);
+    },
+    enrich: false,
+  });
+  assert.equal(calls, 1);
+  assert.ok(signal instanceof AbortSignal);
+  assert.equal(result.summary.sourcesSucceeded, 1);
+
+  await assert.rejects(collectIntelligence({
+    sources: [{ ...source, timeoutMs: 120_001 }],
+    fetchImpl: async () => { calls += 1; return response(feed); },
+    enrich: false,
+  }), /timeoutMs/);
+  assert.equal(calls, 1);
+});

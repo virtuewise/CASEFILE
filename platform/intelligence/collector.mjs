@@ -362,6 +362,10 @@ function validateCollectorOptions({ sources, maxArticles, timeoutMs, now }) {
       || source.maxFeedBytes < MAX_FEED_BYTES || source.maxFeedBytes > MAX_SOURCE_FEED_BYTES)) {
       throw new RangeError(`Source ${source.id} maxFeedBytes must be between ${MAX_FEED_BYTES} and ${MAX_SOURCE_FEED_BYTES}`);
     }
+    if (source.timeoutMs !== undefined && (!Number.isInteger(source.timeoutMs)
+      || source.timeoutMs < 100 || source.timeoutMs > 120_000)) {
+      throw new RangeError(`Source ${source.id} timeoutMs must be between 100 and 120000`);
+    }
   }
   const timestamp = now();
   if (!(timestamp instanceof Date) || !Number.isFinite(timestamp.getTime())) {
@@ -387,7 +391,7 @@ export async function collectIntelligence({
   for (const source of sources) {
     try {
       const result = await safeFetch(source.url, {
-        allowedHosts, fetchImpl, timeoutMs, maxBytes: source.maxFeedBytes ?? MAX_FEED_BYTES,
+        allowedHosts, fetchImpl, timeoutMs: source.timeoutMs ?? timeoutMs, maxBytes: source.maxFeedBytes ?? MAX_FEED_BYTES,
       });
       const contentType = (result.response.headers.get("content-type") ?? "").toLowerCase();
       let items;

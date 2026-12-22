@@ -29,7 +29,7 @@ Chronology dates retain their stored value and precision label. The disclosure e
 
 ## Interactive chronology
 
-The range control highlights and scrolls to a selected event. It does not filter or remove other events. The ordered list remains the complete accessible alternative, including when JavaScript is unavailable.
+The Starwind Slider supports pointer and keyboard navigation, highlights and scrolls to the selected event, and never filters or removes other events. The ordered list remains the complete accessible alternative, including when JavaScript is unavailable.
 
 ## Search
 

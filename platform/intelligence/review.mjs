@@ -39,7 +39,16 @@ function validateItem(item) {
     || !["public-feed", "public-json-catalogue"].includes(item.provenance.method)) {
     throw new TypeError("Intelligence review item provenance is missing or unsupported");
   }
-  requireText(item.provenance.feedUrl, "item.provenance.feedUrl", 4_096);
+  const feedUrl = requireText(item.provenance.feedUrl, "item.provenance.feedUrl", 4_096);
+  let parsedFeedUrl;
+  try {
+    parsedFeedUrl = new URL(feedUrl);
+  } catch {
+    throw new TypeError("Intelligence review feed URL is invalid");
+  }
+  if (parsedFeedUrl.protocol !== "https:" || parsedFeedUrl.username || parsedFeedUrl.password) {
+    throw new TypeError("Intelligence review feed URL must be credential-free HTTPS");
+  }
   requireText(item.provenance.publisher, "item.provenance.publisher", 500);
   if (!["unverified", "documented"].includes(item.assessment)) {
     throw new TypeError("Intelligence review item assessment is unsupported");
@@ -57,6 +66,7 @@ export function createIntelligenceReviewQueue(snapshot) {
     || !Array.isArray(snapshot.sources)) {
     throw new TypeError("A version 1 intelligence snapshot is required");
   }
+  requireIsoDate(snapshot.generatedAt, "snapshot.generatedAt");
   const sourceIds = new Set(snapshot.sources.map((source) => source.sourceId));
   const itemIds = new Set();
   const entries = snapshot.items.map((item) => {
@@ -153,7 +163,9 @@ export function validateIntelligenceReviewQueue(queue) {
   if (!queue || queue.schemaVersion !== 1 || !Array.isArray(queue.entries)) {
     throw new TypeError("Invalid intelligence review queue");
   }
+  requireIsoDate(queue.generatedAt, "queue.generatedAt");
   const ids = new Set();
+  const decisionIds = new Set();
   for (const entry of queue.entries) {
     requireText(entry.itemId, "entry.itemId", 8_192);
     validateItem(entry.item);
@@ -169,14 +181,49 @@ export function validateIntelligenceReviewQueue(queue) {
     if (entry.status !== "pending" && entry.decisions.length !== 1) {
       throw new TypeError("Terminal review entries require exactly one decision");
     }
-    if (entry.status !== "pending" && entry.decisions[0].status !== entry.status) {
-      throw new TypeError("Review decision status does not match its queue entry");
+    if (entry.status === "pending" && Object.hasOwn(entry, "leadProposal")) {
+      throw new TypeError("Pending review entries cannot contain a lead proposal");
     }
-    if (entry.status === "accepted" && (!entry.leadProposal
-      || entry.leadProposal.assessment !== "unverified"
-      || entry.leadProposal.sourceItemId !== entry.itemId
-      || entry.leadProposal.provenance.method !== entry.item.provenance.method)) {
-      throw new TypeError("Accepted lead proposal must preserve provenance and remain unverified");
+    if (entry.status === "pending") continue;
+    const record = entry.decisions[0];
+    const expected = {
+      "accept-as-lead": "accepted",
+      dismiss: "dismissed",
+      "mark-duplicate": "duplicate",
+    };
+    if (!record || !DECISIONS.has(record.decision)
+      || expected[record.decision] !== entry.status || record.status !== entry.status
+      || record.itemId !== entry.itemId || decisionIds.has(record.id)) {
+      throw new TypeError("Review decision record is invalid or inconsistent");
+    }
+    requireText(record.id, "decision.id", 8_500);
+    requireText(record.analystId, "decision.analystId", 256);
+    requireText(record.rationale, "decision.rationale", 4_000);
+    requireIsoDate(record.decidedAt, "decision.decidedAt");
+    decisionIds.add(record.id);
+    if (record.decision === "mark-duplicate") {
+      if (typeof record.duplicateOf !== "string" || record.duplicateOf === entry.itemId
+        || !queue.entries.some((candidate) => candidate.itemId === record.duplicateOf)) {
+        throw new TypeError("Duplicate decision target is invalid");
+      }
+    } else if (Object.hasOwn(record, "duplicateOf")) {
+      throw new TypeError("Only duplicate decisions may include duplicateOf");
+    }
+    if (entry.status === "accepted") {
+      const proposal = entry.leadProposal;
+      if (!proposal || proposal.kind !== "intelligence-lead"
+        || proposal.assessment !== "unverified"
+        || proposal.sourceItemId !== entry.itemId
+        || proposal.sourceId !== entry.item.sourceId
+        || proposal.title !== entry.item.title || proposal.sourceUrl !== entry.item.url
+        || proposal.sourceAssessment !== entry.item.assessment
+        || proposal.reviewedBy !== record.analystId || proposal.reviewedAt !== record.decidedAt
+        || JSON.stringify(proposal.tags) !== JSON.stringify(entry.item.tags)
+        || JSON.stringify(proposal.provenance) !== JSON.stringify(entry.item.provenance)) {
+        throw new TypeError("Accepted lead proposal must preserve provenance and remain unverified");
+      }
+    } else if (Object.hasOwn(entry, "leadProposal")) {
+      throw new TypeError("Only accepted review entries may contain a lead proposal");
     }
   }
   return queue;

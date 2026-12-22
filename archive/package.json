@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "validate": "node scripts/validate-investigation.mjs",
     "validate:release": "node scripts/validate-investigation.mjs --strict-publication",
-    "validate:publication": "node scripts/validate-publication.mjs src/data/investigations",
+    "validate:publication": "node scripts/validate-publication.mjs src/data/investigations && node scripts/validate-intelligence-publication.mjs",
     "test": "node --test",
     "compare": "node scripts/compare-investigations.mjs",
     "export": "node scripts/export-investigation.mjs",

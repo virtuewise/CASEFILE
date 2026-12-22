@@ -88,6 +88,24 @@ jobs:
       - name: Test public intelligence collector
         run: node --test platform/intelligence/*.test.mjs
 
+  ai-safety:
+    name: AI safety policy tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify pinned Node.js
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Test AI safety policy decisions
+        run: node --test platform/ai-safety/*.test.mjs
+
   contracts:
     name: Shared platform contract tests
     runs-on: ubuntu-latest
@@ -194,6 +212,7 @@ jobs:
       - contracts
       - validator
       - archive
+      - ai-safety
     runs-on: ubuntu-latest
     steps:
       - name: Require every CI domain to pass
@@ -205,9 +224,10 @@ jobs:
           CONTRACTS_RESULT: ${{ needs.contracts.result }}
           VALIDATOR_RESULT: ${{ needs.validator.result }}
           ARCHIVE_RESULT: ${{ needs.archive.result }}
+          AI_SAFETY_RESULT: ${{ needs.ai-safety.result }}
         run: |
           set -euo pipefail
-          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT"; do
+          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT" "$AI_SAFETY_RESULT"; do
             if [ "$result" != "success" ]; then
               printf 'A required CI domain did not pass: %s\\n' "$result" >&2
               exit 1

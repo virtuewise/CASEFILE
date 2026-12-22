@@ -6,7 +6,9 @@ CASEFILE's public-source collector periodically gathers new items from a reviewe
 
 The initial source set includes CISA cybersecurity advisories, UK NCSC reports, Australian Cyber Security Centre alerts, BleepingComputer, Krebs on Security, The Record, and Sophos News. Source definitions, publisher, jurisdiction, authority class, feed URL, and topic tags are maintained in sources.mjs.
 
-The collector supports RSS/Atom and JSON catalogues. Feed entries are deduplicated by normalized URL, including removal of common tracking parameters. They retain publisher, source URL, collection timestamp, valid publication timestamps, and provenance. Invalid dates and malformed catalogue entries do not discard otherwise valid records. Article metadata enrichment is limited to configured source hosts, applies robots.txt rules, and does not follow links from article pages.
+The collector supports RSS/Atom and JSON catalogues. Feed entries are deduplicated by normalized URL, including removal of common tracking parameters. They retain publisher, source URL, collection timestamp, valid publication timestamps, and provenance.
+
+Invalid dates and malformed catalogue entries do not discard otherwise valid records. Article metadata enrichment is limited to configured source hosts, applies robots.txt rules, and does not follow links from article pages.
 
 Source definitions and options are validated before network access. Fetches have explicit timeouts and streamed byte limits; redirects and IP-literal destinations are rejected. The parser bounds records per source and metadata fetches per run.
 
@@ -27,7 +29,9 @@ Source definitions and options are validated before network access. Fetches have
 
 The JSON snapshot contains schemaVersion and generatedAt, a run summary, per-source status and health telemetry (HTTP status, request duration, and response size), an items array, bounded correlation analysis metadata, and review suggestions. Each item retains a stable source-scoped ID, title, URL, publisher, jurisdiction, publication time, summary, topic tags, assessment, and provenance.
 
-Cross-source correlation is deliberately conservative and deterministic. It proposes review candidates only when records from different sources share multiple meaningful title terms, a topic tag, and compatible publication dates. Similarity scores are retrieval aids, not probabilities. Every candidate remains unverified, explicitly requires human review, and never establishes actor identity or attribution. At most 500 of the newest collected records are considered per run; omitted records remain in the collection snapshot.
+Cross-source correlation is deliberately conservative and deterministic. It proposes review candidates only when records from different sources share multiple meaningful title terms, a topic tag, and compatible publication dates.
+
+Similarity scores are retrieval aids, not probabilities. Every candidate remains unverified, explicitly requires human review, and never establishes actor identity or attribution. At most 500 of the newest collected records are considered per run; omitted records remain in the collection snapshot.
 
 Public reporting leads are labelled unverified. A catalogue entry may be labelled documented to describe the catalogue's published record, not a claim of criminal guilt. Optional crawl metadata records whether article enrichment succeeded or was skipped.
 

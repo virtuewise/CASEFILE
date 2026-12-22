@@ -170,3 +170,14 @@ test("membership revocation protects owners, peers and the acting user's own mem
     actor, membership: owner, workspaceId: workspaceA, targetMembership: { ...target, userId: actor.userId },
   }).reason, "self_revocation_denied");
 });
+
+test("editorial decisions are reserved for the reviewer role, not research or workspace administrators", () => {
+  for (const role of ["owner", "administrator", "investigator", "editor", "reader"]) {
+    assert.equal(authorizeWorkspaceAction({
+      actor, membership: membership({ role }), workspaceId: workspaceA, action: "review.decide",
+    }).allowed, false, role);
+  }
+  assert.equal(authorizeWorkspaceAction({
+    actor, membership: membership({ role: "reviewer" }), workspaceId: workspaceA, action: "review.decide",
+  }).allowed, true);
+});

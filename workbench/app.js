@@ -19,7 +19,7 @@ function showView(name) {
   const label = navButtons.find((button) => button.dataset.view === name)?.textContent.trim()
     || (name === "overview" ? "Overview" : name);
   breadcrumb.textContent = label;
-  window.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo(0, 0);
 }
 
 navButtons.forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));

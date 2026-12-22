@@ -30,6 +30,41 @@ function validateObservation(observation, sourceIds) {
   }
 }
 
+export function validateSourceHealthHistory(history) {
+  if (!history || history.schemaVersion !== 1 || !Array.isArray(history.observations)) {
+    throw new TypeError("Source health history is invalid");
+  }
+  requireIsoDate(history.generatedAt, "generatedAt");
+  const sourceIds = new Set();
+  const counts = new Map();
+  let latestTimestamp = "";
+  for (const observation of history.observations) {
+    if (observation && typeof observation.sourceId === "string" && observation.sourceId.trim()) {
+      sourceIds.add(observation.sourceId);
+      counts.set(observation.sourceId, (counts.get(observation.sourceId) ?? 0) + 1);
+    }
+  }
+  const previousBySource = new Map();
+  for (const observation of history.observations) {
+    validateObservation(observation, sourceIds);
+    const previous = previousBySource.get(observation.sourceId);
+    if (previous && observation.observedAt < previous) {
+      throw new TypeError("Source health observations must be chronologically ordered per source");
+    }
+    previousBySource.set(observation.sourceId, observation.observedAt);
+    if (observation.observedAt > latestTimestamp) latestTimestamp = observation.observedAt;
+  }
+  for (const count of counts.values()) {
+    if (count > MAX_OBSERVATIONS_PER_SOURCE) {
+      throw new TypeError("Source health history exceeds its per-source observation limit");
+    }
+  }
+  if (latestTimestamp && latestTimestamp > history.generatedAt) {
+    throw new TypeError("Source health history generatedAt precedes its observations");
+  }
+  return history;
+}
+
 export function createSourceHealthHistory(snapshot) {
   validateIntelligenceSnapshot(snapshot);
   const sourceIds = new Set(snapshot.sources.map((source) => source.sourceId));
@@ -57,10 +92,7 @@ export function createSourceHealthHistory(snapshot) {
 export function appendSourceHealthRun(previous, snapshot) {
   const next = createSourceHealthHistory(snapshot);
   if (previous === null || previous === undefined) return next;
-  if (!previous || previous.schemaVersion !== 1 || !Array.isArray(previous.observations)) {
-    throw new TypeError("Previous source health history is invalid");
-  }
-  requireIsoDate(previous.generatedAt, "previous.generatedAt");
+  validateSourceHealthHistory(previous);
   const knownIds = new Set([
     ...previous.observations.map((observation) => observation.sourceId),
     ...next.observations.map((observation) => observation.sourceId),
@@ -89,9 +121,7 @@ export function appendSourceHealthRun(previous, snapshot) {
 }
 
 export function summarizeSourceHealth(history) {
-  if (!history || history.schemaVersion !== 1 || !Array.isArray(history.observations)) {
-    throw new TypeError("Source health history is invalid");
-  }
+  validateSourceHealthHistory(history);
   const grouped = new Map();
   for (const observation of history.observations) {
     const list = grouped.get(observation.sourceId) ?? [];

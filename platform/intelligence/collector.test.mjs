@@ -29,6 +29,17 @@ test("collects public feed items with provenance and cautious labels", async () 
   assert.equal(result.items[0].url, "https://feed.example.test/story/1");
 });
 
+test("decodes XML entities once without recursively unescaping nested content", async () => {
+  const entityFeed = `<rss><channel><item><title>Fish &amp; Chips &amp;lt;literal&amp;gt;</title><link>https://feed.example.test/entity</link><description>Copyright &#169; &apos;quoted&apos;</description></item></channel></rss>`;
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => response(entityFeed),
+    enrich: false,
+  });
+  assert.equal(result.items[0].title, "Fish & Chips &lt;literal&gt;");
+  assert.equal(result.items[0].summary, "Copyright © 'quoted'");
+});
+
 test("rejects redirects rather than following an untrusted destination", async () => {
   const result = await collectIntelligence({
     sources: [source],
@@ -67,8 +78,11 @@ test("enriches only robots-permitted article pages from configured source hosts"
   });
   assert.equal(result.items[0].crawl.status, "metadata-enriched");
   assert.equal(result.items[0].title, "Ransomware case report");
-  assert.ok(calls.includes("https://feed.example.test/robots.txt"));
-  assert.ok(calls.includes("https://feed.example.test/story/1"));
+  assert.deepEqual(calls, [
+    source.url,
+    new URL("/robots.txt", source.url).href,
+    new URL("/story/1", source.url).href,
+  ]);
 });
 
 test("does not fetch article pages disallowed by robots.txt", async () => {
@@ -83,7 +97,10 @@ test("does not fetch article pages disallowed by robots.txt", async () => {
     enrich: true,
   });
   assert.equal(result.items[0].crawl.status, "skipped-robots-policy");
-  assert.equal(calls.some((url) => url.endsWith("/story/1")), false);
+  assert.deepEqual(calls, [
+    source.url,
+    new URL("/robots.txt", source.url).href,
+  ]);
 });
 
 test("normalizes the CISA KEV JSON catalogue as documented vulnerability records", async () => {

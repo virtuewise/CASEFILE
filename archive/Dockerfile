@@ -1,11 +1,16 @@
 FROM node:26.15.1-bookworm-slim AS build
 
-WORKDIR /app
+WORKDIR /workspace
 
-COPY archive/package.json archive/package-lock.json ./
+COPY archive/package.json archive/package-lock.json ./archive/
+WORKDIR /workspace/archive
 RUN npm ci --no-audit --no-fund
 
-COPY archive/ ./
+WORKDIR /workspace
+COPY archive/ ./archive/
+COPY packages/ ./packages/
+
+WORKDIR /workspace/archive
 RUN npm run validate:publication
 RUN npm test
 RUN npm run build
@@ -13,7 +18,7 @@ RUN npm run build
 FROM nginx:1.29-alpine
 
 COPY archive/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --chown=101:101 --from=build /app/dist/ /usr/share/nginx/html/
+COPY --chown=101:101 --from=build /workspace/archive/dist/ /usr/share/nginx/html/
 
 RUN chown -R 101:101 /var/cache/nginx /var/run /var/log/nginx /usr/share/nginx/html
 

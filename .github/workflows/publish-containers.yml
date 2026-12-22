@@ -27,6 +27,7 @@ jobs:
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          package-manager-cache: false
         with:
           node-version-file: .nvmrc
 
@@ -128,10 +129,9 @@ jobs:
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          package-manager-cache: false
         with:
           node-version-file: .nvmrc
-          cache: npm
-          cache-dependency-path: archive/package-lock.json
 
       - name: Validate and test archive
         working-directory: archive

@@ -98,3 +98,17 @@ The handoff is deliberately review-gated:
 5. A separate human editorial review and the archive's strict publication validator must approve a dossier before it can enter the public site.
 
 A lead acceptance is not a finding that the reported activity occurred. The compiler never upgrades an allegation to verified, never identifies a suspect from a keyword match, and never sets a dossier to `Approved` or `Published`. Pending, dismissed, and duplicate items are not compiled. Drafts must remain in private storage; do not commit unreviewed intelligence dossiers to this public repository.
+
+### Generating private dossier drafts
+
+The scheduled collector now writes both the validated source snapshot and a pending analyst-review queue into the short-lived workflow artifact. The queue is a starting point for review; it is not a durable inbox.
+
+After an authorized analyst has made and persisted an `accept-as-lead` decision in a trusted review system, the queue can be compiled into private staging:
+
+```sh
+node platform/intelligence/compile-dossiers.mjs \
+  --in=/secure/input/review-queue.json \
+  --out=/secure/private/casefile-dossier-drafts
+```
+
+The command refuses to write drafts under `archive/`, creates restrictive directory/file permissions where supported, and never edits public archive content. Pending, dismissed, and duplicate items produce no dossier. The current workflow does not provide a secure persistent analyst review service or carry decisions between scheduled runs; that requires a production private storage adapter and authenticated workbench integration.

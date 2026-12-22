@@ -77,7 +77,7 @@ const statusClassFor = (status: string) => {
         </Tabs.List>
         <Tabs.Panel value="supporting" class="claim-inspector-panel">
           {supporting.length ? supporting.map((record) => <section class="inspector-evidence">
-            <div class="inspector-evidence-heading"><strong>{record!.id}</strong><span class="cf-label">{record!.status}</span></div>
+            <div class="inspector-evidence-heading"><strong>{record!.id}</strong><span class={`cf-label ${statusClassFor(record!.status)}`}>{record!.status}</span></div>
             <p>{record!.description}</p>
             <p><strong>Recorded support:</strong> {record!.supports}</p>
             <p class="small-note">Source: {sourceFor(record!.sourceId)?.title ?? record!.sourceId} · Confidence: {record!.confidence ?? "Not assessed"}</p>

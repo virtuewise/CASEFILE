@@ -41,7 +41,7 @@ test("returns cross-source review candidates without asserting attribution", asy
   const secondFeed = '<rss><channel><item><title>Regional hospital network targeted by ransomware gang</title><link>https://second.example.test/two</link><pubDate>Tue, 22 Dec 2026 11:00:00 GMT</pubDate></item></channel></rss>';
   const result = await collectIntelligence({
     sources: [source, secondSource],
-    fetchImpl: async (url) => response(url.includes("second.example") ? secondFeed : firstFeed),
+    fetchImpl: async (url) => response(new URL(url).hostname === "second.example.test" ? secondFeed : firstFeed),
     enrich: false,
   });
   assert.equal(result.correlationSuggestions.length, 1);

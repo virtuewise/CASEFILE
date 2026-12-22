@@ -90,6 +90,9 @@ export function createResearchRepository({ adapter } = {}) {
         updatedBy: scope.actorId,
       };
       assertResearchRecord(candidate);
+      if (candidate.type === "investigation" && candidate.investigationId !== candidate.id) {
+        throw fail("INVALID_INVESTIGATION_SCOPE", "An investigation record must use its own ID as investigationId");
+      }
       if (candidate.type !== "investigation") validateId(candidate.investigationId, "investigationId");
       const saved = await adapter.insert({
         workspaceId: scope.workspaceId,

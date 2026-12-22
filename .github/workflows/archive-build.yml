@@ -63,3 +63,5 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: "1"
           ASTRO_SITE: https://virtuewise.github.io
           ASTRO_BASE: /CASEFILE
+      - name: Validate generated archive links and accessibility structure
+        run: npm run validate:build

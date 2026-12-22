@@ -65,6 +65,7 @@ test("uses explicit repository allowlist and rejects invalid configuration befor
   await assert.rejects(collectGitHubPublicIntelligence({ repositories: ["https://github.com/a/b"], fetchImpl }), /allowlist/);
   await assert.rejects(collectGitHubPublicIntelligence({ repositories: ["a/b", "a/b"], fetchImpl }), /unique/);
   await assert.rejects(collectGitHubPublicIntelligence({ maxAdvisories: 101, fetchImpl }), /maxAdvisories/);
+  await assert.rejects(collectGitHubPublicIntelligence({ repositories: Array.from({ length: 21 }, (_, index) => `owner/project${index}`), fetchImpl }), /20 targets/);
   assert.equal(calls, 0);
 });
 
@@ -109,4 +110,19 @@ test("does not include repository owners, contributors, users or raw release bod
   assert.equal(serialized.includes("individual-developer"), false);
   assert.equal(serialized.includes('"author"'), false);
   assert.equal(serialized.includes("A long release description"), false);
+});
+
+test("disables release requests when release page size is zero", async () => {
+  const calls = [];
+  const result = await collectGitHubPublicIntelligence({
+    repositories: ["example/project"],
+    maxReleasesPerRepository: 0,
+    fetchImpl: async (url) => {
+      calls.push(url);
+      return jsonResponse([]);
+    },
+  });
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes("/advisories?"));
+  assert.equal(result.summary.releasesCollected, 0);
 });

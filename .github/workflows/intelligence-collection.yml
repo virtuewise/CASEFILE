@@ -29,13 +29,18 @@ jobs:
       - name: Verify pinned Node.js
         run: test "$(node --version)" = "v$(cat .nvmrc)"
 
-      - name: Collect public-source intelligence
-        run: node platform/intelligence/collect.mjs --out="$RUNNER_TEMP/casefile-public-intelligence.json"
+      - name: Collect public-source intelligence and create pending review queue
+        run: |
+          node platform/intelligence/collect.mjs \
+            --out="$RUNNER_TEMP/casefile-public-intelligence.json" \
+            --review-out="$RUNNER_TEMP/casefile-intelligence-review-queue.json"
 
-      - name: Upload review-only intake snapshot
+      - name: Upload review-only intake snapshot and pending queue
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: casefile-public-intelligence-${{ github.run_id }}
-          path: ${{ runner.temp }}/casefile-public-intelligence.json
+          path: |
+            ${{ runner.temp }}/casefile-public-intelligence.json
+            ${{ runner.temp }}/casefile-intelligence-review-queue.json
           if-no-files-found: error
           retention-days: 7

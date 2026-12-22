@@ -1,0 +1,43 @@
+name: CASEFILE intelligence performance
+
+on:
+  pull_request:
+    paths:
+      - "platform/intelligence/correlation.mjs"
+      - "platform/intelligence/correlation.test.mjs"
+      - "platform/intelligence/correlation.bench.mjs"
+      - ".github/workflows/intelligence-performance.yml"
+      - ".nvmrc"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: casefile-intelligence-performance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  correlation:
+    name: Correlation accuracy and performance budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify Node.js version
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Run correlation regression tests
+        run: node --test platform/intelligence/correlation.test.mjs
+
+      - name: Run bounded worst-case correlation benchmark
+        run: node --expose-gc platform/intelligence/correlation.bench.mjs

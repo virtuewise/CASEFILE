@@ -1,0 +1,107 @@
+---
+import { Dialog } from "@starwind-ui/astro/dialog";
+import { Tabs } from "@starwind-ui/astro/tabs";
+
+interface EvidenceRecord {
+  id: string;
+  description: string;
+  supports: string;
+  status: string;
+  confidence?: string;
+  notes?: string;
+  sourceId: string;
+}
+interface SourceRecord {
+  id: string;
+  title: string;
+  provenance: string;
+  limitations?: string;
+}
+interface ClaimRecord {
+  id: string;
+  text: string;
+  status: string;
+  type: string;
+  publicationWording: string;
+  supportingEvidence: string[];
+  contradictingEvidence?: string[];
+  limitingEvidence?: string;
+}
+interface Props {
+  claim: ClaimRecord;
+  evidence: EvidenceRecord[];
+  sources: SourceRecord[];
+}
+const { claim, evidence, sources } = Astro.props;
+const supporting = (claim.supportingEvidence ?? []).map((id) => evidence.find((record) => record.id === id)).filter(Boolean);
+const contradicting = (claim.contradictingEvidence ?? []).map((id) => evidence.find((record) => record.id === id)).filter(Boolean);
+const sourceFor = (id: string) => sources.find((source) => source.id === id);
+const statusClassFor = (status: string) => {
+  const key = status.toLowerCase().replace(/[^a-z]+/g, "-").replace(/^-|-$/g, "");
+  return ["verified", "documented", "reported", "alleged", "disputed", "unverified", "unknown", "inference"].includes(key)
+    ? `cf-label--${key}`
+    : "cf-label--unknown";
+};
+---
+<article class="claim-entry claim-inspector" id={claim.id}>
+  <div class="claim-inspector-heading">
+    <div>
+      <span class="cf-id">{claim.id}</span>
+      <h3>{claim.text}</h3>
+    </div>
+    <span class={`cf-label ${statusClassFor(claim.status)}`}>{claim.status}</span>
+  </div>
+  <p class="small-note">{claim.type}</p>
+  <p><strong>Publication wording:</strong> {claim.publicationWording}</p>
+  <div class="claim-inspector-summary">
+    <span><strong>{supporting.length}</strong> supporting records</span>
+    <span><strong>{contradicting.length}</strong> counter-evidence records</span>
+  </div>
+  <Dialog.Root>
+    <Dialog.Trigger class="button-like claim-inspector-trigger">Inspect claim evidence</Dialog.Trigger>
+    <Dialog.Backdrop class="claim-inspector-backdrop" />
+    <Dialog.Popup class="claim-inspector-dialog">
+      <div class="claim-inspector-dialog-heading">
+        <div>
+          <span class="eyebrow">Evidence traceability / {claim.id}</span>
+          <Dialog.Title>{claim.text}</Dialog.Title>
+          <Dialog.Description>Inspect the records linked to this claim. Links describe the dossier author's assessment; they do not independently establish truth.</Dialog.Description>
+        </div>
+        <Dialog.Close class="button-like">Close</Dialog.Close>
+      </div>
+      <Tabs.Root defaultValue="supporting">
+        <Tabs.List aria-label="Claim evidence categories" class="claim-inspector-tabs">
+          <Tabs.Tab value="supporting">Supporting ({supporting.length})</Tabs.Tab>
+          <Tabs.Tab value="counter">Counter-evidence ({contradicting.length})</Tabs.Tab>
+          <Tabs.Tab value="limitations">Limitations</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="supporting" class="claim-inspector-panel">
+          {supporting.length ? supporting.map((record) => <section class="inspector-evidence">
+            <div class="inspector-evidence-heading"><strong>{record!.id}</strong><span class={`cf-label ${statusClassFor(record!.status)}`}>{record!.status}</span></div>
+            <p>{record!.description}</p>
+            <p><strong>Recorded support:</strong> {record!.supports}</p>
+            <p class="small-note">Source: {sourceFor(record!.sourceId)?.title ?? record!.sourceId} · Confidence: {record!.confidence ?? "Not assessed"}</p>
+            <p class="small-note">Provenance: {sourceFor(record!.sourceId)?.provenance ?? "Not recorded"}</p>
+            {sourceFor(record!.sourceId)?.limitations && <p class="small-note">Source limitations: {sourceFor(record!.sourceId)?.limitations}</p>}
+            {record!.notes && <p class="small-note">Evidence limitations: {record!.notes}</p>}
+          </section>) : <p class="empty-state">No supporting evidence is linked to this claim.</p>}
+        </Tabs.Panel>
+        <Tabs.Panel value="counter" class="claim-inspector-panel">
+          {contradicting.length ? contradicting.map((record) => <section class="inspector-evidence inspector-counter">
+            <div class="inspector-evidence-heading"><strong>{record!.id}</strong><span class={`cf-label ${statusClassFor(record!.status)}`}>{record!.status}</span></div>
+            <p>{record!.description}</p>
+            <p><strong>Recorded relevance:</strong> {record!.supports}</p>
+            <p class="small-note">Source: {sourceFor(record!.sourceId)?.title ?? record!.sourceId}</p>
+            <p class="small-note">Provenance: {sourceFor(record!.sourceId)?.provenance ?? "Not recorded"}</p>
+            {sourceFor(record!.sourceId)?.limitations && <p class="small-note">Source limitations: {sourceFor(record!.sourceId)?.limitations}</p>}
+            {record!.notes && <p class="small-note">Evidence limitations: {record!.notes}</p>}
+          </section>) : <p class="empty-state">No counter-evidence is linked. This must not be interpreted as proof that no contradictory material exists.</p>}
+        </Tabs.Panel>
+        <Tabs.Panel value="limitations" class="claim-inspector-panel">
+          <p>{claim.limitingEvidence || "No additional limiting evidence is recorded for this claim."}</p>
+          <p class="small-note">A missing limitation entry is not an affirmative finding. Review the source register and the complete investigation scope.</p>
+        </Tabs.Panel>
+      </Tabs.Root>
+    </Dialog.Popup>
+  </Dialog.Root>
+</article>

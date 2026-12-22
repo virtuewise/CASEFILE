@@ -1,0 +1,125 @@
+/* Obsidian Record is reserved for the dense local research workbench. */
+[data-theme="obsidian"].editor-workspace,
+[data-theme="obsidian"].research-workspace {
+  padding: 1rem;
+  border: 1px solid var(--cf-rule);
+  background: var(--cf-paper);
+  color: var(--cf-ink);
+}
+[data-theme="obsidian"].research-workspace {
+  border-top: 2px solid var(--cf-accent);
+}
+[data-theme="obsidian"] .diagnostics-pane,
+[data-theme="obsidian"] .readiness-panel,
+[data-theme="obsidian"] .diagnostic-counts div,
+[data-theme="obsidian"] .diagnostic-item,
+[data-theme="obsidian"] .record-reference,
+[data-theme="obsidian"] .record-form,
+[data-theme="obsidian"] .register-item,
+[data-theme="obsidian"] .revision-history,
+[data-theme="obsidian"] .traceability-card,
+[data-theme="obsidian"] .traceability-evidence,
+[data-theme="obsidian"] .relationship-map-canvas,
+[data-theme="obsidian"] .chronology-view,
+[data-theme="obsidian"] .chronology-list-item,
+[data-theme="obsidian"] .review-task-card,
+[data-theme="obsidian"] .review-task-summary {
+  border-color: var(--cf-rule);
+  background: var(--cf-paper-raised);
+  color: var(--cf-ink);
+}
+[data-theme="obsidian"] .field input,
+[data-theme="obsidian"] .field select,
+[data-theme="obsidian"] .field textarea,
+[data-theme="obsidian"] .record-form input,
+[data-theme="obsidian"] .record-form select,
+[data-theme="obsidian"] .record-form textarea,
+[data-theme="obsidian"] .revision-history select,
+[data-theme="obsidian"] .traceability-filters input,
+[data-theme="obsidian"] .traceability-filters select,
+[data-theme="obsidian"] .relationship-map-search input,
+[data-theme="obsidian"] .chronology-filters input,
+[data-theme="obsidian"] .chronology-filters select {
+  border-color: var(--cf-rule-strong);
+  background: var(--cf-paper-muted);
+  color: var(--cf-ink);
+}
+[data-theme="obsidian"] .research-tabs {
+  border-color: var(--cf-rule);
+}
+[data-theme="obsidian"] .research-tabs button {
+  border-color: var(--cf-rule);
+  background: var(--cf-paper-muted);
+  color: var(--cf-ink);
+}
+[data-theme="obsidian"] .research-tabs button[aria-selected="true"] {
+  background: var(--cf-ink);
+  color: var(--cf-paper);
+}
+[data-theme="obsidian"] .record-form button,
+[data-theme="obsidian"] .editor-actions button,
+[data-theme="obsidian"] .editor-actions .button-like {
+  border-color: var(--cf-rule-strong);
+  background: var(--cf-ink);
+  color: var(--cf-paper);
+}
+[data-theme="obsidian"] .record-form button:hover,
+[data-theme="obsidian"] .editor-actions button:hover,
+[data-theme="obsidian"] .editor-actions .button-like:hover {
+  border-color: var(--cf-accent);
+  background: var(--cf-accent);
+  color: var(--cf-paper);
+}
+[data-theme="obsidian"] .diagnostics-summary,
+[data-theme="obsidian"] .diagnostic-counts span,
+[data-theme="obsidian"] .diagnostic-group h3 span,
+[data-theme="obsidian"] .diagnostic-code,
+[data-theme="obsidian"] .diagnostic-remediation,
+[data-theme="obsidian"] .diagnostic-empty,
+[data-theme="obsidian"] .record-reference-top,
+[data-theme="obsidian"] .record-reference p,
+[data-theme="obsidian"] .register-item p,
+[data-theme="obsidian"] .traceability-entry p,
+[data-theme="obsidian"] .traceability-status,
+[data-theme="obsidian"] .chronology-list-item p,
+[data-theme="obsidian"] .chronology-date-text,
+[data-theme="obsidian"] .review-task-summary,
+[data-theme="obsidian"] .small-note {
+  color: var(--cf-ink-muted);
+}
+[data-theme="obsidian"] .traceability-summary {
+  border-left-color: var(--cf-accent);
+  background: var(--cf-paper-muted);
+  color: var(--cf-ink);
+}
+[data-theme="obsidian"] .traceability-evidence {
+  background: var(--cf-paper-muted);
+}
+[data-theme="obsidian"] .relationship-map-canvas,
+[data-theme="obsidian"] .chronology-timeline {
+  background: var(--cf-paper-muted);
+}
+[data-theme="obsidian"] .readiness-pill[data-state="error"],
+[data-theme="obsidian"] .readiness-pill[data-state="blocked"] {
+  border-color: var(--cf-evidence-disputed);
+  color: var(--cf-evidence-disputed);
+}
+[data-theme="obsidian"] .readiness-pill[data-state="warning"] {
+  border-color: var(--cf-evidence-reported);
+  color: var(--cf-evidence-reported);
+}
+[data-theme="obsidian"] .readiness-pill[data-state="success"],
+[data-theme="obsidian"] .readiness-pill[data-state="ready"] {
+  border-color: var(--cf-evidence-verified);
+  color: var(--cf-evidence-verified);
+}
+[data-theme="obsidian"] .diagnostic-item[data-severity="error"] {
+  border-left-color: var(--cf-evidence-disputed);
+}
+[data-theme="obsidian"] .diagnostic-item[data-severity="warning"] {
+  border-left-color: var(--cf-evidence-reported);
+}
+[data-theme="obsidian"] .traceability-empty,
+[data-theme="obsidian"] .traceability-missing {
+  color: var(--cf-evidence-reported) !important;
+}

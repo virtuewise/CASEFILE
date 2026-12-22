@@ -57,5 +57,9 @@ jobs:
         run: npm run validate:publication
       - name: Run editorial engine tests
         run: npm test
-      - name: Build static archive
+      - name: Build static archive with GitHub Pages project path
         run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+          ASTRO_SITE: https://virtuewise.github.io
+          ASTRO_BASE: /CASEFILE

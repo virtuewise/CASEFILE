@@ -1,0 +1,299 @@
+/* Claim inspector, precision disclosures, chronology and search. */
+.claim-inspector {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--cf-rule);
+  background: var(--cf-paper-raised);
+}
+.claim-inspector-heading,
+.claim-inspector-dialog-heading,
+.inspector-evidence-heading,
+.archive-heading-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.claim-inspector-heading h3 {
+  margin: 0.35rem 0;
+}
+.claim-inspector-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  margin: 0.8rem 0;
+  color: var(--cf-ink-muted);
+  font: var(--cf-text-xs) var(--cf-font-mono);
+}
+.claim-inspector-trigger,
+.button-like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--cf-ink);
+  border-radius: 0;
+  background: var(--cf-paper-raised);
+  color: var(--cf-ink);
+  cursor: pointer;
+  font: 600 var(--cf-text-sm) var(--cf-font-sans);
+  text-decoration: none;
+}
+.claim-inspector-trigger:hover,
+.button-like:hover {
+  background: var(--cf-ink);
+  color: var(--cf-paper);
+}
+.claim-inspector-backdrop {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  background: rgb(0 0 0 / 58%);
+}
+.claim-inspector-dialog,
+.archive-search-dialog {
+  position: fixed;
+  z-index: 51;
+  inset: 50% auto auto 50%;
+  width: min(48rem, calc(100vw - 2rem));
+  max-height: min(82vh, 52rem);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--cf-rule-strong);
+  border-radius: 0;
+  background: var(--cf-paper);
+  color: var(--cf-ink);
+  box-shadow: none;
+}
+.claim-inspector-dialog-heading {
+  margin-bottom: 1.25rem;
+}
+.claim-inspector-dialog-heading h2 {
+  margin: 0.4rem 0;
+  font-size: var(--cf-text-xl);
+}
+.claim-inspector-dialog-heading p {
+  max-width: 65ch;
+  color: var(--cf-ink-muted);
+}
+.claim-inspector-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--cf-rule);
+}
+.claim-inspector-tabs button {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--cf-rule);
+  border-radius: 0;
+  background: var(--cf-paper-raised);
+  color: var(--cf-ink);
+}
+.claim-inspector-tabs button[aria-selected="true"] {
+  border-color: var(--cf-ink);
+  background: var(--cf-ink);
+  color: var(--cf-paper);
+}
+.claim-inspector-panel {
+  padding-top: 0.8rem;
+}
+.inspector-evidence {
+  margin: 0.75rem 0;
+  padding: 0.9rem;
+  border: 1px solid var(--cf-rule);
+  background: var(--cf-paper-raised);
+}
+.inspector-counter {
+  border-left: 3px solid var(--cf-evidence-disputed);
+}
+.inspector-evidence p {
+  margin: 0.45rem 0;
+}
+.precision-disclosure {
+  display: inline-block;
+  margin: 0.2rem 0;
+  border-bottom: 1px dotted var(--cf-rule-strong);
+}
+.precision-disclosure summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  list-style: none;
+}
+.precision-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.precision-label {
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--cf-rule);
+  color: var(--cf-ink-muted);
+  font: 0.68rem var(--cf-font-mono);
+  text-transform: uppercase;
+}
+.precision-hint {
+  color: var(--cf-accent);
+  font-size: 0.72rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.precision-disclosure p {
+  max-width: 68ch;
+  margin: 0.45rem 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.82rem;
+}
+.chronology-scrubber {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) minmax(12rem, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0.85rem;
+  border: 1px solid var(--cf-rule);
+  background: var(--cf-paper-raised);
+}
+.chronology-slider {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(12rem, 2fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+.chronology-slider [data-sw-slider-label] {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.chronology-slider [data-sw-slider-control] {
+  width: 100%;
+  padding: 0.75rem 0.2rem;
+  cursor: pointer;
+}
+.chronology-slider [data-sw-slider-track] {
+  position: relative;
+  width: 100%;
+  height: 0.25rem;
+  background: var(--cf-rule-strong);
+}
+.chronology-slider [data-sw-slider-indicator] {
+  position: absolute;
+  inset-block: 0;
+  background: var(--cf-accent);
+}
+.chronology-slider [data-sw-slider-thumb] {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--cf-ink);
+  background: var(--cf-paper-raised);
+  transform: translate(-50%, -50%);
+}
+.chronology-scrubber output {
+  color: var(--cf-ink-muted);
+  font: 0.72rem var(--cf-font-mono);
+}
+.timeline li[data-current-event="true"] {
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--cf-accent);
+  background: var(--cf-paper-raised);
+}
+.archive-heading-actions {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.archive-heading-actions kbd {
+  padding: 0.1rem 0.3rem;
+  border: 1px solid currentcolor;
+  font: 0.65rem var(--cf-font-mono);
+}
+.archive-search-dialog label {
+  display: block;
+  margin: 1rem 0 0.35rem;
+  font-weight: 700;
+}
+.archive-search-dialog input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem;
+  border: 1px solid var(--cf-rule-strong);
+  border-radius: 0;
+  background: var(--cf-paper-raised);
+  color: var(--cf-ink);
+}
+.archive-search-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.archive-search-heading h2 {
+  margin: 0.35rem 0;
+}
+.pagefind-results {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+}
+.pagefind-results li {
+  padding: 0.75rem;
+  border: 1px solid var(--cf-rule);
+  background: var(--cf-paper-raised);
+}
+.pagefind-results a {
+  font-weight: 700;
+}
+.pagefind-results p {
+  margin: 0.35rem 0 0;
+  color: var(--cf-ink-muted);
+  font-size: 0.82rem;
+}
+@media (width <= 760px) {
+  .chronology-scrubber,
+  .chronology-slider {
+    grid-template-columns: 1fr;
+  }
+  .claim-inspector-heading,
+  .claim-inspector-dialog-heading,
+  .archive-search-heading {
+    flex-direction: column;
+  }
+}
+@media print {
+  details:not([open]) > :not(summary) {
+    display: block !important;
+  }
+  .claim-inspector-dialog,
+  .claim-inspector-backdrop {
+    position: static;
+    display: block !important;
+    width: auto;
+    max-height: none;
+    overflow: visible;
+    transform: none;
+    padding: 0;
+    border: 0;
+    background: #ffffff;
+    color: #111111;
+    box-shadow: none;
+  }
+  .claim-inspector-backdrop {
+    display: none !important;
+  }
+  .claim-inspector-trigger,
+  .archive-search-dialog,
+  .chronology-scrubber {
+    display: none !important;
+  }
+  .claim-inspector-panel[hidden] {
+    display: block !important;
+  }
+  .claim-inspector-tabs {
+    display: none !important;
+  }
+  .claim-inspector-panel {
+    break-inside: avoid;
+  }
+}

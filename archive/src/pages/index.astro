@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { Dialog } from "@starwind-ui/astro/dialog";
 import { investigations } from "../data/investigations";
 import "../styles/global.css";
 const topics = [...new Set(investigations.map((item) => item.topic))].sort();
@@ -15,14 +16,14 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
     <strong>PUBLICATION STANDARD</strong>
     Every case should distinguish documented material from analytical conclusions, disclose limitations, and preserve a visible correction history.
   </div>
-  <div class="rule-heading"><h2>Investigation archive</h2><span class="results-count" id="result-count" aria-live="polite">{investigations.length} RECORD</span></div>
+  <div class="rule-heading"><h2>Investigation archive</h2><div class="archive-heading-actions"><span class="results-count" id="result-count" aria-live="polite">{investigations.length} RECORD</span><Dialog.Root><Dialog.Trigger id="open-search" class="button-like" data-pagefind-ignore="all">Search all records <kbd>Ctrl K</kbd></Dialog.Trigger><Dialog.Backdrop /><Dialog.Popup class="archive-search-dialog" data-pagefind-ignore="all"><div class="archive-search-heading"><div><span class="eyebrow">Pagefind / Full-text index</span><Dialog.Title>Search CASEFILE</Dialog.Title><Dialog.Description>Search published dossiers, source registers, claims, chronology and corrections.</Dialog.Description></div><Dialog.Close class="button-like">Close</Dialog.Close></div><label for="pagefind-query">Search terms</label><input id="pagefind-query" type="search" placeholder="Enter names, identifiers or phrases" autocomplete="off" /><p id="pagefind-status" class="small-note" aria-live="polite">Search the published archive index.</p><ol id="pagefind-results" class="pagefind-results"></ol></Dialog.Popup></Dialog.Root></div></div>
   <div class="filters" role="search">
     <div class="field"><label for="archive-search">Search the archive</label><input id="archive-search" type="search" placeholder="Title, identifier, topic or keyword" autocomplete="off" /></div>
     <div class="field"><label for="topic-filter">Topic</label><select id="topic-filter"><option value="">All topics</option>{topics.map((topic) => <option value={topic}>{topic}</option>)}</select></div>
     <div class="field"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option>{statuses.map((status) => <option value={status}>{status}</option>)}</select></div>
   </div>
   <div class="case-grid" id="case-grid">
-    {investigations.map((item) => <a class="case-card" href={`/investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status}>
+    {investigations.map((item) => <a class="case-card" href={`${import.meta.env.BASE_URL}investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status}>
       <div class="card-top"><span>{item.id}</span><span>{item.published}</span></div>
       <h3>{item.title}</h3>
       <p>{item.summary}</p>
@@ -32,7 +33,7 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
   <p class="empty-state" id="empty-state" hidden>{investigations.length === 0 ? "No investigations have cleared CASEFILE publication review yet." : "No investigations match those filters. Try a broader search."}</p>
   <section class="rule-heading"><h2>How to read a CASEFILE</h2></section>
   <p>Source references identify where information comes from. Evidence records describe what a source supports. Claims state what the investigation concludes—and what it does not. Dates retain their stated precision; gaps and conflicts are not silently resolved.</p>
-  <script>
+  <script is:inline>
     const search = document.querySelector("#archive-search");
     const topic = document.querySelector("#topic-filter");
     const status = document.querySelector("#status-filter");
@@ -56,5 +57,49 @@ const statuses = [...new Set(investigations.map((item) => item.status))].sort();
     search.addEventListener("input", filterArchive);
     topic.addEventListener("change", filterArchive);
     status.addEventListener("change", filterArchive);
+
+    let pagefind;
+    const pagefindInput = document.querySelector("#pagefind-query");
+    const pagefindStatus = document.querySelector("#pagefind-status");
+    const pagefindResults = document.querySelector("#pagefind-results");
+    async function searchPublishedArchive() {
+      const term = pagefindInput.value.trim();
+      pagefindResults.replaceChildren();
+      if (!term) {
+        pagefindStatus.textContent = "Enter a search term to search the full-text index.";
+        return;
+      }
+      pagefindStatus.textContent = "Searching published records…";
+      try {
+        const basePath = document.querySelector('meta[name="cf-base-url"]')?.content || "/";
+        const pagefindUrl = new URL(basePath.replace(/\/?$/, "/") + "pagefind/pagefind.js", window.location.origin).href;
+        pagefind ??= await import(/* @vite-ignore */ pagefindUrl);
+        const response = await pagefind.debouncedSearch(term);
+        if (!response) return;
+        const records = await Promise.all(response.results.slice(0, 12).map((result) => result.data()));
+        pagefindStatus.textContent = records.length
+          ? records.length + " matching result(s)."
+          : "No published records match this search.";
+        for (const record of records) {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = record.url;
+          link.textContent = record.meta?.title || record.url;
+          const excerpt = document.createElement("p");
+          excerpt.textContent = record.plain_excerpt || "";
+          item.append(link, excerpt);
+          pagefindResults.append(item);
+        }
+      } catch {
+        pagefindStatus.textContent = "The full-text index is available after a production build. Use the archive filters above in this preview.";
+      }
+    }
+    pagefindInput?.addEventListener("input", searchPublishedArchive);
+    document.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        document.querySelector("#open-search")?.click();
+      }
+    });
   </script>
 </BaseLayout>

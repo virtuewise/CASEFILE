@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme {
+  --color-paper: var(--cf-paper);
+  --color-paper-raised: var(--cf-paper-raised);
+  --color-ink: var(--cf-ink);
+  --color-ink-muted: var(--cf-ink-muted);
+  --color-rule: var(--cf-rule);
+  --color-evidence-verified: var(--cf-evidence-verified);
+  --color-evidence-reported: var(--cf-evidence-reported);
+  --color-evidence-disputed: var(--cf-evidence-disputed);
+  --color-evidence-unknown: var(--cf-evidence-unknown);
+  --font-editorial: var(--cf-font-serif);
+  --font-sans: var(--cf-font-sans);
+  --font-mono: var(--cf-font-mono);
+  --radius: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --shadow: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+}

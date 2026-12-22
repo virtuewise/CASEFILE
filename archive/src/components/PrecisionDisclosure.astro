@@ -1,0 +1,21 @@
+---
+interface Props {
+  date: string;
+  precision: string;
+  caveat?: string;
+}
+const { date, precision, caveat = "This date is reproduced at the precision recorded in the source. No finer date is inferred." } = Astro.props;
+const normalized = precision.toLowerCase();
+const kind = normalized.includes("approx") || normalized.includes("circa") ? "approx"
+  : normalized.includes("month") ? "month-only"
+  : normalized.includes("exact") || normalized.includes("day") ? "exact"
+  : "approx";
+---
+<details class="precision-disclosure">
+  <summary>
+    <time class="cf-date" data-precision={kind}>{date}</time>
+    <span class="precision-label">{precision}</span>
+    <span class="precision-hint">Why this date?</span>
+  </summary>
+  <p>{caveat}</p>
+</details>

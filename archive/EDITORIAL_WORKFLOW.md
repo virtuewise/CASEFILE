@@ -157,4 +157,6 @@ The Review panel includes a local investigation work tracker stored in the dossi
 
 Use work items for concrete next actions such as obtaining an original record, checking provenance, seeking counter-evidence, reviewing publication wording, or completing legal, privacy, safety and accessibility checks. Tasks can be marked complete, reopened, or removed. The summary distinguishes completed work from outstanding work.
 
-Task completion is an administrative progress marker only. It does not establish source authenticity, corroboration, claim accuracy, legal clearance, or publication approval. Keep unresolved work visible and do not mark a task complete merely to improve a progress figure. Task data remains subject to the editor's browser-local storage limitations and should not contain confidential or sensitive personal information.
+Task completion is an administrative progress marker only. It does not establish source authenticity, corroboration, claim accuracy, legal clearance, or publication approval.
+
+Keep unresolved work visible. Do not mark a task complete merely to improve a progress figure. Task data remains subject to the editor's browser-local storage limitations. Do not store confidential or sensitive personal information in task records.

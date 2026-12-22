@@ -91,6 +91,14 @@ jobs:
             const repo = context.repo.repo;
             const statusPath = path.join(process.env.RUNNER_TEMP, 'casefile-status', 'casefile-collection-status.json');
             const status = JSON.parse(fs.readFileSync(statusPath, 'utf8'));
+            const exactKeys = (value, expected) =>
+              JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...expected].sort());
+            if (!exactKeys(status, ['schemaVersion', 'generatedAt', 'runId', 'summary', 'sources'])) {
+              throw new Error('Public status contains unexpected fields');
+            }
+            if (!exactKeys(status.summary, ['sourcesAttempted', 'sourcesSucceeded', 'itemsCollected', 'itemsPendingReview', 'itemsPublished', 'errors'])) {
+              throw new Error('Public status summary contains unexpected fields');
+            }
             const allowedSources = new Set([
               'cisa-advisories', 'cisa-kev', 'uk-ncsc', 'acsc-alerts',
               'bleepingcomputer', 'krebs-security', 'the-record', 'sophos-news',
@@ -106,6 +114,9 @@ jobs:
               throw new Error('Source health list does not match attempted source count');
             }
             for (const source of status.sources) {
+              if (!exactKeys(source, ['sourceId', 'status', 'count', 'httpStatus', 'durationMs'])) {
+                throw new Error('Source status contains unexpected fields');
+              }
               if (!allowedSources.has(source.sourceId) || !['ok', 'error'].includes(source.status) || !isCount(source.count)) {
                 throw new Error('Invalid or unregistered source health entry');
               }

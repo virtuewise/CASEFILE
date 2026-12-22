@@ -6,16 +6,6 @@
  * in gateway.mjs before and after this transport boundary.
  */
 
-const OPENAI_COMPATIBLE = new Set([
-  "vllm",
-  "llama.cpp",
-  "sglang",
-  "localai",
-  "lm-studio",
-  "huggingface-tgi",
-  "openai-compatible",
-]);
-
 const RUNTIMES = Object.freeze({
   ollama: Object.freeze({ protocol: "ollama-chat", path: "/api/chat" }),
   vllm: Object.freeze({ protocol: "openai-chat", path: "/v1/chat/completions" }),
@@ -56,9 +46,32 @@ function endpointFor(baseUrl, path) {
 }
 
 async function readJsonBounded(response, maxBytes) {
-  const text = await response.text();
-  if (Buffer.byteLength(text, "utf8") > maxBytes) {
-    throw new Error("model response exceeded configured size limit");
+  let text;
+  if (response.body && typeof response.body.getReader === "function") {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let bytes = 0;
+    let output = "";
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > maxBytes) {
+          await reader.cancel();
+          throw new Error("model response exceeded configured size limit");
+        }
+        output += decoder.decode(value, { stream: true });
+      }
+      text = output + decoder.decode();
+    } finally {
+      reader.releaseLock();
+    }
+  } else {
+    text = await response.text();
+    if (Buffer.byteLength(text, "utf8") > maxBytes) {
+      throw new Error("model response exceeded configured size limit");
+    }
   }
 
   try {
@@ -114,10 +127,6 @@ export function createModelRuntimeAdapter({
   const definition = RUNTIMES[runtime];
   if (!definition) {
     throw new TypeError("unsupported model runtime");
-  }
-
-  if (runtime === "openai-compatible" && !OPENAI_COMPATIBLE.has(runtime)) {
-    throw new TypeError("invalid OpenAI-compatible runtime");
   }
 
   if (typeof fetchImpl !== "function") {

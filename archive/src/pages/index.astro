@@ -59,7 +59,7 @@ const remaining = investigations.slice(1);
       </div>
     </div>
 
-    {#if investigations.length > 0}
+    {investigations.length > 0 && (
       <div class="featured-dossier-wrap" id="featured-wrap">
         <span class="feature-label"><i></i> EDITOR'S FILE / LATEST PUBLISHED</span>
         <a class="featured-dossier" href={`${import.meta.env.BASE_URL}investigations/${featured.slug}/`} data-search={`${featured.id} ${featured.title} ${featured.subtitle} ${featured.summary} ${featured.topic}`.toLowerCase()} data-topic={featured.topic} data-status={featured.status}>
@@ -67,7 +67,7 @@ const remaining = investigations.slice(1);
           <div class="featured-copy"><div class="card-top"><span>{featured.topic}</span><span>{featured.published}</span></div><span class="featured-overline">FEATURED INVESTIGATION</span><h3>{featured.title}</h3>{featured.subtitle && <p class="featured-subtitle">{featured.subtitle}</p>}<p class="featured-summary">{featured.summary}</p><div class="featured-bottom"><span class="status">{featured.status}</span><span class="read-link">Open dossier <b aria-hidden="true">↗</b></span></div></div>
         </a>
       </div>
-    {/if}
+    )}
 
     <div class="case-grid publication-card-grid" id="case-grid">
       {(featured ? remaining : investigations).map((item, index) => <a class="case-card publication-card" href={`${import.meta.env.BASE_URL}investigations/${item.slug}/`} data-search={`${item.id} ${item.title} ${item.subtitle} ${item.summary} ${item.topic}`.toLowerCase()} data-topic={item.topic} data-status={item.status} style={`--card-order: ${index}`}>
@@ -76,9 +76,9 @@ const remaining = investigations.slice(1);
       </a>)}
     </div>
     <p class="empty-state publication-empty" id="empty-state" hidden>{investigations.length === 0 ? "No investigations have cleared CASEFILE publication review yet. The public archive will only display dossiers explicitly approved for release." : "No published investigations match those filters. Try another topic or a broader search."}</p>
-    {#if investigations.length === 0}
+    {investigations.length === 0 && (
       <div class="archive-empty-editorial"><div class="empty-seal">CF</div><div><span class="eyebrow">PUBLICATION GATE / ACTIVE</span><h3>The record is being prepared.</h3><p>No dossier is currently cleared for public release. Research drafts, unverified leads and approved-but-unreleased work remain private until the full editorial review is complete.</p><a href={`${import.meta.env.BASE_URL}methodology/`}>Read the publication standard ↗</a></div></div>
-    {/if}
+    )}
   </section>
 
   <section class="story-method" aria-labelledby="story-method-title">

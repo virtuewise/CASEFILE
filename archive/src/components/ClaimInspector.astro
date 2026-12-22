@@ -81,7 +81,9 @@ const statusClassFor = (status: string) => {
             <p>{record!.description}</p>
             <p><strong>Recorded support:</strong> {record!.supports}</p>
             <p class="small-note">Source: {sourceFor(record!.sourceId)?.title ?? record!.sourceId} · Confidence: {record!.confidence ?? "Not assessed"}</p>
-            {record!.notes && <p class="small-note">Limitations: {record!.notes}</p>}
+            <p class="small-note">Provenance: {sourceFor(record!.sourceId)?.provenance ?? "Not recorded"}</p>
+            {sourceFor(record!.sourceId)?.limitations && <p class="small-note">Source limitations: {sourceFor(record!.sourceId)?.limitations}</p>}
+            {record!.notes && <p class="small-note">Evidence limitations: {record!.notes}</p>}
           </section>) : <p class="empty-state">No supporting evidence is linked to this claim.</p>}
         </Tabs.Panel>
         <Tabs.Panel value="counter" class="claim-inspector-panel">
@@ -90,7 +92,9 @@ const statusClassFor = (status: string) => {
             <p>{record!.description}</p>
             <p><strong>Recorded relevance:</strong> {record!.supports}</p>
             <p class="small-note">Source: {sourceFor(record!.sourceId)?.title ?? record!.sourceId}</p>
-            {record!.notes && <p class="small-note">Limitations: {record!.notes}</p>}
+            <p class="small-note">Provenance: {sourceFor(record!.sourceId)?.provenance ?? "Not recorded"}</p>
+            {sourceFor(record!.sourceId)?.limitations && <p class="small-note">Source limitations: {sourceFor(record!.sourceId)?.limitations}</p>}
+            {record!.notes && <p class="small-note">Evidence limitations: {record!.notes}</p>}
           </section>) : <p class="empty-state">No counter-evidence is linked. This must not be interpreted as proof that no contradictory material exists.</p>}
         </Tabs.Panel>
         <Tabs.Panel value="limitations" class="claim-inspector-panel">

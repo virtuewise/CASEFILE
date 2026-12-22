@@ -47,8 +47,10 @@ function resolveScope(context, investigationId, action) {
   return { workspaceId: context.workspaceId, investigationId, actorId: context.actorId };
 }
 
-function validateStoredState(state) {
-  if (!state || !Number.isSafeInteger(state.revision) || state.revision < 1) {
+function validateStoredState(state, scope) {
+  if (!state || state.workspaceId !== scope.workspaceId
+    || state.investigationId !== scope.investigationId
+    || !Number.isSafeInteger(state.revision) || state.revision < 1) {
     throw failure("INVALID_ADAPTER_RESPONSE", "Intelligence adapter returned an invalid revision");
   }
   validateIntelligenceSnapshot(state.snapshot);
@@ -97,7 +99,7 @@ export function createIntelligenceRepository({ adapter } = {}) {
         investigationId: scope.investigationId,
       });
       if (state === null) return null;
-      validateStoredState(state);
+      validateStoredState(state, scope);
       return clone(state);
     },
 
@@ -111,7 +113,7 @@ export function createIntelligenceRepository({ adapter } = {}) {
         investigationId: scope.investigationId,
       });
       if (current === null) throw failure("RESOURCE_NOT_FOUND", "Intelligence inbox was not found");
-      validateStoredState(current);
+      validateStoredState(current, scope);
       if (current.revision !== expectedRevision) {
         throw failure("REVISION_CONFLICT", "Intelligence inbox changed; reload before deciding");
       }
@@ -150,7 +152,7 @@ export function createIntelligenceRepository({ adapter } = {}) {
         || saved.revision !== expectedRevision + 1) {
         throw failure("INVALID_ADAPTER_RESPONSE", "Intelligence adapter returned an invalid committed state");
       }
-      validateStoredState(saved);
+      validateStoredState(saved, scope);
       if (JSON.stringify(saved.reviewQueue) !== JSON.stringify(reviewQueue)) {
         throw failure("INVALID_ADAPTER_RESPONSE", "Intelligence adapter changed the committed review queue");
       }

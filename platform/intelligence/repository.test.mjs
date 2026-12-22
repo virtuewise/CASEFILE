@@ -102,6 +102,8 @@ function memoryAdapter(initial) {
 
 function initialState() {
   return {
+    workspaceId: "workspace-1",
+    investigationId: "investigation-1",
     revision: 1,
     snapshot,
     reviewQueue: createIntelligenceReviewQueue(snapshot),

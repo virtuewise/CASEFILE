@@ -16,12 +16,20 @@ const SIGNAL_TERMS = [
 ];
 
 function decodeEntities(value = "") {
-  return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(Number.parseInt(n, 16)));
+  const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'" };
+  return value.replace(
+    /<!\[CDATA\[([\s\S]*?)\]\]>|&(#x[\da-f]+|#\d+|[a-z]+);/gi,
+    (match, cdata, entity) => {
+      if (cdata !== undefined) return cdata;
+      if (Object.hasOwn(named, entity)) return named[entity];
+      const codePoint = entity.startsWith("#x")
+        ? Number.parseInt(entity.slice(2), 16)
+        : Number(entity.slice(1));
+      if (!Number.isInteger(codePoint) || codePoint < 0 || codePoint > 0x10ffff
+        || (codePoint >= 0xd800 && codePoint <= 0xdfff)) return match;
+      return String.fromCodePoint(codePoint);
+    },
+  );
 }
 
 function cleanText(value = "") {

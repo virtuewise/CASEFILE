@@ -2,11 +2,12 @@
 interface Props {
   title: string;
   description?: string;
+  indexable?: boolean;
 }
-const { title, description = "Independent open-source investigations. Evidence first. Conclusions second." } = Astro.props;
+const { title, description = "Independent open-source investigations. Evidence first. Conclusions second.", indexable: indexableProp } = Astro.props;
 const currentPath = Astro.url.pathname;
 const baseUrl = import.meta.env.BASE_URL;
-const indexablePage = !currentPath.endsWith("/editor/") && !currentPath.endsWith("/404.html");
+const indexablePage = indexableProp ?? !currentPath.endsWith("/editor/");
 ---
 <!doctype html>
 <html lang="en">

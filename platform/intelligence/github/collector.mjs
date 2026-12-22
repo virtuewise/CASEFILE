@@ -24,6 +24,7 @@ function stableId(namespace, value) {
 
 function validateOptions({ repositories, maxAdvisories, maxReleasesPerRepository, timeoutMs, now }) {
   if (!Array.isArray(repositories)) throw new TypeError("repositories must be an explicit allowlist array");
+  if (repositories.length > 20) throw new RangeError("repositories allowlist cannot exceed 20 targets");
   if (new Set(repositories).size !== repositories.length
     || repositories.some((repo) => typeof repo !== "string" || !REPOSITORY_PATTERN.test(repo)
       || repo.split("/").some((part) => part === "." || part === ".."))) {
@@ -207,7 +208,7 @@ export async function collectGitHubPublicIntelligence({
     sources.push({ id: "github-security-advisories", status: "failed", recordsCollected: 0, url: advisoryUrl });
   }
 
-  for (const repository of repositories) {
+  for (const repository of maxReleasesPerRepository === 0 ? [] : repositories) {
     const url = `${API_ROOT}/repos/${repository}/releases?per_page=${maxReleasesPerRepository}`;
     try {
       const payload = await requestJson(url, { fetchImpl, timeoutMs });

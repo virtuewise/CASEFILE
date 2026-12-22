@@ -68,7 +68,7 @@ jobs:
   publish-status:
     name: Publish sanitized collection status and clean legacy artifacts
     needs: collect
-    if: github.ref == 'refs/heads/main'
+    if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

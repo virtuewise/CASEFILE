@@ -56,7 +56,7 @@ export function validateSourceHealthHistory(history) {
   }
   for (const count of counts.values()) {
     if (count > MAX_OBSERVATIONS_PER_SOURCE) {
-      throw new TypeError("Source health history exceeds its per-source observation limit");
+      throw new TypeError("Source health history exceeds the per-source retention limit of 500 observations");
     }
   }
   if (latestTimestamp && latestTimestamp > history.generatedAt) {

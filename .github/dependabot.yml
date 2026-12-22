@@ -6,12 +6,18 @@ updates:
       interval: weekly
       day: monday
       time: "05:00"
+      timezone: Africa/Johannesburg
     cooldown:
       default-days: 7
     open-pull-requests-limit: 10
     labels:
       - dependencies
       - automation
+    groups:
+      actions-patch-and-minor:
+        update-types:
+          - patch
+          - minor
 
   - package-ecosystem: npm
     directory: /archive
@@ -19,12 +25,19 @@ updates:
       interval: weekly
       day: monday
       time: "05:15"
+      timezone: Africa/Johannesburg
     cooldown:
       default-days: 7
     open-pull-requests-limit: 10
+    versioning-strategy: increase
     labels:
       - dependencies
       - javascript
+    groups:
+      npm-patch-and-minor:
+        update-types:
+          - patch
+          - minor
 
   - package-ecosystem: npm
     directory: /packages/validator
@@ -32,6 +45,7 @@ updates:
       interval: weekly
       day: monday
       time: "05:30"
+      timezone: Africa/Johannesburg
     cooldown:
       default-days: 7
     open-pull-requests-limit: 10

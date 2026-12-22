@@ -120,7 +120,7 @@ async function safeFetch(rawUrl, { allowedHosts, fetchImpl, timeoutMs, maxBytes 
   }
   if (!response.ok) {
     await response.body?.cancel();
-    throw new Error(\`Source returned HTTP \${response.status}\`);
+    throw new Error(`Source returned HTTP ${response.status}`);
   }
   const body = await readLimited(response, maxBytes);
   return { body, response, url };
@@ -129,7 +129,7 @@ async function safeFetch(rawUrl, { allowedHosts, fetchImpl, timeoutMs, maxBytes 
 function tagValue(xml, names) {
   for (const name of names) {
     const match = xml.match(new RegExp(
-      \`<(?:[\\\\w.-]+:)?\${name}(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/(?:[\\\\w.-]+:)?\${name}\\\\s*>\`, "i",
+      `<(?:[\\\\w.-]+:)?${name}(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)<\\\\/(?:[\\\\w.-]+:)?${name}\\\\s*>`, "i",
     ));
     if (match) return match[1].trim();
   }
@@ -160,7 +160,7 @@ function parseFeed(xml, source, allowedHosts, collectedAt) {
     const guid = cleanText(tagValue(block, ["guid", "id"]));
     if (!title || !link) return null;
     return {
-      id: \`\${source.id}:\${guid || link}\`,
+      id: `${source.id}:${guid || link}`,
       sourceId: source.id,
       sourceName: source.name,
       publisher: source.publisher,
@@ -172,7 +172,7 @@ function parseFeed(xml, source, allowedHosts, collectedAt) {
       summary: description,
       tags: [...new Set([
         ...source.tags,
-        ...SIGNAL_TERMS.filter(([, pattern]) => pattern.test(\`\${title} \${description}\`)).map(([tag]) => tag),
+        ...SIGNAL_TERMS.filter(([, pattern]) => pattern.test(`${title} ${description}`)).map(([tag]) => tag),
       ])],
       assessment: "unverified",
       collectedAt,
@@ -189,16 +189,16 @@ function parseKev(json, source, collectedAt) {
     if (!entry || typeof entry.cveID !== "string" || !/^CVE-\d{4}-\d{4,}$/i.test(entry.cveID)
       || typeof entry.vulnerabilityName !== "string" || !entry.vulnerabilityName.trim()) return [];
     return [{
-      id: \`\${source.id}:\${entry.cveID.toUpperCase()}\`,
+      id: `${source.id}:${entry.cveID.toUpperCase()}`,
       sourceId: source.id,
       sourceName: source.name,
       publisher: source.publisher,
       authority: source.authority,
       jurisdiction: source.jurisdiction,
-      title: \`\${entry.cveID.toUpperCase()}: \${cleanText(entry.vulnerabilityName)}\`,
-      url: \`https://nvd.nist.gov/vuln/detail/\${encodeURIComponent(entry.cveID.toUpperCase())}\`,
+      title: `${entry.cveID.toUpperCase()}: ${cleanText(entry.vulnerabilityName)}`,
+      url: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(entry.cveID.toUpperCase())}`,
       publishedAt: parseTimestamp(entry.dateAdded),
-      summary: cleanText(\`\${entry.shortDescription ?? ""} Vendor: \${entry.vendorProject ?? "Unknown"}. Product: \${entry.product ?? "Unknown"}. Required action: \${entry.requiredAction ?? "Review advisory"}.\`),
+      summary: cleanText(`${entry.shortDescription ?? ""} Vendor: ${entry.vendorProject ?? "Unknown"}. Product: ${entry.product ?? "Unknown"}. Required action: ${entry.requiredAction ?? "Review advisory"}.`),
       tags: ["known-exploited-vulnerability", "government", "vulnerability"],
       assessment: "documented",
       collectedAt,
@@ -264,7 +264,7 @@ async function enrichArticle(item, { allowedHosts, fetchImpl, timeoutMs, robotsC
   const url = new URL(item.url);
   if (!robotsCache.has(url.origin)) {
     try {
-      const result = await safeFetch(\`\${url.origin}/robots.txt\`, {
+      const result = await safeFetch(`${url.origin}/robots.txt`, {
         allowedHosts, fetchImpl, timeoutMs, maxBytes: MAX_ROBOTS_BYTES,
       });
       robotsCache.set(url.origin, { body: result.body });
@@ -308,7 +308,7 @@ function validateCollectorOptions({ sources, maxArticles, timeoutMs, now }) {
     throw new TypeError("At least one curated source is required");
   }
   if (!Number.isInteger(maxArticles) || maxArticles < 0 || maxArticles > MAX_ARTICLES_PER_RUN) {
-    throw new RangeError(\`maxArticles must be an integer between 0 and \${MAX_ARTICLES_PER_RUN}\`);
+    throw new RangeError(`maxArticles must be an integer between 0 and ${MAX_ARTICLES_PER_RUN}`);
   }
   if (!Number.isInteger(timeoutMs) || timeoutMs < 100 || timeoutMs > 120_000) {
     throw new RangeError("timeoutMs must be an integer between 100 and 120000");
@@ -324,10 +324,10 @@ function validateCollectorOptions({ sources, maxArticles, timeoutMs, now }) {
     ids.add(source.id);
     for (const field of ["name", "publisher", "authority", "jurisdiction"]) {
       if (typeof source[field] !== "string" || !source[field].trim()) {
-        throw new TypeError(\`Source \${source.id} is missing required field \${field}\`);
+        throw new TypeError(`Source ${source.id} is missing required field ${field}`);
       }
     }
-    if (!Array.isArray(source.tags)) throw new TypeError(\`Source \${source.id} tags must be an array\`);
+    if (!Array.isArray(source.tags)) throw new TypeError(`Source ${source.id} tags must be an array`);
   }
   const timestamp = now();
   if (!(timestamp instanceof Date) || !Number.isFinite(timestamp.getTime())) {

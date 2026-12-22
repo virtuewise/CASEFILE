@@ -1,5 +1,5 @@
 import { isIP } from "node:net";
-import { SOURCE_HOSTS } from "./sources.mjs";
+
 
 const MAX_FEED_BYTES = 2_000_000;
 const MAX_ARTICLE_BYTES = 1_000_000;
@@ -260,7 +260,7 @@ function metadataValue(html, wanted) {
   return "";
 }
 
-async function enrichArticle(item, { allowedHosts, fetchImpl, timeoutMs, robotsCache }) {
+async function enrichArticle(item, { allowedHosts, fetchImpl, timeoutMs, robotsCache, now }) {
   const url = new URL(item.url);
   if (!robotsCache.has(url.origin)) {
     try {
@@ -286,10 +286,9 @@ async function enrichArticle(item, { allowedHosts, fetchImpl, timeoutMs, robotsC
     }
     const html = result.body;
     const title = cleanText(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
-    const canonicalTag = html.match(/<link\b[^>]*>/i)?.[0] ?? "";
-    const canonicalAttributes = readHtmlAttributes(canonicalTag);
-    const canonical = /(?:^|\s)canonical(?:\s|$)/i.test(canonicalAttributes.rel ?? "")
-      ? canonicalAttributes.href : "";
+    const canonical = [...html.matchAll(/<link\b[^>]*>/gi)]
+      .map(([tag]) => readHtmlAttributes(tag))
+      .find((attributes) => /(?:^|\s)canonical(?:\s|$)/i.test(attributes.rel ?? ""))?.href ?? "";
     return {
       ...item,
       title: metadataValue(html, "og:title") || title || item.title,
@@ -297,7 +296,7 @@ async function enrichArticle(item, { allowedHosts, fetchImpl, timeoutMs, robotsC
       canonicalUrl: canonical
         ? safeArticleUrl(new URL(canonical, item.url).toString(), allowedHosts) ?? item.url
         : item.url,
-      crawl: { status: "metadata-enriched", fetchedAt: item.collectedAt, depth: 1 },
+      crawl: { status: "metadata-enriched", fetchedAt: now().toISOString(), depth: 1 },
     };
   } catch (error) {
     return { ...item, crawl: { status: "failed", reason: error.message } };
@@ -385,7 +384,7 @@ export async function collectIntelligence({
     const enriched = new Map();
     for (const item of candidates) {
       enriched.set(item.id, await enrichArticle(item, {
-        allowedHosts, fetchImpl, timeoutMs, robotsCache,
+        allowedHosts, fetchImpl, timeoutMs, robotsCache, now,
       }));
     }
     items = items.map((item) => enriched.get(item.id) ?? item);

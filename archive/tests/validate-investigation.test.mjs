@@ -52,3 +52,23 @@ test("duplicate identifiers across registers are rejected", async () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Duplicate identifier across registers/);
 });
+
+test("relationship edges must follow source-supports-evidence and evidence-informs-claim", async () => {
+  const changed = structuredClone(data);
+  changed.relationships[0].to = changed.claims[0].id;
+  const result = await run(changed);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /invalid direction or type/);
+});
+test("unknown and duplicate relationship edges are rejected", async () => {
+  const unknown = structuredClone(data);
+  unknown.relationships[0].from = "DEMO-001-SRC-999";
+  const unknownResult = await run(unknown);
+  assert.equal(unknownResult.status, 1);
+  assert.match(unknownResult.stderr, /unknown 'from' reference/);
+  const duplicate = structuredClone(data);
+  duplicate.relationships.push(structuredClone(duplicate.relationships[0]));
+  const duplicateResult = await run(duplicate);
+  assert.equal(duplicateResult.status, 1);
+  assert.match(duplicateResult.stderr, /Duplicate relationship/);
+});

@@ -1,5 +1,6 @@
 @import "./starwind.css";
 @import "./research-ui.css";
+@import "./obsidian-workbench.css";
 
 :root { --cf-content-width: 76rem; }
 html { scroll-behavior: smooth; }

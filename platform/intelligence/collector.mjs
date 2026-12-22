@@ -8,8 +8,25 @@ const MAX_ROBOTS_BYTES = 100_000;
 const MAX_ARTICLES_PER_RUN = 30;
 const MAX_ITEMS_PER_SOURCE = 5_000;
 const DEFAULT_TIMEOUT_MS = 12_000;
+const MAX_NETWORK_CONCURRENCY = 4;
 const USER_AGENT = "CASEFILE-ResearchBot/1.0 (+https://github.com/virtuewise/CASEFILE; public research feed collector)";
 const TRACKING_PARAMETERS = /^(utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i;
+
+/** Run independent network tasks with a hard concurrency bound and stable result order. */
+async function mapWithConcurrency(values, concurrency, mapper) {
+  const output = new Array(values.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(concurrency, values.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = nextIndex;
+      nextIndex += 1;
+      if (index >= values.length) return;
+      output[index] = await mapper(values[index], index);
+    }
+  }));
+  return output;
+}
 export function classifySourceError(error) {
   const message = error instanceof Error ? error.message : String(error);
   const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : "";
@@ -304,16 +321,21 @@ function metadataValue(html, wanted) {
 async function enrichArticle(item, { allowedHosts, fetchImpl, timeoutMs, robotsCache, now }) {
   const url = new URL(item.url);
   if (!robotsCache.has(url.origin)) {
-    try {
-      const result = await safeFetch(`${url.origin}/robots.txt`, {
-        allowedHosts, fetchImpl, timeoutMs, maxBytes: MAX_ROBOTS_BYTES,
-      });
-      robotsCache.set(url.origin, { body: result.body });
-    } catch (error) {
-      robotsCache.set(url.origin, { error: error.message });
-    }
+    const request = (async () => {
+      try {
+        const result = await safeFetch(`${url.origin}/robots.txt`, {
+          allowedHosts, fetchImpl, timeoutMs, maxBytes: MAX_ROBOTS_BYTES,
+        });
+        return { body: result.body };
+      } catch (error) {
+        return { error: error.message };
+      }
+    })();
+    // Cache the in-flight request so concurrent articles on one origin share
+    // a single robots.txt lookup rather than racing duplicate requests.
+    robotsCache.set(url.origin, request);
   }
-  const robots = robotsCache.get(url.origin);
+  const robots = await robotsCache.get(url.origin);
   if (robots.error || !robotsAllows(robots.body ?? "", url.pathname)) {
     return { ...item, crawl: { status: "skipped-robots-policy" } };
   }
@@ -395,47 +417,56 @@ export async function collectIntelligence({
   validateCollectorOptions({ sources, maxArticles, timeoutMs, now });
   if (typeof fetchImpl !== "function") throw new TypeError("fetchImpl must be a function");
   const allowedHosts = new Set(sources.map((source) => new URL(source.url).hostname.toLowerCase()));
-  const results = [];
-  const errors = [];
   const collectedAt = now().toISOString();
-
-  for (const source of sources) {
-    const sourceStartedAt = Date.now();
-    try {
-      const result = await safeFetch(source.url, {
-        allowedHosts, fetchImpl, timeoutMs: source.timeoutMs ?? timeoutMs, maxBytes: source.maxFeedBytes ?? MAX_FEED_BYTES,
-      });
-      const contentType = (result.response.headers.get("content-type") ?? "").toLowerCase();
-      let items;
-      if (source.kind === "json" || contentType.includes("application/json")) {
-        items = parseKev(JSON.parse(result.body), source, collectedAt);
-      } else {
-        items = parseFeed(result.body, source, allowedHosts, collectedAt);
+  const outcomes = await mapWithConcurrency(
+    sources,
+    MAX_NETWORK_CONCURRENCY,
+    async (source) => {
+      const sourceStartedAt = Date.now();
+      try {
+        const result = await safeFetch(source.url, {
+          allowedHosts, fetchImpl, timeoutMs: source.timeoutMs ?? timeoutMs, maxBytes: source.maxFeedBytes ?? MAX_FEED_BYTES,
+        });
+        const contentType = (result.response.headers.get("content-type") ?? "").toLowerCase();
+        let items;
+        if (source.kind === "json" || contentType.includes("application/json")) {
+          items = parseKev(JSON.parse(result.body), source, collectedAt);
+        } else {
+          items = parseFeed(result.body, source, allowedHosts, collectedAt);
+        }
+        return {
+          result: {
+            sourceId: source.id,
+            status: "ok",
+            count: items.length,
+            httpStatus: result.response.status,
+            durationMs: result.durationMs,
+            responseBytes: result.responseBytes,
+            items,
+          },
+          error: null,
+        };
+      } catch (error) {
+        const errorCode = classifySourceError(error);
+        const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : null;
+        const message = error instanceof Error ? error.message : String(error);
+        return {
+          result: {
+            sourceId: source.id,
+            status: "error",
+            count: 0,
+            durationMs: Math.max(0, Date.now() - sourceStartedAt),
+            errorCode,
+            items: [],
+          },
+          error: { sourceId: source.id, message, errorCode, causeCode },
+        };
       }
-      results.push({
-        sourceId: source.id,
-        status: "ok",
-        count: items.length,
-        httpStatus: result.response.status,
-        durationMs: result.durationMs,
-        responseBytes: result.responseBytes,
-        items,
-      });
-    } catch (error) {
-      const errorCode = classifySourceError(error);
-      const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : null;
-      const message = error instanceof Error ? error.message : String(error);
-      errors.push({ sourceId: source.id, message, errorCode, causeCode });
-      results.push({
-        sourceId: source.id,
-        status: "error",
-        count: 0,
-        durationMs: Math.max(0, Date.now() - sourceStartedAt),
-        errorCode,
-        items: [],
-      });
-    }
-  }
+    },
+  );
+  // mapWithConcurrency preserves source order, independent of response timing.
+  const results = outcomes.map((outcome) => outcome.result);
+  const errors = outcomes.flatMap((outcome) => outcome.error ? [outcome.error] : []);
 
   const seen = new Set();
   let items = results.flatMap((result) => result.items).filter((item) => {
@@ -449,12 +480,14 @@ export async function collectIntelligence({
     const candidates = items.filter((item) => sources.find(
       (source) => source.id === item.sourceId,
     )?.crawlArticles).slice(0, maxArticles);
-    const enriched = new Map();
-    for (const item of candidates) {
-      enriched.set(item.id, await enrichArticle(item, {
+    const enrichedEntries = await mapWithConcurrency(
+      candidates,
+      MAX_NETWORK_CONCURRENCY,
+      async (item) => [item.id, await enrichArticle(item, {
         allowedHosts, fetchImpl, timeoutMs, robotsCache, now,
-      }));
-    }
+      })],
+    );
+    const enriched = new Map(enrichedEntries);
     items = items.map((item) => enriched.get(item.id) ?? item);
   }
   items.sort((a, b) => (Date.parse(b.publishedAt ?? b.collectedAt) || 0)

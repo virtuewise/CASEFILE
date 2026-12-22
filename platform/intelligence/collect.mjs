@@ -31,4 +31,8 @@ if (reviewOutput) {
 process.stderr.write(
   `CASEFILE intelligence intake: ${result.summary.itemsCollected} items from ${result.summary.sourcesSucceeded}/${result.summary.sourcesAttempted} sources; ${result.summary.errors} source errors; ${reviewQueue.entries.length} items queued for analyst review.\n`,
 );
+for (const error of result.errors) {
+  process.stderr.write("CASEFILE source diagnostic: " + error.sourceId + " = " + error.errorCode
+    + (error.causeCode ? " (" + error.causeCode + ")" : "") + "\n");
+}
 if (result.summary.sourcesSucceeded === 0) process.exitCode = 1;

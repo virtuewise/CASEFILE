@@ -306,3 +306,44 @@ test("collects sources with bounded concurrency while preserving every record an
   assert.deepEqual(result.sources.map((entry) => entry.sourceId), sources.map((entry) => entry.id));
   assert.deepEqual(new Set(result.items.map((entry) => entry.sourceId)), new Set(sources.map((entry) => entry.id)));
 });
+
+test("retries one transient HTTP/2 transport reset without dropping source records", async () => {
+  let calls = 0;
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw Object.assign(new Error("fetch failed"), {
+          cause: { code: "ERR_HTTP2_STREAM_ERROR" },
+        });
+      }
+      return response(feed);
+    },
+    enrich: false,
+  });
+  assert.equal(calls, 2);
+  assert.equal(result.summary.sourcesSucceeded, 1);
+  assert.equal(result.summary.itemsCollected, 1);
+  assert.equal(result.sources[0].status, "ok");
+  assert.equal(result.items[0].url, "https://feed.example.test/story/1");
+  assert.equal(result.errors.length, 0);
+});
+
+test("does not retry non-transient transport failures", async () => {
+  let calls = 0;
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => {
+      calls += 1;
+      throw Object.assign(new Error("fetch failed"), {
+        cause: { code: "ERR_TLS_CERT_ALTNAME_INVALID" },
+      });
+    },
+    enrich: false,
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.summary.sourcesSucceeded, 0);
+  assert.equal(result.summary.itemsCollected, 0);
+  assert.equal(result.errors[0].errorCode, "network-error");
+});

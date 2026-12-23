@@ -15,6 +15,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  governance:
+    name: Legal and ethical governance policy tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify pinned Node.js
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Test governance policy safeguards
+        run: node --test governance/*.test.mjs
+
   workbench:
     name: Obsidian Record interface tests
     runs-on: ubuntu-latest
@@ -229,6 +251,7 @@ jobs:
       - validator
       - archive
       - ai-safety
+      - governance
     runs-on: ubuntu-latest
     steps:
       - name: Require every CI domain to pass
@@ -241,9 +264,10 @@ jobs:
           VALIDATOR_RESULT: ${{ needs.validator.result }}
           ARCHIVE_RESULT: ${{ needs.archive.result }}
           AI_SAFETY_RESULT: ${{ needs.ai-safety.result }}
+          GOVERNANCE_RESULT: ${{ needs.governance.result }}
         run: |
           set -euo pipefail
-          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT" "$AI_SAFETY_RESULT"; do
+          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT" "$AI_SAFETY_RESULT" "$GOVERNANCE_RESULT"; do
             if [ "$result" != "success" ]; then
               printf 'A required CI domain did not pass: %s\\n' "$result" >&2
               exit 1

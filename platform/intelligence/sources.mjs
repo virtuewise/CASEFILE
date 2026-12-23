@@ -40,9 +40,9 @@ export const INTELLIGENCE_SOURCES = Object.freeze([
   },
   {
     id: "acsc-alerts",
-    name: "Australian Cyber Security Centre Advisories",
+    name: "Australian Cyber Security Centre Alerts",
     kind: "rss",
-    url: "https://www.cyber.gov.au/rss/advisories",
+    url: "https://www.cyber.gov.au/rss/alerts",
     timeoutMs: 30_000,
     publisher: "Australian Cyber Security Centre",
     jurisdiction: "Australia",

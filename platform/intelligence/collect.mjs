@@ -33,6 +33,7 @@ process.stderr.write(
 );
 for (const error of result.errors) {
   process.stderr.write("CASEFILE source diagnostic: " + error.sourceId + " = " + error.errorCode
-    + (error.causeCode ? " (" + error.causeCode + ")" : "") + "\n");
+    + (error.causeCode ? " (" + error.causeCode + ")" : "")
+    + "; attempts=" + (error.attempts ?? 1) + "\n");
 }
 if (result.summary.sourcesSucceeded === 0) process.exitCode = 1;

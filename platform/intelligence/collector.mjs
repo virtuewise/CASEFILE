@@ -9,6 +9,8 @@ const MAX_ARTICLES_PER_RUN = 30;
 const MAX_ITEMS_PER_SOURCE = 5_000;
 const DEFAULT_TIMEOUT_MS = 12_000;
 const MAX_NETWORK_CONCURRENCY = 4;
+const MAX_NETWORK_RETRIES = 1;
+const NETWORK_RETRY_DELAY_MS = 250;
 const USER_AGENT = "CASEFILE-ResearchBot/1.0 (+https://github.com/virtuewise/CASEFILE; public research feed collector)";
 const TRACKING_PARAMETERS = /^(utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i;
 
@@ -140,35 +142,50 @@ async function readLimited(response, maxBytes) {
   return new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks));
 }
 
+function isRetryableTransportError(error) {
+  const code = typeof error?.cause?.code === "string" ? error.cause.code : "";
+  return /^(ECONNRESET|EAI_AGAIN|UND_ERR_SOCKET|ERR_HTTP2_STREAM_ERROR)$/.test(code);
+}
+
 async function safeFetch(rawUrl, { allowedHosts, fetchImpl, timeoutMs, maxBytes }) {
   const url = safeArticleUrl(rawUrl, allowedHosts);
   if (!url) throw new Error("URL is outside the configured HTTPS source allowlist");
   const startedAt = performance.now();
-  const response = await fetchImpl(url, {
-    method: "GET",
-    redirect: "manual",
-    signal: AbortSignal.timeout(timeoutMs),
-    headers: {
-      "user-agent": USER_AGENT,
-      accept: "application/rss+xml, application/atom+xml, application/xml, application/json, text/html;q=0.9, */*;q=0.1",
-    },
-  });
-  if (response.status >= 300 && response.status < 400) {
-    await response.body?.cancel();
-    throw new Error("Redirects are not followed by the public-source collector");
+  for (let attempt = 0; attempt <= MAX_NETWORK_RETRIES; attempt += 1) {
+    try {
+      const response = await fetchImpl(url, {
+        method: "GET",
+        redirect: "manual",
+        signal: AbortSignal.timeout(timeoutMs),
+        headers: {
+          "user-agent": USER_AGENT,
+          accept: "application/rss+xml, application/atom+xml, application/xml, application/json, text/html;q=0.9, */*;q=0.1",
+        },
+      });
+      if (response.status >= 300 && response.status < 400) {
+        await response.body?.cancel();
+        throw new Error("Redirects are not followed by the public-source collector");
+      }
+      if (!response.ok) {
+        await response.body?.cancel();
+        throw new Error(`Source returned HTTP ${response.status}`);
+      }
+      const body = await readLimited(response, maxBytes);
+      return {
+        body,
+        response,
+        url,
+        durationMs: Math.round(performance.now() - startedAt),
+        responseBytes: Buffer.byteLength(body),
+      };
+    } catch (error) {
+      if (attempt >= MAX_NETWORK_RETRIES || !isRetryableTransportError(error)) throw error;
+      // Retry only narrowly classified transient transport resets. Never retry
+      // policy denials, redirects, HTTP errors, timeouts, or invalid payloads.
+      await new Promise((resolve) => setTimeout(resolve, NETWORK_RETRY_DELAY_MS * (attempt + 1)));
+    }
   }
-  if (!response.ok) {
-    await response.body?.cancel();
-    throw new Error(`Source returned HTTP ${response.status}`);
-  }
-  const body = await readLimited(response, maxBytes);
-  return {
-    body,
-    response,
-    url,
-    durationMs: Math.round(performance.now() - startedAt),
-    responseBytes: Buffer.byteLength(body),
-  };
+  throw new Error("Network request exhausted its retry budget");
 }
 
 function tagValue(xml, names) {

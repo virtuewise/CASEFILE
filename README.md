@@ -68,7 +68,7 @@ These labels describe the status of a claim or item, not a person's guilt or inn
 - **Reproducible:** preserve enough methodological detail for another researcher to assess the work, without exposing sensitive data or creating security risks.
 - **Correctable:** document corrections openly and promptly.
 
-Read [ETHICS.md](ETHICS.md) and [METHODOLOGY.md](METHODOLOGY.md) before contributing.
+Read [ETHICS.md](ETHICS.md), [METHODOLOGY.md](METHODOLOGY.md), and the [Legal & Ethical Governance Framework](governance/LEGAL_GOVERNANCE.md) before contributing. The governance framework adds source-collection controls, privacy and retention safeguards, evidence-handling requirements, incident escalation, and publication review gates.
 
 ## Repository map
 
@@ -79,6 +79,7 @@ CASEFILE/
 ├── brand/                # Identity guide, design tokens, and vector marks
 ├── production/           # Production workflow and reusable exhibit masters
 ├── archive/              # Separate Astro public publishing application
+├── governance/           # Legal, privacy, collection, and editorial controls
 ├── visual-standards/     # Exhibit and publication guidance
 ├── published-reports/    # Final public-facing reports
 ├── CONTRIBUTING.md       # How to propose and contribute research

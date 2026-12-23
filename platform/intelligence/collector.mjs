@@ -40,6 +40,13 @@ export function classifySourceError(error) {
   return "source-error";
 }
 
+function isRetryableTransportError(error) {
+  const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : "";
+  if (/^(ERR_TLS_|CERT|ERR_CERT)/i.test(causeCode)) return false;
+  if (classifySourceError(error) === "timeout") return true;
+  return /^(ERR_HTTP2_STREAM_ERROR|ECONNRESET|ECONNREFUSED|EPIPE|ETIMEDOUT|EAI_AGAIN|UND_ERR_SOCKET|UND_ERR_CONNECT_TIMEOUT)$/.test(causeCode);
+}
+
 const SIGNAL_TERMS = [
   ["ransomware", /ransomware|extortion/i],
   ["data-breach", /data breach|data leak|exposed records/i],

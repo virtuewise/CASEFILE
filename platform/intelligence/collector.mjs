@@ -183,7 +183,16 @@ async function safeFetchWithRetry(rawUrl, options) {
       return { ...await safeFetch(rawUrl, options), attempts: attempt };
     } catch (error) {
       error.casefileAttempts = attempt;
-      const retryable = ["network-error", "timeout"].includes(classifySourceError(error));
+      const causeCode = typeof error?.cause?.code === "string" ? error.cause.code : "";
+      const retryableTransportCodes = new Set([
+        "ECONNRESET",
+        "EAI_AGAIN",
+        "UND_ERR_SOCKET",
+        "UND_ERR_CONNECT_TIMEOUT",
+        "ERR_HTTP2_STREAM_ERROR",
+        "ETIMEDOUT",
+      ]);
+      const retryable = classifySourceError(error) === "timeout" || retryableTransportCodes.has(causeCode);
       if (!retryable || attempt === MAX_FEED_ATTEMPTS) throw error;
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * attempt));
     }

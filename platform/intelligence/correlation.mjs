@@ -88,15 +88,13 @@ export function suggestCorrelations(items, { maxItems = MAX_INPUT_ITEMS, maxSugg
   });
   const tokenSets = normalized.map((item) => titleTokens(item.title));
   const topicSets = normalized.map(itemTopics);
-  const frequencies = new Map();
-  tokenSets.forEach((tokens) => tokens.forEach((token) => {
-    frequencies.set(token, (frequencies.get(token) ?? 0) + 1);
-  }));
-  const frequencyLimit = Math.max(3, Math.ceil(normalized.length * 0.4));
+  // Keep every title token in the inverted index. Frequency-based pruning
+  // can remove the only shared terms between two otherwise valid records and
+  // silently hide an investigative lead. The 500-item input bound keeps the
+  // worst-case candidate-pair set finite (124,750 pairs).
   const invertedIndex = new Map();
   tokenSets.forEach((tokens, index) => {
     for (const token of tokens) {
-      if ((frequencies.get(token) ?? 0) > frequencyLimit) continue;
       const matches = invertedIndex.get(token) ?? [];
       matches.push(index);
       invertedIndex.set(token, matches);

@@ -368,3 +368,21 @@ test("records exhausted bounded retries without dropping other source records", 
   assert.equal(result.summary.itemsCollected, 1);
   assert.equal(result.items[0].sourceId, "second-feed");
 });
+
+
+test("does not retry TLS certificate failures", async () => {
+  let calls = 0;
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => {
+      calls += 1;
+      throw Object.assign(new Error("fetch failed"), {
+        cause: { code: "ERR_TLS_CERT_ALTNAME_INVALID" },
+      });
+    },
+    enrich: false,
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.sources[0].attempts, 1);
+  assert.equal(result.errors[0].errorCode, "network-error");
+});

@@ -9,6 +9,8 @@ const MAX_ARTICLES_PER_RUN = 30;
 const MAX_ITEMS_PER_SOURCE = 5_000;
 const DEFAULT_TIMEOUT_MS = 12_000;
 const MAX_NETWORK_CONCURRENCY = 4;
+const MAX_FEED_ATTEMPTS = 2;
+const RETRY_DELAY_MS = 250;
 const USER_AGENT = "CASEFILE-ResearchBot/1.0 (+https://github.com/virtuewise/CASEFILE; public research feed collector)";
 const TRACKING_PARAMETERS = /^(utm_.+|fbclid|gclid|mc_cid|mc_eid)$/i;
 
@@ -169,6 +171,24 @@ async function safeFetch(rawUrl, { allowedHosts, fetchImpl, timeoutMs, maxBytes 
     durationMs: Math.round(performance.now() - startedAt),
     responseBytes: Buffer.byteLength(body),
   };
+}
+
+/**
+ * Retry only transient transport failures. HTTP errors, redirects, invalid
+ * payloads and size-limit violations remain single-attempt failures.
+ */
+async function safeFetchWithRetry(rawUrl, options) {
+  for (let attempt = 1; attempt <= MAX_FEED_ATTEMPTS; attempt += 1) {
+    try {
+      return { ...await safeFetch(rawUrl, options), attempts: attempt };
+    } catch (error) {
+      error.casefileAttempts = attempt;
+      const retryable = ["network-error", "timeout"].includes(classifySourceError(error));
+      if (!retryable || attempt === MAX_FEED_ATTEMPTS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS * attempt));
+    }
+  }
+  throw new Error("Feed request exhausted its retry budget");
 }
 
 function tagValue(xml, names) {
@@ -424,7 +444,7 @@ export async function collectIntelligence({
     async (source) => {
       const sourceStartedAt = Date.now();
       try {
-        const result = await safeFetch(source.url, {
+        const result = await safeFetchWithRetry(source.url, {
           allowedHosts, fetchImpl, timeoutMs: source.timeoutMs ?? timeoutMs, maxBytes: source.maxFeedBytes ?? MAX_FEED_BYTES,
         });
         const contentType = (result.response.headers.get("content-type") ?? "").toLowerCase();
@@ -442,6 +462,7 @@ export async function collectIntelligence({
             httpStatus: result.response.status,
             durationMs: result.durationMs,
             responseBytes: result.responseBytes,
+            attempts: result.attempts,
             items,
           },
           error: null,
@@ -457,9 +478,10 @@ export async function collectIntelligence({
             count: 0,
             durationMs: Math.max(0, Date.now() - sourceStartedAt),
             errorCode,
+            attempts: error.casefileAttempts ?? 1,
             items: [],
           },
-          error: { sourceId: source.id, message, errorCode, causeCode },
+          error: { sourceId: source.id, message, errorCode, causeCode, attempts: error.casefileAttempts ?? 1 },
         };
       }
     },

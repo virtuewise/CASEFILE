@@ -306,3 +306,65 @@ test("collects sources with bounded concurrency while preserving every record an
   assert.deepEqual(result.sources.map((entry) => entry.sourceId), sources.map((entry) => entry.id));
   assert.deepEqual(new Set(result.items.map((entry) => entry.sourceId)), new Set(sources.map((entry) => entry.id)));
 });
+
+
+test("retries a transient feed transport failure once and preserves the full response", async () => {
+  let calls = 0;
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => {
+      calls += 1;
+      if (calls === 1) {
+        throw Object.assign(new Error("fetch failed"), { cause: { code: "ERR_HTTP2_STREAM_ERROR" } });
+      }
+      return response(feed);
+    },
+    enrich: false,
+  });
+  assert.equal(calls, 2);
+  assert.equal(result.summary.sourcesSucceeded, 1);
+  assert.equal(result.sources[0].attempts, 2);
+  assert.equal(result.summary.itemsCollected, 1);
+  assert.equal(result.items[0].assessment, "unverified");
+});
+
+test("does not retry permanent HTTP failures", async () => {
+  let calls = 0;
+  const result = await collectIntelligence({
+    sources: [source],
+    fetchImpl: async () => {
+      calls += 1;
+      return new Response(null, { status: 403 });
+    },
+    enrich: false,
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.sources[0].attempts, 1);
+  assert.equal(result.errors[0].attempts, 1);
+  assert.equal(result.sources[0].errorCode, "http-error");
+});
+
+test("records exhausted bounded retries without dropping other source records", async () => {
+  let failingCalls = 0;
+  const secondSource = {
+    ...source, id: "second-feed", name: "Second Feed",
+    url: "https://second.example.test/rss",
+  };
+  const result = await collectIntelligence({
+    sources: [source, secondSource],
+    fetchImpl: async (url) => {
+      if (new URL(url).hostname === "feed.example.test") {
+        failingCalls += 1;
+        throw Object.assign(new Error("fetch failed"), { cause: { code: "ERR_HTTP2_STREAM_ERROR" } });
+      }
+      return response(feed.replaceAll("feed.example.test", "second.example.test"));
+    },
+    enrich: false,
+  });
+  assert.equal(failingCalls, 2);
+  assert.equal(result.sources[0].attempts, 2);
+  assert.equal(result.errors[0].attempts, 2);
+  assert.equal(result.summary.sourcesSucceeded, 1);
+  assert.equal(result.summary.itemsCollected, 1);
+  assert.equal(result.items[0].sourceId, "second-feed");
+});

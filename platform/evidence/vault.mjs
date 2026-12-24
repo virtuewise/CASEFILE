@@ -46,8 +46,8 @@ function requireRequestId(value) {
 
 function safeFilename(value) {
   if (value === undefined || value === null || value === "") return undefined;
-  const name = String(value).replace(/\\\\/g, "/").split("/").pop()
-    .replace(/[\\u0000-\\u001f\\u007f]/g, "").trim();
+  const name = String(value).replace(/\\/g, "/").split("/").pop()
+    .replace(/[\u0000-\u001f\u007f]/g, "").trim();
   if (!name || name.length > 255 || name === "." || name === "..") {
     throw fail("INVALID_FILENAME", "Original filename is invalid");
   }
@@ -74,14 +74,14 @@ function sniffMediaType(bytes) {
   } catch {
     throw fail("UNSUPPORTED_MEDIA_TYPE", "Artifact is not a supported document or UTF-8 text file");
   }
-  if (text.includes("\\u0000") || /[\\u0001-\\u0008\\u000b\\u000c\\u000e-\\u001f]/.test(text)) {
+  if (text.includes("\u0000") || /[\u0001-\u0008\u000b\u000c\u000e-\u001f]/.test(text)) {
     throw fail("UNSUPPORTED_MEDIA_TYPE", "Binary content is not accepted as plain text");
   }
   try {
     JSON.parse(text);
     return "application/json";
   } catch {
-    return text.includes(",") && text.split(/\\r?\\n/).length > 1 ? "text/csv" : "text/plain";
+    return text.includes(",") && text.split(/\r?\n/).length > 1 ? "text/csv" : "text/plain";
   }
 }
 

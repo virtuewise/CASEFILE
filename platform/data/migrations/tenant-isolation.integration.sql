@@ -1,12 +1,6 @@
 -- Live RLS regression suite. Run after 001_private_persistence.sql as a
 -- database administrator. The application role is deliberately not an owner.
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'casefile_runtime') THEN
-    CREATE ROLE casefile_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-  END IF;
-END
-$$;
+CREATE ROLE casefile_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 
 GRANT USAGE ON SCHEMA public TO casefile_runtime;
 GRANT EXECUTE ON FUNCTION casefile_has_workspace_access(uuid, text[]) TO casefile_runtime;

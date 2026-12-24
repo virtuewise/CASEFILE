@@ -1,0 +1,88 @@
+name: CASEFILE ACSC transport diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Compare supported HTTPS transports
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Verify pinned Node.js
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Probe ACSC feed without storing response content
+        shell: bash
+        run: |
+          set +e
+          URL='https://www.cyber.gov.au/acsc/view-all-content/alerts/rss'
+          echo 'Probe 1: Node.js fetch (same transport family as collector)'
+          node --input-type=module <<'NODE'
+          const url = 'https://www.cyber.gov.au/acsc/view-all-content/alerts/rss';
+          try {
+            const response = await fetch(url, {
+              method: 'GET',
+              redirect: 'manual',
+              signal: AbortSignal.timeout(20000),
+              headers: {
+                'user-agent': 'CASEFILE-Transport-Diagnostic/1.0',
+                accept: 'application/rss+xml, application/atom+xml, application/xml',
+              },
+            });
+            console.log(JSON.stringify({
+              transport: 'node-fetch',
+              status: response.status,
+              ok: response.ok,
+              redirected: response.redirected,
+              contentType: response.headers.get('content-type'),
+            }));
+            await response.body?.cancel();
+          } catch (error) {
+            let cause = error?.cause;
+            const causes = [];
+            for (let depth = 0; cause && depth < 4; depth += 1) {
+              causes.push({
+                name: typeof cause.name === 'string' ? cause.name : undefined,
+                code: typeof cause.code === 'string' ? cause.code : undefined,
+              });
+              cause = cause.cause;
+            }
+            console.log(JSON.stringify({
+              transport: 'node-fetch',
+              status: 'failed',
+              name: error?.name,
+              causeCodes: causes,
+            }));
+          }
+          NODE
+
+          echo 'Probe 2: curl forced to HTTP/1.1'
+          curl --http1.1 --max-time 20 --silent --show-error --output /dev/null \
+            --write-out 'transport=curl-http1.1 status=%{http_code} version=%{http_version} remote_ip=%{remote_ip} seconds=%{time_total}\n' \
+            "$URL" || echo 'transport=curl-http1.1 status=failed'
+
+          echo 'Probe 3: curl forced to HTTP/2 when supported'
+          if curl --version | grep -q HTTP2; then
+            curl --http2 --max-time 20 --silent --show-error --output /dev/null \
+              --write-out 'transport=curl-http2 status=%{http_code} version=%{http_version} remote_ip=%{remote_ip} seconds=%{time_total}\n' \
+              "$URL" || echo 'transport=curl-http2 status=failed'
+          else
+            echo 'transport=curl-http2 status=unsupported-by-runner-curl'
+          fi

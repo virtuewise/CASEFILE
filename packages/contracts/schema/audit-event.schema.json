@@ -34,6 +34,8 @@
     "action": {
       "enum": [
         "workspace.created",
+        "research_record.created",
+        "research_record.updated",
         "membership.invited",
         "membership.accepted",
         "membership.role_changed",

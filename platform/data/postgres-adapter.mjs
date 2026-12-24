@@ -67,6 +67,7 @@ async function inActorTransaction(pool, actorId, operation) {
   assertUuid(actorId, "actorId");
   const client = await pool.connect();
   let began = false;
+  let releaseError;
   try {
     await client.query("BEGIN");
     began = true;
@@ -77,11 +78,11 @@ async function inActorTransaction(pool, actorId, operation) {
     return result;
   } catch (error) {
     if (began) {
-      try { await client.query("ROLLBACK"); } catch { /* Preserve original failure. */ }
+      try { await client.query("ROLLBACK"); } catch (rollbackError) { releaseError = rollbackError; }
     }
     throw normalizeError(error);
   } finally {
-    client.release();
+    client.release(releaseError);
   }
 }
 

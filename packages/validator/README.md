@@ -78,15 +78,7 @@ A successful result is not fact-checking, legal advice, a safety review, or edit
 
 This package follows semantic versioning. Releases use tags named `validator-vX.Y.Z`.
 
-The GitHub Actions release workflow publishes to the GitHub npm registry at
-`https://npm.pkg.github.com` using the repository-scoped `GITHUB_TOKEN`. No
-npmjs.com account or npm publishing token is required.
-
-The package is scoped to `@virtuewise`, matching the GitHub account that owns
-the repository. The first publication may create the package with private
-visibility. Change its GitHub package settings to public if public installation
-is intended. Consumers authenticate with a personal access token (classic)
-that has `read:packages`.
+The GitHub Actions release workflow publishes to the public npm registry using npm trusted publishing (OIDC) and provenance attestations. Configure `virtuewise/CASEFILE` and `.github/workflows/publish-npm.yml` as the trusted publisher for `@virtuewise/validator` in npm package settings before creating a release tag. No long-lived npm token is stored in GitHub Actions.
 
 ## License and scope
 

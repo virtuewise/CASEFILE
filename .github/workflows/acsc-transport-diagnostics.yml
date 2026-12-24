@@ -2,6 +2,11 @@ name: CASEFILE ACSC transport diagnostics
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/acsc-transport-diagnostics.yml
 
 permissions:
   contents: read

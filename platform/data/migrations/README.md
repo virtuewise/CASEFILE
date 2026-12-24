@@ -51,7 +51,12 @@ COMMIT;
 
 The API must never copy an actor ID, role, or workspace membership from an untrusted browser payload. Clear context automatically at transaction end by using SET LOCAL; never use session-wide SET on pooled connections.
 
-RLS checks active membership against the target row's workspace. The helper functions are SECURITY DEFINER with a fixed search_path; their owner must be the migration/schema owner. They expose only boolean authorization checks. The membership table is intentionally not FORCE ROW LEVEL SECURITY so the narrowly scoped helper can inspect membership without recursive RLS evaluation. The application role must not own the table.
+RLS checks active membership against the target row's workspace. Helper
+functions use SECURITY DEFINER with a fixed search_path and must be owned
+by the migration/schema owner. They expose only boolean authorization checks.
+The membership table is intentionally not FORCE ROW LEVEL SECURITY, allowing
+the narrowly scoped helper to inspect membership without recursive RLS
+evaluation. The application role must not own the table.
 
 **RLS is defense in depth, not a substitute for parameterized SQL or safe server code.** A SQL injection running with the application role could alter transaction-local settings. Prevent injection, keep credentials server-only, and test tenant isolation with the actual production role.
 

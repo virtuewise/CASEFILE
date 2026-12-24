@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:casefile:schema:evidence-vault-record:1.0",
+  "title": "CASEFILE Evidence Vault Record",
+  "description": "Metadata and custody manifest for a privately stored evidence object. This contract does not store the object, verify its hash, authorize access, or establish authenticity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "workspaceId",
+    "investigationId",
+    "evidenceId",
+    "recordVersion",
+    "createdAt",
+    "createdBy",
+    "classification",
+    "artifact",
+    "acquisition",
+    "custodyEvents"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workspaceId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "investigationId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "evidenceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "recordVersion": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdBy": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "classification": {
+      "enum": [
+        "public",
+        "internal",
+        "restricted",
+        "confidential",
+        "highly-restricted"
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "storageKey",
+        "mediaType",
+        "byteLength",
+        "digest"
+      ],
+      "properties": {
+        "storageKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9][A-Za-z0-9._/-]*$"
+        },
+        "mediaType": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10737418240
+        },
+        "digest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "algorithm",
+            "value"
+          ],
+          "properties": {
+            "algorithm": {
+              "const": "sha-256"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "originalFilename": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "storageObjectVersion": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "acquisition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "capturedAt",
+        "capturedBy"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "manual-upload",
+            "public-web",
+            "official-api",
+            "public-records-request",
+            "archive-export",
+            "other-documented"
+          ]
+        },
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capturedBy": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sourceUri": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "sourceAccessedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "toolName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "toolVersion": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "custodyEvents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/custodyEvent"
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policyId": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "reviewAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "legalHold": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "supersedes": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    }
+  },
+  "$defs": {
+    "custodyEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "action",
+        "actorId",
+        "occurredAt",
+        "requestId",
+        "previousEventHash",
+        "eventHash"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "action": {
+          "enum": [
+            "captured",
+            "hashed",
+            "integrity-verified",
+            "accessed",
+            "exported",
+            "transferred",
+            "redacted",
+            "retention-reviewed"
+          ]
+        },
+        "actorId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "previousEventHash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "eventHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

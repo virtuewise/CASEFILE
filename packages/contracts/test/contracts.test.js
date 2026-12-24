@@ -16,7 +16,8 @@ test("all platform schemas declare the supported JSON Schema dialect", async () 
     "workspace.schema.json",
     "membership.schema.json",
     "audit-event.schema.json",
-    "dossier-publication.schema.json"
+    "dossier-publication.schema.json",
+    "evidence-vault-record.schema.json"
   ]) {
     const schema = await loadSchema(name);
     assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
@@ -47,6 +48,8 @@ test("audit events model append-only actions without credential fields", async (
   assert.ok(schema.required.includes("occurredAt"));
   assert.ok(schema.required.includes("requestId"));
   assert.ok(schema.properties.action.enum.includes("access.denied"));
+  assert.ok(schema.properties.action.enum.includes("evidence.integrity_verified"));
+  assert.ok(schema.properties.resourceType.enum.includes("evidence"));
   assert.ok(!Object.hasOwn(schema.properties, "password"));
   assert.ok(!Object.hasOwn(schema.properties, "token"));
   assert.equal(schema.additionalProperties, false);
@@ -69,3 +72,7 @@ test("publication handoff references the canonical validator schema", async () =
   const validatorSchema = JSON.parse(await readFile(validatorSchemaPath, "utf8"));
   assert.equal(validatorSchema.$id, "urn:casefile:schema:investigation:1.0");
 });
+
+test("evidence vault records bind private artifacts to provenance and workspace scope", async () => { const schema = await loadSchema("evidence-vault-record.schema.json"); assert.equal(schema.additionalProperties, false); assert.equal(schema.properties.artifact.properties.digest.properties.algorithm.const, "sha-256"); assert.match(schema.properties.artifact.properties.digest.properties.value.pattern, /64/); assert.ok(schema.properties.acquisition.required.includes("method")); assert.ok(schema.properties.custodyEvents.items.$ref.includes("custodyEvent")); });
+test("evidence vault custody events support verifiable append-only hash chaining", async () => { const schema = await loadSchema("evidence-vault-record.schema.json"); const event = schema.$defs.custodyEvent; assert.ok(event.required.includes("eventHash")); assert.ok(event.required.includes("previousEventHash")); assert.ok(event.required.includes("requestId")); assert.equal(event.additionalProperties, false); });
+test("evidence vault metadata excludes artifact bytes and credential material", async () => { const schema = await loadSchema("evidence-vault-record.schema.json"); assert.ok(!Object.hasOwn(schema.properties, "content")); assert.ok(!Object.hasOwn(schema.properties, "password")); assert.ok(!Object.hasOwn(schema.properties, "token")); assert.ok(!Object.hasOwn(schema.properties.artifact.properties, "publicUrl")); });

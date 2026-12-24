@@ -5,11 +5,32 @@
   "description": "An append-only audit record. Do not include credentials, raw invitation tokens, or unnecessary personal data.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "workspaceId", "actorId", "action", "resourceType", "resourceId", "occurredAt", "requestId"],
+  "required": [
+    "id",
+    "workspaceId",
+    "actorId",
+    "action",
+    "resourceType",
+    "resourceId",
+    "occurredAt",
+    "requestId"
+  ],
   "properties": {
-    "id": { "type": "string", "format": "uuid" },
-    "workspaceId": { "type": "string", "format": "uuid" },
-    "actorId": { "type": ["string", "null"], "format": "uuid" },
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "workspaceId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "actorId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid"
+    },
     "action": {
       "enum": [
         "workspace.created",
@@ -21,6 +42,10 @@
         "investigation.created",
         "investigation.updated",
         "source.created",
+        "evidence.created",
+        "evidence.integrity_verified",
+        "evidence.accessed",
+        "evidence.exported",
         "claim.updated",
         "review.submitted",
         "review.approved",
@@ -32,12 +57,39 @@
       ]
     },
     "resourceType": {
-      "enum": ["workspace", "membership", "investigation", "source", "claim", "review", "publication", "export"]
+      "enum": [
+        "workspace",
+        "membership",
+        "investigation",
+        "source",
+        "evidence",
+        "claim",
+        "review",
+        "publication",
+        "export"
+      ]
     },
-    "resourceId": { "type": "string", "minLength": 1, "maxLength": 160 },
-    "occurredAt": { "type": "string", "format": "date-time" },
-    "requestId": { "type": "string", "minLength": 1, "maxLength": 160 },
-    "summary": { "type": "string", "maxLength": 500 },
-    "metadata": { "type": "object", "maxProperties": 30 }
+    "resourceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "metadata": {
+      "type": "object",
+      "maxProperties": 30
+    }
   }
 }

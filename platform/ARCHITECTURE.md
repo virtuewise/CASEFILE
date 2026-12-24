@@ -82,6 +82,24 @@ A publication handoff must carry:
 
 The public archive accepts only explicitly released publication records. A later correction or withdrawal is a new, traceable event and public archive update.
 
+## Private Evidence Vault service core
+
+The provider-neutral service core lives in `platform/evidence/vault.mjs`.
+It requires a trusted request context, explicit evidence permissions, a
+private immutable object-storage adapter, a real scanner adapter, and a
+transactional repository/audit adapter. It computes SHA-256 server-side,
+validates a bounded set of file signatures, fails closed when scanning is
+unavailable or non-clean, verifies bytes before reads, and maintains a
+hash-linked custody event sequence.
+
+This service core is not a production deployment. Its tests use in-memory
+adapters and do not prove cloud IAM, encryption, database row-level security,
+transactional guarantees, backup recovery, or scanner effectiveness. No
+provider has been connected. The workbench must not expose uploads until
+production adapters and operational controls have been implemented and
+independently tested. The public archive remains isolated from this service
+and its private object store.
+
 ## Audit and version history
 
 Audit records are append-only and capture actor, workspace, action, resource, timestamp, and request correlation ID. Audit payloads must exclude secrets and unnecessary personal data. Corrections to the audit record are represented by a subsequent event; application roles must not update or delete prior events.

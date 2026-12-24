@@ -10,6 +10,7 @@ This migration defines the first durable relational boundary for the private Obs
 - Workspace-scoped append-only audit events.
 - PostgreSQL row-level security (RLS) policies for all five tables.
 - Server-set actor context and active-membership checks.
+- Database guards preventing silent workspace ownership transfer, owner-membership demotion, and membership identity changes.
 
 PostgreSQL 15 or later is required. Apply this migration to a dedicated private database only. Never point the public Astro archive or static-site build at this database.
 

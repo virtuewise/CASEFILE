@@ -32,6 +32,12 @@ A failed lookup is reported as an invalid reference without exposing the content
 
 Task `relatedRecordIds` remain untyped references in this contract and are not resolved by the repository. A future typed relationship contract should define allowed target types and lifecycle semantics before those links are treated as authoritative.
 
+## PostgreSQL deployment foundation
+
+A first PostgreSQL 15+ migration now lives in [`migrations/001_private_persistence.sql`](./migrations/001_private_persistence.sql). It defines workspace and membership tables, tenant-scoped research records, private evidence manifests, append-only audit events, RLS policies, and database guards for immutable evidence manifests. Deployment prerequisites, dedicated runtime-role grants, transaction-local actor context, and known limitations are documented in [`migrations/README.md`](./migrations/README.md).
+
+The migration is not automatically applied and does not connect a live database. A concrete adapter and live PostgreSQL integration suite are still required before operational use.
+
 ## Deliberate limits
 
 These contracts are not a database, encryption layer, source authenticity verifier, evidence truth engine, or publication validator. They do not store attachments. A production storage adapter still needs private object storage, malware scanning, retention and deletion policy, backups, restore tests, and audit integration.

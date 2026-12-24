@@ -85,7 +85,7 @@ test("uses stable keyset pagination and returns an opaque continuation cursor", 
   assert.deepEqual(page.items, [record]);
   assert.equal(typeof page.nextCursor, "string");
   const decoded = JSON.parse(Buffer.from(page.nextCursor, "base64url").toString("utf8"));
-  assert.deepEqual(decoded, { updatedAt: "2026-12-24T10:00:00.000Z", recordId: "case-001" });
+  assert.deepEqual(decoded, { updatedAt: "2026-12-24 10:00:00.123456+00", recordId: "case-001" });
   const query = pool.calls.find((call) => call.text?.startsWith("SELECT payload, record_id"));
   assert.match(query.text, /ORDER BY updated_at DESC, record_id ASC LIMIT \$6/);
   assert.deepEqual(query.values, [workspaceId, investigationId, "investigation", null, null, 2]);

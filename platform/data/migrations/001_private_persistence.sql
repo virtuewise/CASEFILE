@@ -235,6 +235,20 @@ CREATE TRIGGER casefile_evidence_manifest_guard
   BEFORE UPDATE ON casefile_evidence_vault_records
   FOR EACH ROW EXECUTE FUNCTION casefile_guard_evidence_update();
 
+CREATE FUNCTION casefile_jsonb_object_size(value jsonb)
+RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+PARALLEL SAFE
+SET search_path = pg_catalog, public
+AS $object_size$
+  SELECT CASE
+    WHEN jsonb_typeof(value) = 'object' THEN
+      (SELECT count(*)::integer FROM jsonb_object_keys(value))
+    ELSE 0
+  END;
+$object_size$;
+
 CREATE TABLE casefile_audit_events (
   id uuid PRIMARY KEY,
   workspace_id uuid NOT NULL REFERENCES casefile_workspaces(id),
@@ -245,7 +259,7 @@ CREATE TABLE casefile_audit_events (
   occurred_at timestamptz NOT NULL,
   request_id text NOT NULL CHECK (length(btrim(request_id)) BETWEEN 1 AND 160),
   summary text CHECK (summary IS NULL OR length(summary) <= 500),
-  metadata jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(metadata) = 'object' AND jsonb_object_length(metadata) <= 30)
+  metadata jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(metadata) = 'object' AND casefile_jsonb_object_size(metadata) <= 30)
 );
 
 CREATE INDEX casefile_audit_workspace_time

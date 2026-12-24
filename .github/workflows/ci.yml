@@ -265,6 +265,45 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  postgres-integration:
+    name: PostgreSQL tenant isolation integration
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: casefile-ci-only
+          POSTGRES_DB: casefile_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d casefile_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Apply private persistence migration
+        env:
+          PGPASSWORD: casefile-ci-only
+        run: psql "postgresql://postgres@localhost:5432/casefile_test" -v ON_ERROR_STOP=1 -f platform/data/migrations/001_private_persistence.sql
+
+      - name: Verify tenant isolation and transaction context
+        env:
+          PGPASSWORD: casefile-ci-only
+        run: psql "postgresql://postgres@localhost:5432/casefile_test" -v ON_ERROR_STOP=1 -f platform/data/migrations/tenant-isolation.integration.sql
+
   quality-gate:
     name: CASEFILE required CI quality gate
     if: always()
@@ -279,6 +318,7 @@ jobs:
       - archive
       - ai-safety
       - governance
+      - postgres-integration
     runs-on: ubuntu-latest
     steps:
       - name: Require every CI domain to pass
@@ -293,9 +333,10 @@ jobs:
           ARCHIVE_RESULT: ${{ needs.archive.result }}
           AI_SAFETY_RESULT: ${{ needs.ai-safety.result }}
           GOVERNANCE_RESULT: ${{ needs.governance.result }}
+          POSTGRES_INTEGRATION_RESULT: ${{ needs.postgres-integration.result }}
         run: |
           set -euo pipefail
-          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$EVIDENCE_VAULT_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT" "$AI_SAFETY_RESULT" "$GOVERNANCE_RESULT"; do
+          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$EVIDENCE_VAULT_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT" "$AI_SAFETY_RESULT" "$GOVERNANCE_RESULT" "$POSTGRES_INTEGRATION_RESULT"; do
             if [ "$result" != "success" ]; then
               printf 'A required CI domain did not pass: %s\\n' "$result" >&2
               exit 1

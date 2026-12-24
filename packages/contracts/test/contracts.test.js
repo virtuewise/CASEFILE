@@ -49,6 +49,7 @@ test("audit events model append-only actions without credential fields", async (
   assert.ok(schema.required.includes("requestId"));
   assert.ok(schema.properties.action.enum.includes("access.denied"));
   assert.ok(schema.properties.action.enum.includes("evidence.integrity_verified"));
+  assert.ok(schema.properties.action.enum.includes("evidence.integrity_failed"));
   assert.ok(schema.properties.resourceType.enum.includes("evidence"));
   assert.ok(!Object.hasOwn(schema.properties, "password"));
   assert.ok(!Object.hasOwn(schema.properties, "token"));

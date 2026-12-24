@@ -27,10 +27,10 @@ Treat the repository's code, tests, migration files and workflow definitions as 
 
 ## Repository
 
-- Source: https://github.com/virtuewise/CASEFILE
-- Public publication: https://virtuewise.github.io/CASEFILE/
-- Issues: https://github.com/virtuewise/CASEFILE/issues
-- Pull requests: https://github.com/virtuewise/CASEFILE/pulls
+- [Source repository](https://github.com/virtuewise/CASEFILE)
+- [Public publication](https://virtuewise.github.io/CASEFILE/)
+- [Issues](https://github.com/virtuewise/CASEFILE/issues)
+- [Pull requests](https://github.com/virtuewise/CASEFILE/pulls)
 
 ## Native GitHub Wiki
 

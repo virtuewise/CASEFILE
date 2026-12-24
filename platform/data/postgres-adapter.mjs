@@ -67,6 +67,22 @@ function normalizeError(error) {
   return error;
 }
 
+function insertAuditEvent(client, event, workspaceId, actorId) {
+  if (!event || event.workspaceId !== workspaceId || event.actorId !== actorId
+    || typeof event.id !== "string" || typeof event.requestId !== "string"
+    || typeof event.action !== "string" || typeof event.resourceType !== "string"
+    || typeof event.resourceId !== "string" || typeof event.occurredAt !== "string") {
+    throw fail("INVALID_AUDIT_EVENT", "Audit event must have verified tenant, actor and request attribution");
+  }
+  return client.query(
+    "INSERT INTO casefile_audit_events " +
+    "(id, workspace_id, actor_id, action, resource_type, resource_id, occurred_at, request_id, summary, metadata) " +
+    "VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7::timestamptz, $8, $9, $10::jsonb)",
+    [event.id, workspaceId, actorId, event.action, event.resourceType, event.resourceId,
+      event.occurredAt, event.requestId, event.summary ?? null, JSON.stringify(event.metadata ?? {})],
+  );
+}
+
 async function inActorTransaction(pool, actorId, operation) {
   assertUuid(actorId, "actorId");
   const client = await pool.connect();
@@ -100,8 +116,9 @@ export function createPostgresResearchAdapter({ pool } = {}) {
   }
 
   return Object.freeze({
-    async insert({ workspaceId, investigationId, actorId, record }) {
+    async insert({ workspaceId, investigationId, actorId, record, auditEvent }) {
       assertScope({ workspaceId, investigationId, actorId });
+      if (!auditEvent) throw fail("AUDIT_EVENT_REQUIRED", "Research mutations require an audit event");
       if (!record || !RECORD_TYPES.has(record.type) || record.workspaceId !== workspaceId
         || record.investigationId !== investigationId || typeof record.id !== "string" || !record.id.trim()) {
         throw fail("INVALID_INPUT", "Research record does not match the requested tenant scope");
@@ -114,6 +131,7 @@ export function createPostgresResearchAdapter({ pool } = {}) {
           [workspaceId, investigationId, record.id, record.type, record.revision,
             JSON.stringify(record), record.createdAt, record.updatedAt],
         );
+        await insertAuditEvent(client, auditEvent, workspaceId, actorId);
         return recordFromRow(result.rows[0]);
       });
     },
@@ -152,8 +170,9 @@ export function createPostgresResearchAdapter({ pool } = {}) {
       });
     },
 
-    async update({ workspaceId, investigationId, id, type, expectedRevision, patch, updatedBy, actorId }) {
+    async update({ workspaceId, investigationId, id, type, expectedRevision, patch, updatedBy, actorId, auditEvent }) {
       assertScope({ workspaceId, investigationId, actorId });
+      if (!auditEvent) throw fail("AUDIT_EVENT_REQUIRED", "Research mutations require an audit event");
       if (updatedBy !== actorId) throw fail("ACTOR_MISMATCH", "updatedBy must match the verified actor");
       if (!RECORD_TYPES.has(type)) throw fail("INVALID_RECORD_TYPE", "Unsupported research record type");
       if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) throw fail("INVALID_REVISION", "expectedRevision must be a positive integer");
@@ -174,7 +193,10 @@ export function createPostgresResearchAdapter({ pool } = {}) {
           "RETURNING records.payload",
           [workspaceId, investigationId, id, type, expectedRevision, JSON.stringify(patch), actorId],
         );
-        if (result.rows.length === 1) return recordFromRow(result.rows[0]);
+        if (result.rows.length === 1) {
+          await insertAuditEvent(client, auditEvent, workspaceId, actorId);
+          return recordFromRow(result.rows[0]);
+        }
         const current = await client.query(
           "SELECT revision FROM casefile_research_records WHERE workspace_id = $1::uuid " +
           "AND investigation_id = $2 AND record_id = $3 AND record_type = $4 LIMIT 1",

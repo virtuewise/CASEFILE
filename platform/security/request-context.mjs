@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 /**
  * Provider-neutral server request context boundary.
  *
@@ -98,6 +100,7 @@ export function createWorkspaceRequestContext({
       workspaceId,
       role: membership.role,
       action,
+      requestId: randomUUID(),
     });
   };
 }

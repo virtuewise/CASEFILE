@@ -5,6 +5,7 @@
  * predicate, use parameterized queries, and apply database row-level security.
  * This wrapper is defence in depth, not a substitute for database isolation.
  */
+import { randomUUID } from "node:crypto";
 import { authorizeWorkspaceAction } from "../security/authorization.mjs";
 import { isTrustedWorkspaceContext } from "../security/request-context.mjs";
 import { assertResearchRecord } from "./records.mjs";
@@ -36,7 +37,7 @@ function contextFor(context, action) {
     action,
   });
   if (!decision.allowed) throw fail("FORBIDDEN", "Workspace role cannot perform this research action");
-  return { actorId: context.actorId, workspaceId: context.workspaceId };
+  return { actorId: context.actorId, workspaceId: context.workspaceId, requestId: context.requestId };
 }
 
 function assertScope(record, workspaceId, investigationId) {
@@ -124,11 +125,18 @@ export function createResearchRepository({ adapter } = {}) {
       }
       if (candidate.type !== "investigation") validateId(candidate.investigationId, "investigationId");
       if (candidate.type !== "investigation") await assertReferences(adapter, scope, candidate);
+      const auditEvent = {
+        id: randomUUID(), workspaceId: scope.workspaceId, actorId: scope.actorId,
+        action: "research_record.created", resourceType: "research_record", resourceId: candidate.id,
+        occurredAt: new Date().toISOString(), requestId: scope.requestId,
+        summary: "Research record created", metadata: { recordType: candidate.type, revision: candidate.revision },
+      };
       const saved = await adapter.insert({
         workspaceId: scope.workspaceId,
         investigationId: candidate.investigationId,
         actorId: scope.actorId,
         record: clone(candidate),
+        auditEvent,
       });
       assertScope(saved, scope.workspaceId, candidate.investigationId);
       assertResearchRecord(saved);
@@ -194,6 +202,12 @@ export function createResearchRepository({ adapter } = {}) {
       assertResearchRecord(candidate);
       if (candidate.type !== "investigation") await assertReferences(adapter, scope, candidate);
 
+      const auditEvent = {
+        id: randomUUID(), workspaceId: scope.workspaceId, actorId: scope.actorId,
+        action: "research_record.updated", resourceType: "research_record", resourceId: id,
+        occurredAt: new Date().toISOString(), requestId: scope.requestId,
+        summary: "Research record updated", metadata: { recordType: type, revision: expectedRevision + 1 },
+      };
       const saved = await adapter.update({
         workspaceId: scope.workspaceId,
         investigationId,
@@ -203,6 +217,7 @@ export function createResearchRepository({ adapter } = {}) {
         patch: clone(patch),
         updatedBy: scope.actorId,
         actorId: scope.actorId,
+        auditEvent,
       });
       assertScope(saved, scope.workspaceId, investigationId);
       if (saved.type !== type || saved.revision !== expectedRevision + 1) {

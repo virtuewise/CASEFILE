@@ -72,7 +72,7 @@ Create a workspace and its first active owner membership in one server-side tran
 - Evidence storage bytes remain in a private object store; this schema stores only a manifest and opaque storage key.
 - SHA-256, byte length and storage key are pinned to manifest columns.
 - An evidence metadata update must preserve all manifest fields and append exactly one custody event while incrementing the record version exactly once.
-- The application must commit metadata and its corresponding audit event atomically in one transaction.
+- Research record create/update operations insert their audit event in the same PostgreSQL transaction; an audit insert failure rolls back the research mutation. Evidence manifest/custody adapters must follow the same atomicity rule.
 - Audit events cannot be updated, deleted or truncated by ordinary database operations; the trigger rejects mutations.
 - Database superusers and schema owners remain privileged operators. Use separate credentials, controlled break-glass procedures and external backup/audit controls.
 
@@ -84,4 +84,4 @@ host application to inject and securely configure that driver. No real uploads o
 should be entered until those components are connected and tested. It also does not claim to provide
 tamper-proof logs against database superusers.
 
-Before production use, complete live PostgreSQL integration tests for two-tenant isolation, role matrices, concurrent optimistic updates, rollback behavior, audit atomicity, connection-pool context reset, and evidence custody append races. Adapter contract tests alone do not prove database behavior. Validate backups/restores and storage encryption operationally.
+Before production use, complete live PostgreSQL integration tests for two-tenant isolation, role matrices, concurrent optimistic updates, rollback behavior, audit atomicity and failure rollback, connection-pool context reset, and evidence custody append races. Adapter contract tests alone do not prove database behavior. Validate backups/restores and storage encryption operationally.

@@ -105,6 +105,12 @@ test("creates a record with trusted actor and workspace attribution", async () =
   assert.equal(created.updatedBy, context.actorId);
   assert.equal(created.workspaceId, context.workspaceId);
   assert.equal(adapter.calls[0].workspaceId, context.workspaceId);
+  assert.equal(adapter.calls[0].auditEvent.actorId, context.actorId);
+  assert.equal(adapter.calls[0].auditEvent.workspaceId, context.workspaceId);
+  assert.equal(adapter.calls[0].auditEvent.action, "research_record.created");
+  assert.equal(adapter.calls[0].auditEvent.resourceId, created.id);
+  assert.equal(adapter.calls[0].auditEvent.metadata.recordType, "investigation");
+  assert.equal(adapter.calls[0].auditEvent.requestId, context.requestId);
 });
 
 test("scopes reads and lists by both workspace and investigation", async () => {
@@ -162,6 +168,10 @@ test("uses optimistic revisions and blocks immutable-field updates", async () =>
   assert.equal(updated.revision, 2);
   assert.equal(updated.updatedBy, context.actorId);
   assert.equal(updated.title, "Updated case title");
+  const mutation = adapter.calls.find((call) => call.method === "update");
+  assert.equal(mutation.auditEvent.action, "research_record.updated");
+  assert.equal(mutation.auditEvent.metadata.revision, 2);
+  assert.equal(mutation.auditEvent.requestId, context.requestId);
   await assert.rejects(repository.update({
     context, investigationId: "case-1", id: "case-1", type: "investigation",
     expectedRevision: 1, patch: { title: "Stale write" },

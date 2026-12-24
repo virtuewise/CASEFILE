@@ -171,3 +171,11 @@ test("discards a pooled client when rollback itself fails", async () => {
   await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record }), queryFailure);
   assert.equal(calls.at(-1).releaseError, rollbackFailure);
 });
+
+test("maps PostgreSQL row-level security failures to a safe authorization error", async () => {
+  const denied = Object.assign(new Error("row-level security policy violation"), { code: "42501" });
+  const pool = fakePool([denied]);
+  const adapter = createPostgresResearchAdapter({ pool });
+  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record }),
+    (error) => error.code === "FORBIDDEN" && error.message === "Database policy rejected the operation");
+});

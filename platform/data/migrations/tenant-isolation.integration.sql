@@ -124,7 +124,7 @@ BEGIN
     NULL;
   END;
 END
-$;
+$$;
 ROLLBACK;
 
 -- A reviewer can read the workspace but cannot insert research records.
@@ -148,7 +148,7 @@ BEGIN
     NULL;
   END;
 END
-$;
+$$;
 ROLLBACK;
 
 -- Even the owner cannot transfer workspace ownership through a broad UPDATE.
@@ -165,7 +165,7 @@ BEGIN
     NULL;
   END;
 END
-$;
+$$;
 ROLLBACK;
 
 RESET ROLE;

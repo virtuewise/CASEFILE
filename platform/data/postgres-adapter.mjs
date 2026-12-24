@@ -41,7 +41,7 @@ function decodeCursor(cursor) {
 
 function encodeCursor(row) {
   return Buffer.from(JSON.stringify({
-    updatedAt: new Date(row.updated_at).toISOString(),
+    updatedAt: typeof row.updated_at === "string" ? row.updated_at : new Date(row.updated_at).toISOString(),
     recordId: row.record_id,
   })).toString("base64url");
 }
@@ -135,7 +135,7 @@ export function createPostgresResearchAdapter({ pool } = {}) {
       const position = decodeCursor(cursor);
       return inActorTransaction(pool, actorId, async (client) => {
         const result = await client.query(
-          "SELECT payload, record_id, updated_at FROM casefile_research_records " +
+          "SELECT payload, record_id, updated_at::text AS updated_at FROM casefile_research_records " +
           "WHERE workspace_id = $1::uuid AND investigation_id = $2 AND record_type = $3 " +
           "AND ($4::timestamptz IS NULL OR updated_at < $4::timestamptz " +
           "OR (updated_at = $4::timestamptz AND record_id > $5)) " +

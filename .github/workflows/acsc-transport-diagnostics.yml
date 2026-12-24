@@ -51,11 +51,19 @@ jobs:
                 accept: 'application/rss+xml, application/atom+xml, application/xml',
               },
             });
+            const location = response.headers.get('location');
+            let redirectHost;
+            try {
+              redirectHost = location ? new URL(location, url).hostname : undefined;
+            } catch {
+              redirectHost = 'invalid-location-header';
+            }
             console.log(JSON.stringify({
               transport: 'node-fetch',
               status: response.status,
               ok: response.ok,
               redirected: response.redirected,
+              redirectHost,
               contentType: response.headers.get('content-type'),
             }));
             await response.body?.cancel();

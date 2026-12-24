@@ -1,16 +1,41 @@
 {
-  "name": "@casefile/contracts",
+  "name": "@virtuewise/contracts",
   "version": "0.1.0",
-  "private": true,
+  "description": "Shared, vendor-neutral JSON Schema contracts for CASEFILE workspaces, memberships, audit events, publication handoffs and evidence custody.",
   "type": "module",
-  "description": "Shared, vendor-neutral data contracts for CASEFILE public publishing and authenticated research services.",
   "exports": {
     "./schemas/*": "./schema/*"
   },
+  "files": [
+    "schema/",
+    "README.md"
+  ],
   "scripts": {
     "test": "node --test"
   },
   "engines": {
     "node": ">=26.15.1"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/virtuewise/CASEFILE.git",
+    "directory": "packages/contracts"
+  },
+  "homepage": "https://github.com/virtuewise/CASEFILE/tree/main/packages/contracts",
+  "bugs": {
+    "url": "https://github.com/virtuewise/CASEFILE/issues"
+  },
+  "keywords": [
+    "casefile",
+    "json-schema",
+    "investigations",
+    "evidence",
+    "audit",
+    "provenance"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

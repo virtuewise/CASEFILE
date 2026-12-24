@@ -11,6 +11,7 @@ import { authorizeWorkspaceAction } from "../security/authorization.mjs";
 import { isTrustedWorkspaceContext } from "../security/request-context.mjs";
 
 const MAX_BYTES_DEFAULT = 25 * 1024 * 1024;
+const MAX_BYTES_HARD = 100 * 1024 * 1024;
 const CLASSIFICATIONS = new Set(["public", "internal", "restricted", "confidential", "highly-restricted"]);
 const ACQUISITION_METHODS = new Set([
   "manual-upload", "public-web", "official-api", "public-records-request",
@@ -247,8 +248,8 @@ export function createEvidenceVault({
   if (!repository || repositoryMethods.some((method) => typeof repository[method] !== "function")) {
     throw new TypeError("Evidence repository must implement atomic metadata and audit operations");
   }
-  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 1024 * 1024 * 1024) {
-    throw new TypeError("maxBytes must be an integer between 1 byte and 1 GiB");
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_BYTES_HARD) {
+    throw new TypeError("maxBytes must be an integer between 1 byte and 100 MiB");
   }
 
   const timestamp = () => {
@@ -333,7 +334,7 @@ export function createEvidenceVault({
 
       const capturedAt = timestamp();
       const recordId = idFactory();
-      const storageKey = `${scope.workspaceId}/${investigationId}/${evidenceId}/${recordId}`;
+      const storageKey = `${scope.workspaceId}/${recordId}`;
       const custodyCaptured = makeCustodyEvent({
         action: "captured",
         actorId: scope.actorId,

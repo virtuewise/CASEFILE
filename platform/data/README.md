@@ -44,15 +44,26 @@ Deployment prerequisites, dedicated runtime-role grants, transaction-local
 actor context, and known limitations are documented in
 [`migrations/README.md`](./migrations/README.md).
 
-The migration is not automatically applied and does not connect a live database. The first concrete adapter is `postgres-adapter.mjs`. It accepts a node-postgres-compatible pool through dependency injection, scopes every operation by workspace and investigation, installs a transaction-local actor ID, uses parameterized SQL, and implements atomic revision checks plus keyset pagination. The driver and connection pool remain host-application responsibilities.
+The migration is not automatically applied and does not connect a live database. The first concrete adapter is `postgres-adapter.mjs`. It accepts a node-postgres-compatible pool through dependency injection.
+Every operation is scoped by workspace and investigation, installs a transaction-local actor ID, and uses parameterized SQL.
+It also implements atomic revision checks and keyset pagination. The driver and connection pool remain host-application responsibilities.
 
 ## PostgreSQL adapter integration
 
 Import `createPostgresResearchAdapter` from `postgres-adapter.mjs` and pass a server-side `pg.Pool` instance. The adapter deliberately does not import `pg`, so applications that do not use PostgreSQL do not acquire a database dependency. Pass the adapter to `createResearchRepository({ adapter })`.
 
-The pool must connect with a dedicated runtime role that is neither a table owner nor `BYPASSRLS`. Grant only the table privileges and helper-function execution documented in `migrations/README.md`. The adapter starts one transaction per operation, calls `set_config('casefile.actor_id', actorId, true)` after `BEGIN`, and commits or rolls back before releasing the connection. Do not set actor identity at session scope. Workspace and actor IDs must be UUIDs, matching the persistence schema.
+The pool must connect with a dedicated runtime role that is neither a table owner nor `BYPASSRLS`.
+Grant only the table privileges and helper-function execution documented in `migrations/README.md`.
+The adapter starts one transaction per operation and calls
+`set_config('casefile.actor_id', actorId, true)` after `BEGIN`.
+It commits or rolls back before releasing the connection. Do not set actor identity at session scope.
+Workspace and actor IDs must be UUIDs, matching the persistence schema.
 
-`postgres-adapter.test.mjs` exercises parameterization, tenant predicates, transaction-local actor setup, rollback, pagination, optimistic concurrency and error mapping with a deterministic pool double. It does not replace live PostgreSQL integration tests. Production rollout remains blocked on running the migration and two-tenant tests against the actual non-owner runtime role, including connection-pool reuse and RLS denial cases.
+`postgres-adapter.test.mjs` exercises parameterization, tenant predicates, transaction-local actor setup,
+rollback, pagination, optimistic concurrency and error mapping with a deterministic pool double.
+It does not replace live PostgreSQL integration tests. Production rollout remains blocked on running
+the migration and two-tenant tests against the actual non-owner runtime role, including connection-pool
+reuse and RLS denial cases.
 
 ## Deliberate limits
 

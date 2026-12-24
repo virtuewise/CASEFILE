@@ -14,7 +14,7 @@ const record = {
   referenceCode: "CASE-001",
   status: "active",
   createdAt: "2026-12-24T10:00:00.000Z",
-  updatedAt: "2026-12-24T10:00:00.000Z",
+  updatedAt: "2026-12-24 10:00:00.123456+00",
   createdBy: actorId,
   updatedBy: actorId,
   revision: 1,
@@ -76,8 +76,8 @@ test("uses stable keyset pagination and returns an opaque continuation cursor", 
   const second = { ...record, id: "case-002", investigationId: "case-001" };
   const pool = fakePool([{
     rows: [
-      { payload: record, record_id: "case-001", updated_at: "2026-12-24T10:00:00.000Z" },
-      { payload: second, record_id: "case-002", updated_at: "2026-12-24T10:00:00.000Z" },
+      { payload: record, record_id: "case-001", updated_at: "2026-12-24 10:00:00.123456+00" },
+      { payload: second, record_id: "case-002", updated_at: "2026-12-24 10:00:00.123456+00" },
     ],
   }]);
   const adapter = createPostgresResearchAdapter({ pool });

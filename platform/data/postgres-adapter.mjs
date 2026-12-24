@@ -118,6 +118,7 @@ export function createPostgresResearchAdapter({ pool } = {}) {
   return Object.freeze({
     async insert({ workspaceId, investigationId, actorId, record, auditEvent }) {
       assertScope({ workspaceId, investigationId, actorId });
+      if (!auditEvent) throw fail("AUDIT_EVENT_REQUIRED", "Research mutations require an audit event");
       if (!record || !RECORD_TYPES.has(record.type) || record.workspaceId !== workspaceId
         || record.investigationId !== investigationId || typeof record.id !== "string" || !record.id.trim()) {
         throw fail("INVALID_INPUT", "Research record does not match the requested tenant scope");
@@ -130,7 +131,7 @@ export function createPostgresResearchAdapter({ pool } = {}) {
           [workspaceId, investigationId, record.id, record.type, record.revision,
             JSON.stringify(record), record.createdAt, record.updatedAt],
         );
-        if (auditEvent) await insertAuditEvent(client, auditEvent, workspaceId, actorId);
+        await insertAuditEvent(client, auditEvent, workspaceId, actorId);
         return recordFromRow(result.rows[0]);
       });
     },
@@ -171,6 +172,7 @@ export function createPostgresResearchAdapter({ pool } = {}) {
 
     async update({ workspaceId, investigationId, id, type, expectedRevision, patch, updatedBy, actorId, auditEvent }) {
       assertScope({ workspaceId, investigationId, actorId });
+      if (!auditEvent) throw fail("AUDIT_EVENT_REQUIRED", "Research mutations require an audit event");
       if (updatedBy !== actorId) throw fail("ACTOR_MISMATCH", "updatedBy must match the verified actor");
       if (!RECORD_TYPES.has(type)) throw fail("INVALID_RECORD_TYPE", "Unsupported research record type");
       if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) throw fail("INVALID_REVISION", "expectedRevision must be a positive integer");

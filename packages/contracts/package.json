@@ -8,7 +8,8 @@
   },
   "files": [
     "schema/",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "test": "node --test"

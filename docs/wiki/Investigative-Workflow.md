@@ -28,14 +28,12 @@ Record event precision honestly. Distinguish exact timestamps from dates, ranges
 
 Use explicit evidence states:
 
-| State | Meaning |
-| --- | --- |
-| Verified | Independently checked to the stated standard and scope |
-| Documented | Supported by a recorded source or artifact, but not necessarily independently corroborated |
-| Reported | Attributed to a source; not established as fact by CASEFILE |
-| Disputed | Material disagreement or contradictory evidence exists |
-| Unverified | Not yet adequately checked |
-| Unknown | Available information does not resolve the question |
+- **Verified:** Independently checked to the stated standard and scope.
+- **Documented:** Supported by a recorded source or artifact, but not necessarily independently corroborated.
+- **Reported:** Attributed to a source; not established as fact by CASEFILE.
+- **Disputed:** Material disagreement or contradictory evidence exists.
+- **Unverified:** Not yet adequately checked.
+- **Unknown:** Available information does not resolve the question.
 
 These labels are editorial states, not automated truth scores. Explain the standard applied and retain material uncertainty.
 

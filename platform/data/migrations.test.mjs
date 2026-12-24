@@ -25,6 +25,21 @@ test("tenant policies require active membership and transaction-scoped trusted a
   assert.match(migration, /CREATE POLICY casefile_evidence_select[\s\S]*?casefile_has_workspace_access\(workspace_id, NULL\)/);
 });
 
+test("workspace bootstrap is limited to the authenticated owner and an initial active owner membership", () => {
+  assert.match(migration, /CREATE POLICY casefile_workspace_insert[\\s\\S]*?owner_id = NULLIF\\(current_setting/);
+  assert.match(migration, /CREATE FUNCTION casefile_is_workspace_owner/);
+  assert.match(migration, /role = 'owner'[\\s\\S]*?status = 'active'[\\s\\S]*?casefile_is_workspace_owner/);
+});
+
+test("evidence manifest updates can only append one custody event without changing artifact identity", () => {
+  assert.match(migration, /CREATE FUNCTION casefile_guard_evidence_update/);
+  assert.match(migration, /NEW\\.artifact_sha256 IS DISTINCT FROM OLD\\.artifact_sha256/);
+  assert.match(migration, /NEW\\.artifact_storage_key IS DISTINCT FROM OLD\\.artifact_storage_key/);
+  assert.match(migration, /NEW\\.record_version <> OLD\\.record_version \\+ 1/);
+  assert.match(migration, /jsonb_array_length\\(new_events\\) <> old_event_count \\+ 1/);
+  assert.match(migration, /CREATE TRIGGER casefile_evidence_manifest_guard/);
+});
+
 test("audit events reject update, delete and truncate mutations", () => {
   assert.match(migration, /CREATE TRIGGER casefile_audit_no_update[\s\S]*?BEFORE UPDATE OR DELETE/);
   assert.match(migration, /CREATE TRIGGER casefile_audit_no_truncate[\s\S]*?BEFORE TRUNCATE/);

@@ -57,14 +57,14 @@ LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = pg_catalog, public
-AS $
+AS $owner_check$
   SELECT EXISTS (
     SELECT 1
     FROM public.casefile_workspaces AS workspace
     WHERE workspace.id = target_workspace
       AND workspace.owner_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
   );
-$;
+$owner_check$;
 
 REVOKE ALL ON FUNCTION casefile_is_workspace_owner(uuid) FROM PUBLIC;
 -- Grant EXECUTE on both helper functions to the dedicated runtime role after
@@ -124,7 +124,7 @@ CREATE FUNCTION casefile_guard_evidence_update()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, public
-AS $
+AS $evidence_guard$
 DECLARE
   old_events jsonb;
   new_events jsonb;
@@ -162,7 +162,7 @@ BEGIN
 
   RETURN NEW;
 END;
-$;
+$evidence_guard$;
 
 CREATE TRIGGER casefile_evidence_manifest_guard
   BEFORE UPDATE ON casefile_evidence_vault_records

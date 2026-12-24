@@ -34,7 +34,15 @@ Task `relatedRecordIds` remain untyped references in this contract and are not r
 
 ## PostgreSQL deployment foundation
 
-A first PostgreSQL 15+ migration now lives in [`migrations/001_private_persistence.sql`](./migrations/001_private_persistence.sql). It defines workspace and membership tables, tenant-scoped research records, private evidence manifests, append-only audit events, RLS policies, and database guards for immutable evidence manifests. Deployment prerequisites, dedicated runtime-role grants, transaction-local actor context, and known limitations are documented in [`migrations/README.md`](./migrations/README.md).
+A first PostgreSQL 15+ migration now lives in
+[`migrations/001_private_persistence.sql`](./migrations/001_private_persistence.sql).
+It defines workspace and membership tables, tenant-scoped research records,
+private evidence manifests, append-only audit events, RLS policies, and
+database guards for immutable evidence manifests.
+
+Deployment prerequisites, dedicated runtime-role grants, transaction-local
+actor context, and known limitations are documented in
+[`migrations/README.md`](./migrations/README.md).
 
 The migration is not automatically applied and does not connect a live database. A concrete adapter and live PostgreSQL integration suite are still required before operational use.
 

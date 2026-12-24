@@ -16,7 +16,8 @@ test("integrity report describes coverage without assigning a truth score", () =
   assert.equal(report.counts.evidence, 4);
   assert.equal(report.counts.claims, 3);
   assert.equal(report.coverage.evidenceWithRegisteredSource, 4);
-  assert.equal(report.review.publicationApprovalComplete, true);
+  assert.equal(report.review.publicationApprovalComplete, null);
+  assert.equal(report.coverage.claimsWithSupportingEvidence, 2);
 });
 
 test("explicitly unsupported claims are not misclassified as missing support", () => {
@@ -78,4 +79,22 @@ test("report output is deterministic for the same dossier", () => {
 
 test("invalid input is rejected", () => {
   assert.throws(() => buildIntegrityReport(null), /dossier object is required/);
+});
+
+
+test("published dossiers report approval as complete only with reviewer and date", () => {
+  const changed = structuredClone(demo);
+  changed.status = "Published";
+  changed.review = { status: "approved", reviewer: "Editor A", reviewedAt: "2026-12-20" };
+  const report = buildIntegrityReport(changed);
+  assert.equal(report.review.publicationApprovalComplete, true);
+});
+
+test("unsupported claims remain visible as deliberate editorial decisions", () => {
+  const changed = structuredClone(demo);
+  changed.claims[2].status = "Qualified";
+  const report = buildIntegrityReport(changed);
+  const signal = report.signals.find((item) => item.code === "CLAIM_WITHOUT_SUPPORT");
+  assert.equal(signal.count, 1);
+  assert.deepEqual(signal.references, ["DEMO-001-CLM-003"]);
 });

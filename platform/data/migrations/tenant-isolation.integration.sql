@@ -109,7 +109,7 @@ ROLLBACK;
 -- An administrator may manage memberships but cannot manufacture a second owner.
 BEGIN;
 SELECT set_config('casefile.actor_id', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', true);
-DO $
+DO $$
 BEGIN
   BEGIN
     INSERT INTO casefile_workspace_memberships
@@ -130,7 +130,7 @@ ROLLBACK;
 -- A reviewer can read the workspace but cannot insert research records.
 BEGIN;
 SELECT set_config('casefile.actor_id', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM casefile_research_records) <> 1 THEN
     RAISE EXCEPTION 'Reviewer cannot read the assigned workspace';
@@ -154,7 +154,7 @@ ROLLBACK;
 -- Even the owner cannot transfer workspace ownership through a broad UPDATE.
 BEGIN;
 SELECT set_config('casefile.actor_id', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true);
-DO $
+DO $$
 BEGIN
   BEGIN
     UPDATE casefile_workspaces

@@ -139,3 +139,26 @@ test("rejects missing, extra, or altered review records before projection", () =
     /exactly match the collection snapshot/,
   );
 });
+
+test("indexes overlapping correlations without changing per-item correlation order", () => {
+  const value = snapshot();
+  value.items.push({
+    ...structuredClone(value.items[1]),
+    id: "item-c",
+    title: "Additional cyber fraud reporting",
+    url: "https://publisher-b.example.test/follow-up",
+  });
+  value.sources.find((source) => source.sourceId === "source-b").count = 2;
+  value.summary.itemsCollected = 3;
+  value.correlationSuggestions = [
+    { id: "correlation-first", itemIds: ["item-b", "item-a"], assessment: "unverified", attributionEstablished: false },
+    { id: "correlation-second", itemIds: ["item-a", "item-c"], assessment: "unverified", attributionEstablished: false },
+    { id: "correlation-third", itemIds: ["item-b", "item-c"], assessment: "unverified", attributionEstablished: false },
+  ];
+  value.summary.correlationCandidates = 3;
+
+  const inbox = createIntelligenceInbox(value);
+  assert.deepEqual(inbox.items[0].correlationIds, ["correlation-first", "correlation-second"]);
+  assert.deepEqual(inbox.items[1].correlationIds, ["correlation-first", "correlation-third"]);
+  assert.deepEqual(inbox.items[2].correlationIds, ["correlation-second", "correlation-third"]);
+});

@@ -169,15 +169,25 @@ test("scanner outage prevents any private object write", async () => {
 
 test("removes a stored object when atomic metadata/audit commit fails", async () => {
   const deps = adapters();
-  deps.repository.commitCapture = async () => { throw new Error("database transaction failed"); };
+  deps.repository.commitCapture = async () => { throw Object.assign(new Error("database transaction rolled back"), { code: "TRANSACTION_ROLLED_BACK" }); };
   const vault = vaultFor(deps);
-  await assert.rejects(vault.capture(captureInput(await contextFor())), /database transaction failed/);
+  await assert.rejects(vault.capture(captureInput(await contextFor())), /database transaction rolled back/);
   assert.equal(deps.objects.size, 0);
+});
+
+test("retains a private object when the metadata commit outcome is ambiguous", async () => {
+  const deps = adapters();
+  deps.repository.commitCapture = async () => { throw new Error("connection lost during commit"); };
+  const vault = vaultFor(deps);
+  await assert.rejects(vault.capture(captureInput(await contextFor())),
+    (error) => error.code === "CAPTURE_COMMIT_UNKNOWN");
+  assert.equal(deps.objects.size, 1);
+  assert.equal(deps.records.size, 0);
 });
 
 test("reports an orphaned private object if rollback cleanup also fails", async () => {
   const deps = adapters();
-  deps.repository.commitCapture = async () => { throw new Error("database unavailable"); };
+  deps.repository.commitCapture = async () => { throw Object.assign(new Error("database transaction rolled back"), { code: "TRANSACTION_ROLLED_BACK" }); };
   deps.storage.delete = async () => { throw new Error("storage unavailable"); };
   const vault = vaultFor(deps);
   await assert.rejects(vault.capture(captureInput(await contextFor())), (error) => error.code === "ORPHANED_PRIVATE_OBJECT");

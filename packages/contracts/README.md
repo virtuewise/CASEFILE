@@ -18,6 +18,7 @@ This package defines the data boundary shared by the public archive, the profess
 - `workspace.schema.json`: private individual or shared team workspace metadata.
 - `membership.schema.json`: explicit workspace roles and membership lifecycle.
 - `audit-event.schema.json`: append-only record of security- and research-relevant actions.
+- `evidence-vault-record.schema.json`: private artifact metadata, SHA-256 digest declaration, acquisition provenance and custody-event chain.
 - `dossier-publication.schema.json`: human review and validator evidence required for a publication handoff.
 
 The publication schema references the canonical investigation schema in `packages/validator`; it does not fork or redefine dossier evidence fields.
@@ -43,3 +44,9 @@ npm test
 ```
 
 The tests check schema structure and cross-contract invariants. They do not replace JSON Schema validation in the service implementation or authorization tests against a live database.
+
+## Evidence vault boundary
+
+`evidence-vault-record.schema.json` defines a metadata manifest for an evidence object stored separately in private object storage. The record carries a workspace scope, stable investigation/evidence references, a content digest, acquisition method and provenance, classification, and append-only custody-event entries. Storage keys are opaque relative identifiers, never public URLs or filesystem paths. Artifact bytes must not be placed in the public archive or repository.
+
+The schema validates structure only. A trusted service must independently compute and verify SHA-256 against the stored bytes, validate every custody-event hash link, enforce workspace authorization on every operation, write audit events transactionally, and apply retention/legal-hold policy. A digest proves byte consistency against a recorded value; it does not prove that a source is authentic or that its contents are true. Corrections and new captures create new record versions; custody history must not be rewritten.

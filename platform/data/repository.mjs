@@ -54,7 +54,7 @@ function validateId(value, label) {
 
 async function assertReference(adapter, scope, investigationId, id, type, field) {
   const record = await adapter.findById({
-    workspaceId: scope.workspaceId, investigationId, id, type,
+    workspaceId: scope.workspaceId, investigationId, id, type, actorId: scope.actorId,
   });
   if (!record || record.id !== id || record.type !== type
     || record.workspaceId !== scope.workspaceId || record.investigationId !== investigationId) {
@@ -124,6 +124,7 @@ export function createResearchRepository({ adapter } = {}) {
       const saved = await adapter.insert({
         workspaceId: scope.workspaceId,
         investigationId: candidate.investigationId,
+        actorId: scope.actorId,
         record: clone(candidate),
       });
       assertScope(saved, scope.workspaceId, candidate.investigationId);
@@ -137,7 +138,7 @@ export function createResearchRepository({ adapter } = {}) {
       validateId(investigationId, "investigationId");
       validateId(id, "id");
       const record = await adapter.findById({
-        workspaceId: scope.workspaceId, investigationId, id, type,
+        workspaceId: scope.workspaceId, investigationId, id, type, actorId: scope.actorId,
       });
       assertScope(record, scope.workspaceId, investigationId);
       if (record.type !== type) throw fail("RESOURCE_NOT_FOUND", "Research record was not found in this workspace");
@@ -153,7 +154,7 @@ export function createResearchRepository({ adapter } = {}) {
         throw fail("INVALID_LIMIT", "limit must be an integer between 1 and 100");
       }
       const page = await adapter.list({
-        workspaceId: scope.workspaceId, investigationId, type, limit, cursor,
+        workspaceId: scope.workspaceId, investigationId, type, limit, cursor, actorId: scope.actorId,
       });
       if (!page || !Array.isArray(page.items)) throw fail("INVALID_ADAPTER_RESPONSE", "Repository adapter returned an invalid page");
       const items = page.items.map((record) => {
@@ -181,7 +182,7 @@ export function createResearchRepository({ adapter } = {}) {
         throw fail("IMMUTABLE_FIELD", "Patch attempts to change an immutable record field");
       }
 
-      const current = await adapter.findById({ workspaceId: scope.workspaceId, investigationId, id, type });
+      const current = await adapter.findById({ workspaceId: scope.workspaceId, investigationId, id, type, actorId: scope.actorId });
       assertScope(current, scope.workspaceId, investigationId);
       if (current.type !== type) throw fail("RESOURCE_NOT_FOUND", "Research record was not found in this workspace");
       const candidate = {
@@ -198,6 +199,7 @@ export function createResearchRepository({ adapter } = {}) {
         expectedRevision,
         patch: clone(patch),
         updatedBy: scope.actorId,
+        actorId: scope.actorId,
       });
       assertScope(saved, scope.workspaceId, investigationId);
       if (saved.type !== type || saved.revision !== expectedRevision + 1) {

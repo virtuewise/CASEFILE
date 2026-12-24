@@ -101,6 +101,7 @@ export function createWorkspaceRequestContext({
       workspaceId,
       role: membership.role,
       action,
+      requestId: randomUUID(),
     });
   };
 }

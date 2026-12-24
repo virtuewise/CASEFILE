@@ -18,7 +18,9 @@ INSERT INTO casefile_workspaces (id, name, kind, owner_id) VALUES
 INSERT INTO casefile_workspace_memberships
   (id, workspace_id, user_id, role, status, accepted_at) VALUES
   ('11111111-aaaa-4aaa-8aaa-111111111111', '11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'owner', 'active', now()),
-  ('22222222-aaaa-4aaa-8aaa-222222222222', '22222222-2222-4222-8222-222222222222', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'owner', 'active', now());
+  ('22222222-aaaa-4aaa-8aaa-222222222222', '22222222-2222-4222-8222-222222222222', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'owner', 'active', now()),
+  ('11111111-bbbb-4bbb-8bbb-111111111111', '11111111-1111-4111-8111-111111111111', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'administrator', 'active', now()),
+  ('11111111-cccc-4ccc-8ccc-111111111111', '11111111-1111-4111-8111-111111111111', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'reviewer', 'active', now());
 
 INSERT INTO casefile_research_records
   (workspace_id, investigation_id, record_id, record_type, revision, payload, created_at, updated_at)
@@ -38,7 +40,7 @@ BEGIN
   IF (SELECT count(*) FROM casefile_research_records) <> 1 THEN
     RAISE EXCEPTION 'Tenant A can see records outside its workspace';
   END IF;
-  IF (SELECT count(*) FROM casefile_workspace_memberships) <> 1 THEN
+  IF (SELECT count(*) FROM casefile_workspace_memberships) <> 3 THEN
     RAISE EXCEPTION 'Tenant A can see memberships outside its workspace';
   END IF;
 END
@@ -97,6 +99,68 @@ BEGIN
      WHERE workspace_id = '11111111-1111-4111-8111-111111111111'
        AND user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
     RAISE EXCEPTION 'Owner membership demotion unexpectedly succeeded';
+  EXCEPTION WHEN SQLSTATE '55000' THEN
+    NULL;
+  END;
+END
+$$;
+ROLLBACK;
+
+-- An administrator may manage memberships but cannot manufacture a second owner.
+BEGIN;
+SELECT set_config('casefile.actor_id', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', true);
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO casefile_workspace_memberships
+      (id, workspace_id, user_id, role, status, accepted_at)
+    VALUES
+      ('11111111-dddd-4ddd-8ddd-111111111111',
+       '11111111-1111-4111-8111-111111111111',
+       'ffffffff-ffff-4fff-8fff-ffffffffffff',
+       'owner', 'active', now());
+    RAISE EXCEPTION 'Administrator unexpectedly created another workspace owner';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$$;
+ROLLBACK;
+
+-- A reviewer can read the workspace but cannot insert research records.
+BEGIN;
+SELECT set_config('casefile.actor_id', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', true);
+DO $$
+BEGIN
+  IF (SELECT count(*) FROM casefile_research_records) <> 1 THEN
+    RAISE EXCEPTION 'Reviewer cannot read the assigned workspace';
+  END IF;
+  BEGIN
+    INSERT INTO casefile_research_records
+      (workspace_id, investigation_id, record_id, record_type, revision, payload, created_at, updated_at)
+    VALUES
+      ('11111111-1111-4111-8111-111111111111', 'case-a', 'reviewer-forged',
+       'investigation', 1,
+       '{"type":"investigation","id":"reviewer-forged","workspaceId":"11111111-1111-4111-8111-111111111111","investigationId":"case-a","revision":1}'::jsonb,
+       now(), now());
+    RAISE EXCEPTION 'Reviewer unexpectedly inserted a research record';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$$;
+ROLLBACK;
+
+-- Even the owner cannot transfer workspace ownership through a broad UPDATE.
+BEGIN;
+SELECT set_config('casefile.actor_id', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true);
+DO $$
+BEGIN
+  BEGIN
+    UPDATE casefile_workspaces
+       SET owner_id = 'ffffffff-ffff-4fff-8fff-ffffffffffff'
+     WHERE id = '11111111-1111-4111-8111-111111111111';
+    RAISE EXCEPTION 'Workspace ownership transfer unexpectedly succeeded';
   EXCEPTION WHEN SQLSTATE '55000' THEN
     NULL;
   END;

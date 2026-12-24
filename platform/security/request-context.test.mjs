@@ -34,12 +34,11 @@ test("derives actor identity from verified session and scopes membership lookup"
   const result = await resolve({ request, workspaceId, action: "investigation.read" });
   assert.equal(result.ok, true);
   assert.deepEqual(lookups, [{ userId: "user-1", workspaceId }]);
-  assert.deepEqual(result.context, {
-    actorId: "user-1",
-    workspaceId,
-    role: "investigator",
-    action: "investigation.read",
-  });
+  assert.equal(result.context.actorId, "user-1");
+  assert.equal(result.context.workspaceId, workspaceId);
+  assert.equal(result.context.role, "investigator");
+  assert.equal(result.context.action, "investigation.read");
+  assert.match(result.context.requestId, /^[0-9a-f-]{36}$/i);
 });
 
 test("rejects missing and invalid sessions without loading membership", async () => {

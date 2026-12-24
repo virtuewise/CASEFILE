@@ -194,7 +194,7 @@ export function createPostgresResearchAdapter({ pool } = {}) {
           [workspaceId, investigationId, id, type, expectedRevision, JSON.stringify(patch), actorId],
         );
         if (result.rows.length === 1) {
-          if (auditEvent) await insertAuditEvent(client, auditEvent, workspaceId, actorId);
+          await insertAuditEvent(client, auditEvent, workspaceId, actorId);
           return recordFromRow(result.rows[0]);
         }
         const current = await client.query(

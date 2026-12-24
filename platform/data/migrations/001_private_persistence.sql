@@ -53,6 +53,7 @@ CREATE TRIGGER casefile_workspace_owner_immutable
 CREATE FUNCTION casefile_guard_membership_privileges()
 RETURNS trigger
 LANGUAGE plpgsql
+SECURITY DEFINER
 SET search_path = pg_catalog, public
 AS $membership_guard$
 DECLARE

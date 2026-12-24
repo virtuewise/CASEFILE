@@ -12,7 +12,7 @@ test("private persistence migration enables row-level security on every tenant t
     "casefile_evidence_vault_records",
     "casefile_audit_events",
   ]) {
-    assert.match(migration, new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`));
+    assert.match(migration, new RegExp(\`ALTER TABLE \${table} ENABLE ROW LEVEL SECURITY\`));
   }
 });
 
@@ -26,18 +26,19 @@ test("tenant policies require active membership and transaction-scoped trusted a
 });
 
 test("workspace bootstrap is limited to the authenticated owner and an initial active owner membership", () => {
-  assert.match(migration, /CREATE POLICY casefile_workspace_insert[\\s\\S]*?owner_id = NULLIF\\(current_setting/);
+  assert.match(migration, /CREATE POLICY casefile_workspace_insert[\s\S]*?owner_id = NULLIF\(current_setting/);
   assert.match(migration, /CREATE FUNCTION casefile_is_workspace_owner/);
-  assert.match(migration, /role = 'owner'[\\s\\S]*?status = 'active'[\\s\\S]*?casefile_is_workspace_owner/);
+  assert.match(migration, /role = 'owner'[\s\S]*?status = 'active'[\s\S]*?casefile_is_workspace_owner/);
 });
 
 test("evidence manifest updates can only append one custody event without changing artifact identity", () => {
   assert.match(migration, /CREATE FUNCTION casefile_guard_evidence_update/);
-  assert.match(migration, /NEW\\.artifact_sha256 IS DISTINCT FROM OLD\\.artifact_sha256/);
-  assert.match(migration, /NEW\\.artifact_storage_key IS DISTINCT FROM OLD\\.artifact_storage_key/);
-  assert.match(migration, /NEW\\.record_version <> OLD\\.record_version \\+ 1/);
-  assert.match(migration, /jsonb_array_length\\(new_events\\) <> old_event_count \\+ 1/);
+  assert.match(migration, /NEW\.artifact_sha256 IS DISTINCT FROM OLD\.artifact_sha256/);
+  assert.match(migration, /NEW\.artifact_storage_key IS DISTINCT FROM OLD\.artifact_storage_key/);
+  assert.match(migration, /NEW\.record_version <> OLD\.record_version \+ 1/);
+  assert.match(migration, /jsonb_array_length\(new_events\) <> old_event_count \+ 1/);
   assert.match(migration, /CREATE TRIGGER casefile_evidence_manifest_guard/);
+  assert.match(migration, /jsonb_typeof\(payload->'custodyEvents'\) = 'array'/);
 });
 
 test("audit events reject update, delete and truncate mutations", () => {
@@ -62,8 +63,9 @@ test("evidence metadata pins immutable artifact identity and SHA-256 metadata", 
   assert.match(migration, /artifact_byte_length bigint NOT NULL CHECK/);
 });
 
-test("database migration does not grant public access or define public-facing evidence storage", () => {
+test("database migration keeps helper execution private and defines no public evidence surface", () => {
   assert.match(migration, /REVOKE ALL ON FUNCTION casefile_has_workspace_access/);
+  assert.match(migration, /REVOKE ALL ON FUNCTION casefile_is_workspace_owner/);
   assert.doesNotMatch(migration, /CREATE POLICY[\s\S]*?TO PUBLIC/);
   assert.doesNotMatch(migration, /public_url|public_bucket|anonymous/i);
 });

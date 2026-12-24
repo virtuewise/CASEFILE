@@ -83,3 +83,10 @@ test("workspace ownership and owner membership cannot be escalated or silently t
   assert.match(migration, /NEW\.user_id IS DISTINCT FROM OLD\.user_id/);
   assert.match(migration, /CREATE TRIGGER casefile_membership_privilege_guard/);
 });
+
+test("audit metadata object limits use a PostgreSQL-supported immutable helper", () => {
+  assert.match(migration, /CREATE FUNCTION casefile_jsonb_object_size\(value jsonb\)/);
+  assert.match(migration, /jsonb_typeof\(value\) = 'object'/);
+  assert.match(migration, /casefile_jsonb_object_size\(metadata\) <= 30/);
+  assert.doesNotMatch(migration, /jsonb_object_length/);
+});

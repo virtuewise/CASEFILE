@@ -98,3 +98,15 @@ test("unsupported claims remain visible as deliberate editorial decisions", () =
   assert.equal(signal.count, 1);
   assert.deepEqual(signal.references, ["DEMO-001-CLM-003"]);
 });
+
+
+test("dangling claim, event and relationship references are blockers", () => {
+  const changed = structuredClone(demo);
+  changed.claims[0].supportingEvidence.push("DEMO-001-EV-999");
+  changed.events[0].sourceIds.push("DEMO-001-SRC-999");
+  changed.relationships[0].to = "DEMO-001-EV-999";
+  const report = buildIntegrityReport(changed);
+  assert.equal(report.signals.find((item) => item.code === "CLAIM_EVIDENCE_UNRESOLVED").count, 1);
+  assert.equal(report.signals.find((item) => item.code === "EVENT_SOURCE_UNRESOLVED").count, 1);
+  assert.equal(report.signals.find((item) => item.code === "RELATIONSHIP_INVALID").count, 1);
+});

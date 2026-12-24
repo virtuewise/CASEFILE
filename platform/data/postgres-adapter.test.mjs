@@ -152,3 +152,22 @@ test("rejects actor mismatch, unsafe patches, malformed cursors and unscoped rec
   }), (error) => error.code === "INVALID_INPUT");
   assert.equal(pool.calls.length, 0);
 });
+
+test("discards a pooled client when rollback itself fails", async () => {
+  const calls = [];
+  const queryFailure = new Error("connection interrupted");
+  const rollbackFailure = new Error("rollback connection failure");
+  const client = {
+    async query(text) {
+      calls.push(text);
+      if (text === "BEGIN" || text.startsWith("SELECT set_config")) return { rows: [] };
+      if (text.startsWith("INSERT INTO")) throw queryFailure;
+      if (text === "ROLLBACK") throw rollbackFailure;
+      return { rows: [] };
+    },
+    release(error) { calls.push({ releaseError: error }); },
+  };
+  const adapter = createPostgresResearchAdapter({ pool: { async connect() { return client; } } });
+  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record }), queryFailure);
+  assert.equal(calls.at(-1).releaseError, rollbackFailure);
+});

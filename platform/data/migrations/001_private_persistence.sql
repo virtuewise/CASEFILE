@@ -50,8 +50,25 @@ AS $$
 $$;
 
 REVOKE ALL ON FUNCTION casefile_has_workspace_access(uuid, text[]) FROM PUBLIC;
--- RLS policies execute this function as part of row evaluation. Granting
--- EXECUTE to the runtime role is a deployment step documented separately.
+
+CREATE FUNCTION casefile_is_workspace_owner(target_workspace uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = pg_catalog, public
+AS $
+  SELECT EXISTS (
+    SELECT 1
+    FROM public.casefile_workspaces AS workspace
+    WHERE workspace.id = target_workspace
+      AND workspace.owner_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+  );
+$;
+
+REVOKE ALL ON FUNCTION casefile_is_workspace_owner(uuid) FROM PUBLIC;
+-- Grant EXECUTE on both helper functions to the dedicated runtime role after
+-- that role is created. Never grant table ownership or BYPASSRLS to the app.
 
 CREATE TABLE casefile_research_records (
   workspace_id uuid NOT NULL REFERENCES casefile_workspaces(id),
@@ -99,6 +116,56 @@ CREATE TABLE casefile_evidence_vault_records (
   CHECK ((payload->'artifact'->>'byteLength')::bigint = artifact_byte_length)
 );
 
+-- Evidence identity, artifact digest and acquisition metadata are immutable.
+-- A custody append must add exactly one event and increment the version once.
+CREATE FUNCTION casefile_guard_evidence_update()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $
+DECLARE
+  old_events jsonb;
+  new_events jsonb;
+  old_event_count integer;
+BEGIN
+  old_events := OLD.payload->'custodyEvents';
+  new_events := NEW.payload->'custodyEvents';
+  old_event_count := jsonb_array_length(old_events);
+
+  IF NEW.workspace_id IS DISTINCT FROM OLD.workspace_id
+    OR NEW.investigation_id IS DISTINCT FROM OLD.investigation_id
+    OR NEW.evidence_id IS DISTINCT FROM OLD.evidence_id
+    OR NEW.record_id IS DISTINCT FROM OLD.record_id
+    OR NEW.artifact_storage_key IS DISTINCT FROM OLD.artifact_storage_key
+    OR NEW.artifact_sha256 IS DISTINCT FROM OLD.artifact_sha256
+    OR NEW.artifact_byte_length IS DISTINCT FROM OLD.artifact_byte_length
+    OR NEW.classification IS DISTINCT FROM OLD.classification
+    OR NEW.created_at IS DISTINCT FROM OLD.created_at
+    OR NEW.created_by IS DISTINCT FROM OLD.created_by
+    OR (NEW.payload - 'custodyEvents' - 'recordVersion')
+       IS DISTINCT FROM (OLD.payload - 'custodyEvents' - 'recordVersion')
+    OR NEW.record_version <> OLD.record_version + 1
+    OR (NEW.payload->>'recordVersion')::integer <> NEW.record_version
+    OR jsonb_typeof(new_events) <> 'array'
+    OR jsonb_array_length(new_events) <> old_event_count + 1
+    OR (
+      SELECT jsonb_agg(event_value ORDER BY ordinal)
+      FROM jsonb_array_elements(new_events) WITH ORDINALITY AS events(event_value, ordinal)
+      WHERE ordinal <= old_event_count
+    ) IS DISTINCT FROM old_events
+  THEN
+    RAISE EXCEPTION 'CASEFILE evidence manifest is immutable; append exactly one custody event'
+      USING ERRCODE = '55000';
+  END IF;
+
+  RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER casefile_evidence_manifest_guard
+  BEFORE UPDATE ON casefile_evidence_vault_records
+  FOR EACH ROW EXECUTE FUNCTION casefile_guard_evidence_update();
+
 CREATE TABLE casefile_audit_events (
   id uuid PRIMARY KEY,
   workspace_id uuid NOT NULL REFERENCES casefile_workspaces(id),
@@ -145,6 +212,10 @@ CREATE POLICY casefile_workspace_select
   ON casefile_workspaces FOR SELECT
   USING (casefile_has_workspace_access(id, NULL));
 
+CREATE POLICY casefile_workspace_insert
+  ON casefile_workspaces FOR INSERT
+  WITH CHECK (owner_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid);
+
 CREATE POLICY casefile_workspace_update
   ON casefile_workspaces FOR UPDATE
   USING (casefile_has_workspace_access(id, ARRAY['owner', 'administrator']))
@@ -156,7 +227,15 @@ CREATE POLICY casefile_membership_select
 
 CREATE POLICY casefile_membership_insert
   ON casefile_workspace_memberships FOR INSERT
-  WITH CHECK (casefile_has_workspace_access(workspace_id, ARRAY['owner', 'administrator']));
+  WITH CHECK (
+    casefile_has_workspace_access(workspace_id, ARRAY['owner', 'administrator'])
+    OR (
+      user_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+      AND role = 'owner'
+      AND status = 'active'
+      AND casefile_is_workspace_owner(workspace_id)
+    )
+  );
 
 CREATE POLICY casefile_membership_update
   ON casefile_workspace_memberships FOR UPDATE

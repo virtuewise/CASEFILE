@@ -111,6 +111,8 @@ CREATE TABLE casefile_evidence_vault_records (
   CHECK (payload->>'workspaceId' = workspace_id::text),
   CHECK (payload->>'investigationId' = investigation_id),
   CHECK (payload->>'id' = record_id::text),
+  CHECK ((payload->>'recordVersion')::integer = record_version),
+  CHECK (jsonb_typeof(payload->'custodyEvents') = 'array'),
   CHECK (payload->'artifact'->>'storageKey' = artifact_storage_key),
   CHECK (payload->'artifact'->'digest'->>'value' = artifact_sha256),
   CHECK ((payload->'artifact'->>'byteLength')::bigint = artifact_byte_length)

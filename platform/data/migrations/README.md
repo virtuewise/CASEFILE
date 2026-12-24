@@ -76,6 +76,6 @@ Create a workspace and its first active owner membership in one server-side tran
 
 ## Not yet implemented
 
-This migration does not provision PostgreSQL, connect an identity provider, implement a concrete SQL adapter, configure private object storage, supply malware scanning, or expose HTTP routes. No real uploads or analyst records should be entered until those components are connected and tested. It also does not claim to provide tamper-proof logs against database superusers.
+This migration does not provision PostgreSQL, connect an identity provider, configure private object storage, supply malware scanning, or expose HTTP routes. The application-facing PostgreSQL research adapter is implemented separately in `platform/data/postgres-adapter.mjs`; it accepts a node-postgres-compatible pool and requires the host application to inject and securely configure that driver. No real uploads or analyst records should be entered until those components are connected and tested. It also does not claim to provide tamper-proof logs against database superusers.
 
-Before production use, add live PostgreSQL integration tests for two-tenant isolation, role matrices, concurrent optimistic updates, rollback behavior, audit atomicity, connection-pool context reset, and evidence custody append races. Validate backups/restores and storage encryption operationally.
+Before production use, complete live PostgreSQL integration tests for two-tenant isolation, role matrices, concurrent optimistic updates, rollback behavior, audit atomicity, connection-pool context reset, and evidence custody append races. Adapter contract tests alone do not prove database behavior. Validate backups/restores and storage encryption operationally.

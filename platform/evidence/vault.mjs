@@ -163,6 +163,14 @@ function assertRecordScope(record, scope) {
     || record.evidenceId !== scope.evidenceId) {
     throw fail("RESOURCE_NOT_FOUND", "Evidence record was not found in this workspace");
   }
+  if (!Number.isSafeInteger(record.recordVersion) || record.recordVersion < 1
+    || !record.artifact || typeof record.artifact.storageKey !== "string"
+    || !record.artifact.storageKey || !Number.isSafeInteger(record.artifact.byteLength)
+    || record.artifact.byteLength < 1
+    || record.artifact.digest?.algorithm !== "sha-256"
+    || !/^[a-f0-9]{64}$/.test(record.artifact.digest.value)) {
+    throw fail("INVALID_ADAPTER_RESPONSE", "Evidence repository returned invalid artifact metadata");
+  }
   if (!verifyCustodyChain(record.custodyEvents)) {
     throw fail("CUSTODY_CHAIN_INVALID", "Evidence custody history failed integrity verification");
   }
@@ -190,15 +198,15 @@ function resolveContext(context, action) {
 
 function makeAuditEvent({ action, scope, investigationId, evidenceId, occurredAt, requestId, details = {} }) {
   return {
-    eventType: action,
+    id: randomUUID(),
     workspaceId: scope.workspaceId,
-    investigationId,
+    actorId: scope.actorId,
+    action,
     resourceType: "evidence",
     resourceId: evidenceId,
-    actorId: scope.actorId,
     occurredAt,
     requestId,
-    details,
+    metadata: details,
   };
 }
 
@@ -289,9 +297,15 @@ export function createEvidenceVault({
       event,
       auditEvent,
     });
-    return assertRecordScope(updated, {
+    const checked = assertRecordScope(updated, {
       ...scope, investigationId: record.investigationId, evidenceId: record.evidenceId,
     });
+    if (checked.recordVersion !== record.recordVersion + 1
+      || checked.custodyEvents.length !== record.custodyEvents.length + 1
+      || checked.custodyEvents.at(-1).eventHash !== event.eventHash) {
+      throw fail("INVALID_ADAPTER_RESPONSE", "Evidence repository did not append exactly one custody event");
+    }
+    return checked;
   }
 
   return Object.freeze({
@@ -377,8 +391,13 @@ export function createEvidenceVault({
         });
         const saved = await repository.commitCapture({ record: clone(record), auditEvent });
         committed = true;
-        assertRecordScope(saved, { ...scope, investigationId, evidenceId });
-        return clone(saved);
+        const checked = assertRecordScope(saved, { ...scope, investigationId, evidenceId });
+        if (checked.id !== record.id || checked.recordVersion !== 1
+          || checked.artifact.storageKey !== storageKey
+          || checked.artifact.digest.value !== digest) {
+          throw fail("INVALID_ADAPTER_RESPONSE", "Evidence repository changed the committed artifact manifest");
+        }
+        return clone(checked);
       } catch (error) {
         if (stored && !committed && error?.code === "TRANSACTION_ROLLED_BACK") {
           try {

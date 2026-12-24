@@ -131,7 +131,7 @@ test("captures privately after clean scan with server-computed SHA-256 and chain
   assert.equal(record.custodyEvents[0].previousEventHash, null);
   assert.equal(record.custodyEvents[1].previousEventHash, record.custodyEvents[0].eventHash);
   assert.equal(verifyCustodyChain(record.custodyEvents), true);
-  assert.equal(deps.audit[0].eventType, "evidence.created");
+  assert.equal(deps.audit[0].action, "evidence.created");
   assert.equal(deps.objects.size, 1);
 });
 
@@ -203,7 +203,7 @@ test("reads verify bytes and append access custody/audit before returning them",
   assert.deepEqual(result.bytes, pdf);
   assert.equal(result.record.custodyEvents.at(-1).action, "accessed");
   assert.equal(result.record.recordVersion, 2);
-  assert.equal(deps.audit.at(-1).eventType, "evidence.accessed");
+  assert.equal(deps.audit.at(-1).action, "evidence.accessed");
 });
 
 test("detects stored-byte tampering, records failure, and withholds bytes", async () => {
@@ -214,7 +214,7 @@ test("detects stored-byte tampering, records failure, and withholds bytes", asyn
   await assert.rejects(vault.read({
     context: await contextFor(), investigationId, evidenceId, requestId: "request-tamper",
   }), (error) => error.code === "INTEGRITY_MISMATCH");
-  assert.equal(deps.audit.at(-1).eventType, "evidence.integrity_failed");
+  assert.equal(deps.audit.at(-1).action, "evidence.integrity_failed");
 });
 
 test("verification appends a custody event only when the stored digest matches", async () => {

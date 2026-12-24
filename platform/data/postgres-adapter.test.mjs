@@ -5,6 +5,12 @@ import { createPostgresResearchAdapter } from "./postgres-adapter.mjs";
 const workspaceId = "11111111-1111-4111-8111-111111111111";
 const actorId = "22222222-2222-4222-8222-222222222222";
 const investigationId = "case-001";
+const auditEvent = {
+  id: "33333333-3333-4333-8333-333333333333", workspaceId, actorId,
+  action: "research_record.created", resourceType: "research_record", resourceId: investigationId,
+  occurredAt: "2026-12-24T10:00:00.000Z", requestId: "44444444-4444-4444-8444-444444444444",
+  summary: "Research record created", metadata: { recordType: "investigation", revision: 1 },
+};
 const record = {
   type: "investigation",
   id: investigationId,
@@ -49,7 +55,7 @@ test("requires an injected pool and rejects invalid actor IDs before connecting"
 test("inserts inside an actor-scoped transaction using parameterized tenant values", async () => {
   const pool = fakePool([{ rows: [{ payload: record }] }]);
   const adapter = createPostgresResearchAdapter({ pool });
-  const saved = await adapter.insert({ workspaceId, investigationId, actorId, record });
+  const saved = await adapter.insert({ workspaceId, investigationId, actorId, record, auditEvent });
   assert.deepEqual(saved, record);
   assert.equal(pool.calls[0].text, "BEGIN");
   assert.match(pool.calls[1].text, /set_config\('casefile\.actor_id', \$1, true\)/);
@@ -97,7 +103,7 @@ test("performs an atomic revision compare-and-swap and attributes the update", a
   const adapter = createPostgresResearchAdapter({ pool });
   const saved = await adapter.update({
     workspaceId, investigationId, id: investigationId, type: "investigation",
-    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId,
+    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId, auditEvent, auditEvent,
   });
   assert.deepEqual(saved, updated);
   const query = pool.calls.find((call) => call.text?.startsWith("WITH stamp"));
@@ -138,17 +144,17 @@ test("rejects actor mismatch, unsafe patches, malformed cursors and unscoped rec
   const adapter = createPostgresResearchAdapter({ pool });
   await assert.rejects(adapter.update({
     workspaceId, investigationId, id: investigationId, type: "investigation",
-    expectedRevision: 1, patch: { title: "No" }, updatedBy: workspaceId, actorId,
+    expectedRevision: 1, patch: { title: "No" }, updatedBy: workspaceId, actorId, auditEvent,
   }), (error) => error.code === "ACTOR_MISMATCH");
   await assert.rejects(adapter.update({
     workspaceId, investigationId, id: investigationId, type: "investigation",
-    expectedRevision: 1, patch: { workspaceId: "other" }, updatedBy: actorId, actorId,
+    expectedRevision: 1, patch: { workspaceId: "other" }, updatedBy: actorId, actorId, auditEvent,
   }), (error) => error.code === "IMMUTABLE_FIELD");
   await assert.rejects(adapter.list({
     workspaceId, investigationId, type: "investigation", limit: 10, cursor: "not-a-cursor", actorId,
   }), (error) => error.code === "INVALID_CURSOR");
   await assert.rejects(adapter.insert({
-    workspaceId, investigationId, actorId, record: { ...record, workspaceId: "other" },
+    workspaceId, investigationId, actorId, record: { ...record, workspaceId: "other" }, auditEvent,
   }), (error) => error.code === "INVALID_INPUT");
   assert.equal(pool.calls.length, 0);
 });

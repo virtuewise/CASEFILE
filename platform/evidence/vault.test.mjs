@@ -3,13 +3,13 @@ import test from "node:test";
 import { createEvidenceVault, verifyCustodyChain } from "./vault.mjs";
 import { createWorkspaceRequestContext } from "../security/request-context.mjs";
 
-const workspaceId = "workspace-a";
+const workspaceId = "11111111-1111-4111-8111-111111111111";
 const investigationId = "case-1";
 const evidenceId = "evidence-1";
 const now = "2026-12-24T08:00:00.000Z";
 const pdf = Buffer.from("%PDF-1.7\nCASEFILE test evidence\n");
 
-async function contextFor(role = "investigator", userId = "user-1") {
+async function contextFor(role = "investigator", userId = "22222222-2222-4222-8222-222222222222", memberWorkspace = workspaceId) {
   const resolve = createWorkspaceRequestContext({
     verifySession: async () => ({ userId }),
     loadMembership: async ({ userId: memberId, workspaceId: memberWorkspace }) => ({
@@ -18,8 +18,8 @@ async function contextFor(role = "investigator", userId = "user-1") {
   });
   const result = await resolve({
     request: { headers: { cookie: "verified-in-test" } },
-    workspaceId,
-    action: "evidence.create",
+    workspaceId: memberWorkspace,
+    action: role === "reader" ? "evidence.read" : "evidence.create",
   });
   assert.equal(result.ok, true);
   return result.context;
@@ -252,7 +252,7 @@ test("rejects cross-workspace and credential-bearing acquisition provenance", as
   })), (error) => error.code === "INVALID_SOURCE_URI");
   await vault.capture(captureInput(await contextFor()));
   await assert.rejects(vault.read({
-    context: await contextFor("investigator", "user-2"),
+    context: await contextFor("investigator", "33333333-3333-4333-8333-333333333333", "44444444-4444-4444-8444-444444444444"),
     investigationId, evidenceId, requestId: "request-foreign",
   }), (error) => error.code === "RESOURCE_NOT_FOUND");
 });

@@ -57,6 +57,10 @@ function recordFromRow(row) {
 
 function normalizeError(error) {
   if (error?.code === "23505") return fail("DUPLICATE_ID", "Research record already exists");
+  if (error?.code === "42501") return fail("FORBIDDEN", "Database policy rejected the operation");
+  if (error?.code === "23514") return fail("INVALID_DATABASE_RECORD", "Database constraints rejected the research record");
+  if (error?.code === "23503") return fail("INVALID_REFERENCE", "A required workspace or related record does not exist");
+  if (error?.code === "22P02") return fail("INVALID_DATABASE_ID", "A database identifier has an invalid format");
   if (error?.code === "40001" || error?.code === "40P01") {
     return fail("TRANSACTION_RETRY_REQUIRED", "Database transaction must be retried");
   }

@@ -37,16 +37,14 @@ Some workspaces may expose additional package-specific commands. Check the root 
 
 Useful areas include:
 
-| Area | Responsibility |
-| --- | --- |
-| `packages/contracts` | Shared JSON Schema contracts |
-| `packages/validator` | Record and package validation |
-| `platform/data` | Persistence abstractions, PostgreSQL adapter and migrations |
-| `platform/evidence` | Evidence-vault service core |
-| `archive` | Public archive and dossier tooling |
-| `.github/workflows` | CI, security scans and collection automation |
+- `packages/contracts` — shared JSON Schema contracts.
+- `packages/validator` — record and package validation.
+- `platform/data` — persistence abstractions, PostgreSQL adapter and migrations.
+- `platform/evidence` — evidence-vault service core.
+- `archive` — public archive and dossier tooling.
+- `.github/workflows` — CI, security scans and collection automation.
 
-Paths evolve. Confirm the current tree before relying on this table as an exhaustive inventory.
+Paths evolve. Confirm the current tree before relying on this list as an exhaustive inventory.
 
 ## 5. Database integration status
 

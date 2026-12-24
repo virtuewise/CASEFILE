@@ -70,8 +70,32 @@ export function buildIntegrityReport(dossier) {
   const publicationState = ["Approved", "Published"].includes(dossier.status);
   const missingApproval = publicationState &&
     (review.status !== "approved" || !review.reviewer || !review.reviewedAt);
-  const largestDomainCount = Math.max(0, ...domainCounts.values());
+  let largestDomainCount = 0;
+  for (const count of domainCounts.values()) largestDomainCount = Math.max(largestDomainCount, count);
   const domainConcentration = domains.length >= 3 && largestDomainCount / domains.length >= 0.8;
+  const unresolvedClaimEvidence = claims.flatMap((claim) =>
+    asArray(claim?.supportingEvidence)
+      .filter((evidenceId) => !evidenceIds.has(idOf(evidenceId)))
+      .map((evidenceId) => ({ claimId: idOf(claim?.id), evidenceId: idOf(evidenceId) }))
+  );
+  const unresolvedEventSources = events.flatMap((event) =>
+    asArray(event?.sourceIds)
+      .filter((sourceId) => !sourceIds.has(idOf(sourceId)))
+      .map((sourceId) => ({ eventId: idOf(event?.id), sourceId: idOf(sourceId) }))
+  );
+  const invalidRelationships = relationships.filter((link) => {
+    const validPair =
+      (sourceIds.has(idOf(link?.from)) && evidenceIds.has(idOf(link?.to)) && link?.type === "supports") ||
+      (evidenceIds.has(idOf(link?.from)) && claimIds.has(idOf(link?.to)) && link?.type === "informs");
+    return !validPair;
+  });
+  const relationshipKeys = new Set();
+  const duplicateRelationships = relationships.filter((link) => {
+    const key = [idOf(link?.from), String(link?.type ?? ""), idOf(link?.to)].join("|");
+    if (relationshipKeys.has(key)) return true;
+    relationshipKeys.add(key);
+    return false;
+  });
 
   addSignal(signals, "NO_SOURCE_REGISTER", "blocker", "No source register is present.", sources.length === 0);
   addSignal(signals, "NO_EVIDENCE_REGISTER", "blocker", "No evidence register is present.", evidence.length === 0);
@@ -84,6 +108,10 @@ export function buildIntegrityReport(dossier) {
     missingOriginDate.map((item) => item.id));
   addSignal(signals, "EVIDENCE_SOURCE_UNRESOLVED", "blocker", "Evidence items do not resolve to a registered source.", unresolvedEvidenceSource.length,
     unresolvedEvidenceSource.map((item) => item.id));
+  addSignal(signals, "CLAIM_EVIDENCE_UNRESOLVED", "blocker", "Claims reference evidence IDs that do not exist in the evidence register.", unresolvedClaimEvidence.length,
+    unresolvedClaimEvidence.map((item) => item.claimId + " -> " + item.evidenceId));
+  addSignal(signals, "EVENT_SOURCE_UNRESOLVED", "blocker", "Chronology events reference source IDs that do not exist in the source register.", unresolvedEventSources.length,
+    unresolvedEventSources.map((item) => item.eventId + " -> " + item.sourceId));
   addSignal(signals, "EVIDENCE_NOT_LINKED_TO_CLAIM", "warning", "Evidence items are not referenced by any claim.", unreferencedEvidence.length,
     unreferencedEvidence.map((item) => item.id));
   addSignal(signals, "CLAIM_WITHOUT_SUPPORT", "warning", "Claims have no linked supporting evidence and need explicit editorial treatment.", unsupportedClaims.length,
@@ -98,6 +126,10 @@ export function buildIntegrityReport(dossier) {
     orphanSources.map((item) => item.id));
   addSignal(signals, "LIMITATIONS_MISSING", "warning", "No investigation limitations are recorded.", missingLimitations ? 1 : 0);
   addSignal(signals, "SOURCE_DOMAIN_CONCENTRATION", "warning", "Most URL-backed sources resolve to one publisher domain; assess independence before relying on corroboration.", domainConcentration ? 1 : 0);
+  addSignal(signals, "RELATIONSHIP_INVALID", "blocker", "Relationships contain unknown endpoints or violate the allowed source-supports-evidence / evidence-informs-claim direction.", invalidRelationships.length,
+    invalidRelationships.map((item) => idOf(item?.from) + " -> " + idOf(item?.to)));
+  addSignal(signals, "RELATIONSHIP_DUPLICATE", "warning", "Duplicate relationship edges are present.", duplicateRelationships.length,
+    duplicateRelationships.map((item) => idOf(item?.from) + " -> " + idOf(item?.to)));
   addSignal(signals, "REVIEW_APPROVAL_INCOMPLETE", "blocker", "An Approved/Published dossier lacks a complete recorded human approval.", missingApproval ? 1 : 0);
 
   const linkedRelationshipCount = relationships.filter((link) =>

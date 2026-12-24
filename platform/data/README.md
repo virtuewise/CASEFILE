@@ -46,7 +46,7 @@ actor context, and known limitations are documented in
 
 The migration is not automatically applied and does not connect a live database. The first concrete adapter is `postgres-adapter.mjs`. It accepts a node-postgres-compatible pool through dependency injection.
 Every operation is scoped by workspace and investigation, installs a transaction-local actor ID, and uses parameterized SQL.
-It also implements atomic revision checks and keyset pagination. The driver and connection pool remain host-application responsibilities.
+It also implements atomic revision checks, keyset pagination, and same-transaction audit inserts for repository create/update calls. The driver and connection pool remain host-application responsibilities.
 
 ## PostgreSQL adapter integration
 

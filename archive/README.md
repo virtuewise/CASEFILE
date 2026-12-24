@@ -51,7 +51,13 @@ node scripts/integrity-report.mjs src/data/investigations/demo-001.json --format
 node scripts/integrity-report.mjs src/data/investigations/demo-001.json --format=json --out=/tmp/casefile-integrity.json
 ```
 
-The report highlights missing provenance, unresolved evidence sources, unsupported claims, unused evidence, chronology gaps, publisher-domain concentration, missing limitations, and incomplete approval records. It does not determine whether a claim is true, whether sources are independent or authentic, or whether a dossier should be published. The existing validator and human editorial/legal review remain authoritative.
+The report highlights missing provenance, unresolved evidence sources, unsupported claims,
+unused evidence, chronology gaps, publisher-domain concentration, missing limitations,
+and incomplete approval records.
+
+It does not determine whether a claim is true, whether sources are independent or
+authentic, or whether a dossier should be published. The existing validator and
+human editorial/legal review remain authoritative.
 
 ## Publication workflow
 

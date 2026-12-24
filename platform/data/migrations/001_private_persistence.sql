@@ -29,6 +29,72 @@ CREATE TABLE casefile_workspace_memberships (
 CREATE INDEX casefile_memberships_user_status
   ON casefile_workspace_memberships (user_id, status, workspace_id);
 
+-- Prevent ownership transfer and owner-membership tampering through broad
+-- workspace/member UPDATE grants. Ownership transfer needs a dedicated,
+-- audited workflow and is intentionally outside this migration.
+CREATE FUNCTION casefile_guard_workspace_owner()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $workspace_owner_guard$
+BEGIN
+  IF NEW.owner_id IS DISTINCT FROM OLD.owner_id THEN
+    RAISE EXCEPTION 'CASEFILE workspace ownership changes require a dedicated transfer workflow'
+      USING ERRCODE = '55000';
+  END IF;
+  RETURN NEW;
+END;
+$workspace_owner_guard$;
+
+CREATE TRIGGER casefile_workspace_owner_immutable
+  BEFORE UPDATE ON casefile_workspaces
+  FOR EACH ROW EXECUTE FUNCTION casefile_guard_workspace_owner();
+
+CREATE FUNCTION casefile_guard_membership_privileges()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, public
+AS $membership_guard$
+DECLARE
+  workspace_owner uuid;
+BEGIN
+  SELECT owner_id INTO workspace_owner
+  FROM public.casefile_workspaces
+  WHERE id = NEW.workspace_id;
+
+  IF workspace_owner IS NULL THEN
+    RAISE EXCEPTION 'CASEFILE membership workspace does not exist'
+      USING ERRCODE = '23503';
+  END IF;
+
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.workspace_id IS DISTINCT FROM OLD.workspace_id
+      OR NEW.user_id IS DISTINCT FROM OLD.user_id THEN
+      RAISE EXCEPTION 'CASEFILE membership identity is immutable'
+        USING ERRCODE = '55000';
+    END IF;
+
+    IF OLD.user_id = workspace_owner
+      AND (NEW.role IS DISTINCT FROM 'owner'
+        OR NEW.status IS DISTINCT FROM 'active') THEN
+      RAISE EXCEPTION 'CASEFILE workspace owner membership must remain active and owner'
+        USING ERRCODE = '55000';
+    END IF;
+  END IF;
+
+  IF NEW.role = 'owner' AND NEW.user_id IS DISTINCT FROM workspace_owner THEN
+    RAISE EXCEPTION 'CASEFILE only the workspace owner may hold the owner role'
+      USING ERRCODE = '42501';
+  END IF;
+
+  RETURN NEW;
+END;
+$membership_guard$;
+
+CREATE TRIGGER casefile_membership_privilege_guard
+  BEFORE INSERT OR UPDATE ON casefile_workspace_memberships
+  FOR EACH ROW EXECUTE FUNCTION casefile_guard_membership_privileges();
+
 -- The API sets these transaction-local values only after cryptographically
 -- verifying the session and loading the active membership. Database access
 -- must remain server-only; clients must never receive database credentials.

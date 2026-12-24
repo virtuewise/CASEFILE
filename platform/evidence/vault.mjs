@@ -309,7 +309,7 @@ export function createEvidenceVault({
       const digest = sha256(artifactBytes);
       let scan;
       try {
-        scan = await scanner.scan({ bytes: artifactBytes, mediaType, sha256: digest });
+        scan = await scanner.scan({ bytes: Buffer.from(artifactBytes), mediaType, sha256: digest });
       } catch {
         throw fail("SCANNER_UNAVAILABLE", "Evidence was not stored because the scanner was unavailable");
       }
@@ -357,10 +357,11 @@ export function createEvidenceVault({
       };
 
       let stored = false;
+      let committed = false;
       try {
         await storage.putImmutable({
           storageKey,
-          bytes: artifactBytes,
+          bytes: Buffer.from(artifactBytes),
           mediaType,
           ifAbsent: true,
         });
@@ -375,15 +376,20 @@ export function createEvidenceVault({
           details: { recordVersion: 1, byteLength: artifactBytes.byteLength, digest },
         });
         const saved = await repository.commitCapture({ record: clone(record), auditEvent });
+        committed = true;
         assertRecordScope(saved, { ...scope, investigationId, evidenceId });
         return clone(saved);
       } catch (error) {
-        if (stored) {
+        if (stored && !committed && error?.code === "TRANSACTION_ROLLED_BACK") {
           try {
             await storage.delete({ storageKey });
           } catch {
-            throw fail("ORPHANED_PRIVATE_OBJECT", "Metadata commit failed and private object cleanup also failed; operator reconciliation is required");
+            throw fail("ORPHANED_PRIVATE_OBJECT", "The metadata transaction rolled back but private object cleanup failed; operator reconciliation is required");
           }
+          throw error;
+        }
+        if (stored && !committed) {
+          throw fail("CAPTURE_COMMIT_UNKNOWN", "The metadata commit outcome is uncertain; the private object was retained for safe reconciliation");
         }
         throw error;
       }

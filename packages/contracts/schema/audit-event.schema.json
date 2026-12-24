@@ -44,6 +44,7 @@
         "source.created",
         "evidence.created",
         "evidence.integrity_verified",
+        "evidence.integrity_failed",
         "evidence.accessed",
         "evidence.exported",
         "claim.updated",

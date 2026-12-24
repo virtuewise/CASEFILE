@@ -90,10 +90,13 @@ const ACTIONS = Object.freeze({
 
 /**
  * Adapter contract:
- * insert({ workspaceId, investigationId, record })
- * findById({ workspaceId, investigationId, id, type })
- * list({ workspaceId, investigationId, type, limit, cursor })
- * update({ workspaceId, investigationId, id, type, expectedRevision, patch, updatedBy })
+ * insert({ workspaceId, investigationId, actorId, record })
+ * findById({ workspaceId, investigationId, id, type, actorId })
+ * list({ workspaceId, investigationId, type, limit, cursor, actorId })
+ * update({ workspaceId, investigationId, id, type, expectedRevision, patch, updatedBy, actorId })
+ *
+ * actorId is always taken from the verified request context. PostgreSQL
+ * adapters must install it transaction-locally before issuing tenant queries.
  *
  * All methods are required to scope storage operations by workspace and
  * investigation. update must be atomic and compare expectedRevision.

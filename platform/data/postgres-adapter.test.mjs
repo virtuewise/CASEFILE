@@ -103,7 +103,7 @@ test("performs an atomic revision compare-and-swap and attributes the update", a
   const adapter = createPostgresResearchAdapter({ pool });
   const saved = await adapter.update({
     workspaceId, investigationId, id: investigationId, type: "investigation",
-    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId, auditEvent, auditEvent,
+    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId, auditEvent,
   });
   assert.deepEqual(saved, updated);
   const query = pool.calls.find((call) => call.text?.startsWith("WITH stamp"));
@@ -113,19 +113,46 @@ test("performs an atomic revision compare-and-swap and attributes the update", a
     JSON.stringify({ title: "Revised" }), actorId]);
 });
 
+test("writes the audit row after the research row but before transaction commit", async () => {
+  const pool = fakePool([{ rows: [{ payload: record }] }]);
+  const adapter = createPostgresResearchAdapter({ pool });
+  await adapter.insert({ workspaceId, investigationId, actorId, record, auditEvent });
+  const researchIndex = pool.calls.findIndex((call) => call.text?.startsWith("INSERT INTO casefile_research_records"));
+  const auditIndex = pool.calls.findIndex((call) => call.text?.startsWith("INSERT INTO casefile_audit_events"));
+  const commitIndex = pool.calls.findIndex((call) => call.text === "COMMIT");
+  assert.ok(researchIndex > 0);
+  assert.ok(auditIndex > researchIndex);
+  assert.ok(commitIndex > auditIndex);
+  assert.deepEqual(pool.calls[auditIndex].values.slice(0, 8), [
+    auditEvent.id, workspaceId, actorId, auditEvent.action, auditEvent.resourceType,
+    auditEvent.resourceId, auditEvent.occurredAt, auditEvent.requestId,
+  ]);
+});
+
+test("rolls back the research mutation when audit persistence fails", async () => {
+  const auditFailure = Object.assign(new Error("audit unavailable"), { code: "08006" });
+  const pool = fakePool([{ rows: [{ payload: record }] }, auditFailure]);
+  const adapter = createPostgresResearchAdapter({ pool });
+  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record, auditEvent }), auditFailure);
+  assert.ok(pool.calls.some((call) => call.text?.startsWith("INSERT INTO casefile_research_records")));
+  assert.ok(pool.calls.some((call) => call.text?.startsWith("INSERT INTO casefile_audit_events")));
+  assert.ok(pool.calls.some((call) => call.text === "ROLLBACK"));
+  assert.equal(pool.calls.at(-1).release, true);
+});
+
 test("distinguishes a missing row from a stale revision", async () => {
   const missingPool = fakePool([{ rows: [] }, { rows: [] }]);
   const missing = createPostgresResearchAdapter({ pool: missingPool });
   assert.equal(await missing.update({
     workspaceId, investigationId, id: investigationId, type: "investigation",
-    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId,
+    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId, auditEvent,
   }), null);
 
   const stalePool = fakePool([{ rows: [] }, { rows: [{ revision: 2 }] }]);
   const stale = createPostgresResearchAdapter({ pool: stalePool });
   await assert.rejects(stale.update({
     workspaceId, investigationId, id: investigationId, type: "investigation",
-    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId,
+    expectedRevision: 1, patch: { title: "Revised" }, updatedBy: actorId, actorId, auditEvent,
   }), (error) => error.code === "REVISION_CONFLICT");
 });
 
@@ -133,7 +160,7 @@ test("rolls back failed transactions, releases the client, and maps uniqueness c
   const duplicate = Object.assign(new Error("unique violation"), { code: "23505" });
   const pool = fakePool([duplicate]);
   const adapter = createPostgresResearchAdapter({ pool });
-  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record }),
+  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record, auditEvent }),
     (error) => error.code === "DUPLICATE_ID");
   assert.ok(pool.calls.some((call) => call.text === "ROLLBACK"));
   assert.equal(pool.calls.at(-1).release, true);
@@ -174,7 +201,7 @@ test("discards a pooled client when rollback itself fails", async () => {
     release(error) { calls.push({ releaseError: error }); },
   };
   const adapter = createPostgresResearchAdapter({ pool: { async connect() { return client; } } });
-  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record }), queryFailure);
+  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record, auditEvent }), queryFailure);
   assert.equal(calls.at(-1).releaseError, rollbackFailure);
 });
 
@@ -182,6 +209,6 @@ test("maps PostgreSQL row-level security failures to a safe authorization error"
   const denied = Object.assign(new Error("row-level security policy violation"), { code: "42501" });
   const pool = fakePool([denied]);
   const adapter = createPostgresResearchAdapter({ pool });
-  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record }),
+  await assert.rejects(adapter.insert({ workspaceId, investigationId, actorId, record, auditEvent }),
     (error) => error.code === "FORBIDDEN" && error.message === "Database policy rejected the operation");
 });

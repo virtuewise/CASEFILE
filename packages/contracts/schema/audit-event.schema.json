@@ -69,7 +69,8 @@
         "claim",
         "review",
         "publication",
-        "export"
+        "export",
+        "research_record"
       ]
     },
     "resourceId": {

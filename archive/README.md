@@ -33,12 +33,31 @@ The generated site is written to `dist/`.
 - Browser-only dossier editor at `/editor/`; content is not uploaded or saved to a server.
 - JSON Schema reference at `schemas/investigation.schema.json`.
 - Dependency-free validator with stable identifier, duplicate ID, source, evidence, claim, chronology, and relationship checks.
+- Deterministic investigative integrity report (JSON or Markdown) covering source provenance, evidence-to-claim traceability, chronology completeness, publisher concentration signals, and human-review metadata; it never assigns a truth score or replaces editorial approval.
 - Strict release validation that fails on warnings and errors.
 - Publication candidate gate: only explicitly non-fictional, human-approved `Approved` or `Published` dossiers can pass release validation.
 - Public archive filtering: only `Published`, `fictional: false`, `review.status: approved` records enter the generated website.
 - Pull request editorial checklist and GitHub Actions validation.
 - Version comparison and correction/history records.
 - Repeatable Markdown, CSV, and presentation-outline exports, plus print-ready report styling for browser PDF output.
+
+## Investigative integrity report
+
+Run a non-scoring completeness and traceability review from `archive/`:
+
+```sh
+npm run integrity-report -- src/data/investigations/demo-001.json
+node scripts/integrity-report.mjs src/data/investigations/demo-001.json --format=markdown
+node scripts/integrity-report.mjs src/data/investigations/demo-001.json --format=json --out=/tmp/casefile-integrity.json
+```
+
+The report highlights missing provenance, unresolved evidence sources, unsupported claims,
+unused evidence, chronology gaps, publisher-domain concentration, missing limitations,
+and incomplete approval records.
+
+It does not determine whether a claim is true, whether sources are independent or
+authentic, or whether a dossier should be published. The existing validator and
+human editorial/legal review remain authoritative.
 
 ## Publication workflow
 

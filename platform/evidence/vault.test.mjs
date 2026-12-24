@@ -114,6 +114,14 @@ test("requires private storage, malware scanner and atomic repository adapters",
   assert.throws(() => createEvidenceVault(), TypeError);
   assert.throws(() => createEvidenceVault({
     storage: { putImmutable() {}, read() {}, delete() {} },
+    scanner: { scan() {} },
+    repository: {
+      commitCapture() {}, getRecord() {}, appendCustodyEvent() {}, recordIntegrityFailure() {},
+    },
+    maxBytes: 101 * 1024 * 1024,
+  }), /100 MiB/);
+  assert.throws(() => createEvidenceVault({
+    storage: { putImmutable() {}, read() {}, delete() {} },
     repository: {},
   }), /scanner/);
 });
@@ -127,6 +135,9 @@ test("captures privately after clean scan with server-computed SHA-256 and chain
   assert.equal(record.artifact.byteLength, pdf.length);
   assert.match(record.artifact.digest.value, /^[a-f0-9]{64}$/);
   assert.equal(record.artifact.originalFilename, "original.pdf");
+  assert.equal(record.artifact.storageKey, `${workspaceId}/${record.id}`);
+  assert.ok(!record.artifact.storageKey.includes(investigationId));
+  assert.ok(!record.artifact.storageKey.includes(evidenceId));
   assert.equal(record.custodyEvents.length, 2);
   assert.equal(record.custodyEvents[0].previousEventHash, null);
   assert.equal(record.custodyEvents[1].previousEventHash, record.custodyEvents[0].eventHash);

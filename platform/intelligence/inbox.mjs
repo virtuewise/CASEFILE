@@ -28,6 +28,18 @@ export function createIntelligenceInbox(snapshot, {
     ? [] : summarizeSourceHealth(sourceHealthHistory);
   const healthBySource = new Map(health.map((entry) => [entry.sourceId, entry]));
   const queueById = new Map(queue.entries.map((entry) => [entry.itemId, entry]));
+
+  // Index once rather than scanning every correlation for every item. Keep
+  // correlation insertion order and membership order exactly as supplied.
+  const correlationIdsByItem = new Map();
+  for (const suggestion of snapshot.correlationSuggestions) {
+    for (const itemId of suggestion.itemIds) {
+      const ids = correlationIdsByItem.get(itemId);
+      if (ids) ids.push(suggestion.id);
+      else correlationIdsByItem.set(itemId, [suggestion.id]);
+    }
+  }
+
   const items = snapshot.items.map((item) => {
     const review = queueById.get(item.id);
     if (!review || !isDeepStrictEqual(review.item, item)) {
@@ -47,9 +59,7 @@ export function createIntelligenceInbox(snapshot, {
       reviewStatus: review.status,
       decision: review.decisions.at(-1) ?? null,
       leadProposal: review.leadProposal ? structuredClone(review.leadProposal) : null,
-      correlationIds: snapshot.correlationSuggestions
-        .filter((suggestion) => suggestion.itemIds.includes(item.id))
-        .map((suggestion) => suggestion.id),
+      correlationIds: correlationIdsByItem.get(item.id) ?? [],
       sourceHealth: healthBySource.get(item.sourceId) ?? null,
     };
   });

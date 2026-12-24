@@ -64,7 +64,7 @@ test("unknown actions and empty workspace identifiers are denied", () => {
 });
 
 test("investigator can work on research but cannot administer members or approve publication", () => {
-  for (const action of ["investigation.read", "investigation.create", "source.create", "claim.update", "chronology.update", "task.create"]) {
+  for (const action of ["investigation.read", "investigation.create", "source.create", "claim.update", "evidence.read", "evidence.create", "evidence.integrity.verify", "chronology.update", "task.create"]) {
     assert.equal(authorizeWorkspaceAction({
       actor, membership: membership(), workspaceId: workspaceA, action,
     }).allowed, true, action);
@@ -98,6 +98,8 @@ test("reviewer can decide reviews without gaining research administration rights
 test("reader is read-only", () => {
   const reader = membership({ role: "reader" });
   assert.equal(authorizeWorkspaceAction({ actor, membership: reader, workspaceId: workspaceA, action: "investigation.read" }).allowed, true);
+  assert.equal(authorizeWorkspaceAction({ actor, membership: reader, workspaceId: workspaceA, action: "evidence.read" }).allowed, true);
+  assert.equal(authorizeWorkspaceAction({ actor, membership: reader, workspaceId: workspaceA, action: "evidence.create" }).allowed, false);
   assert.equal(authorizeWorkspaceAction({ actor, membership: reader, workspaceId: workspaceA, action: "source.create" }).allowed, false);
   assert.equal(authorizeWorkspaceAction({ actor, membership: reader, workspaceId: workspaceA, action: "export.create" }).allowed, false);
 });

@@ -78,6 +78,28 @@ jobs:
       - name: Test workspace authorization policy
         run: node --test platform/security/*.test.mjs
 
+  evidence-vault:
+    name: Private evidence vault service tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Verify pinned Node.js
+        run: test "$(node --version)" = "v$(cat .nvmrc)"
+
+      - name: Test private evidence vault safeguards
+        run: node --test platform/evidence/*.test.mjs
+
   research-data:
     name: Private research data contract tests
     runs-on: ubuntu-latest
@@ -245,6 +267,7 @@ jobs:
     needs:
       - workbench
       - authorization
+      - evidence-vault
       - research-data
       - intelligence
       - contracts
@@ -258,6 +281,7 @@ jobs:
         env:
           WORKBENCH_RESULT: ${{ needs.workbench.result }}
           AUTHORIZATION_RESULT: ${{ needs.authorization.result }}
+          EVIDENCE_VAULT_RESULT: ${{ needs.evidence-vault.result }}
           RESEARCH_DATA_RESULT: ${{ needs.research-data.result }}
           INTELLIGENCE_RESULT: ${{ needs.intelligence.result }}
           CONTRACTS_RESULT: ${{ needs.contracts.result }}
@@ -267,7 +291,7 @@ jobs:
           GOVERNANCE_RESULT: ${{ needs.governance.result }}
         run: |
           set -euo pipefail
-          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT" "$AI_SAFETY_RESULT" "$GOVERNANCE_RESULT"; do
+          for result in "$WORKBENCH_RESULT" "$AUTHORIZATION_RESULT" "$EVIDENCE_VAULT_RESULT" "$RESEARCH_DATA_RESULT" "$INTELLIGENCE_RESULT" "$CONTRACTS_RESULT" "$VALIDATOR_RESULT" "$ARCHIVE_RESULT" "$AI_SAFETY_RESULT" "$GOVERNANCE_RESULT"; do
             if [ "$result" != "success" ]; then
               printf 'A required CI domain did not pass: %s\\n' "$result" >&2
               exit 1

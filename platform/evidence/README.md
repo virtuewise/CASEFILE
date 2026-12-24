@@ -9,7 +9,7 @@ vendor dependency and does not make CASEFILE production-ready by itself.
 - Requires a trusted server request context and explicit evidence permissions.
 - Scopes every repository lookup and object key to workspace, investigation and
   evidence identifiers.
-- Enforces a configurable upload limit (25 MiB default, hard maximum 1 GiB).
+- Enforces a configurable upload limit (25 MiB default, hard maximum 100 MiB).
 - Sniffs PDF, PNG, JPEG, GIF and UTF-8 text/CSV/JSON content rather than
   trusting the browser's filename or MIME declaration.
 - Requires an injected scanner to return `status: "clean"`; scanner errors,

@@ -57,9 +57,8 @@ export function buildIntegrityReport(dossier) {
   const missingOriginDate = sources.filter((source) => !source?.originDate);
   const unresolvedEvidenceSource = evidence.filter((item) => !sourceIds.has(idOf(item?.sourceId)));
   const unreferencedEvidence = evidence.filter((item) => !usedEvidence.has(idOf(item?.id)));
-  const unsupportedClaims = claims.filter((claim) =>
-    !isExplicitlyUnsupported(claim?.status) && asArray(claim?.supportingEvidence).length === 0
-  );
+  const claimsWithoutEvidence = claims.filter((claim) => asArray(claim?.supportingEvidence).length === 0);
+  const unsupportedClaims = claimsWithoutEvidence.filter((claim) => !isExplicitlyUnsupported(claim?.status));
   const affirmativelySupportedWithoutEvidence = claims.filter((claim) =>
     isAffirmativelySupported(claim?.status) && asArray(claim?.supportingEvidence).length === 0
   );
@@ -140,7 +139,7 @@ export function buildIntegrityReport(dossier) {
       sourcesWithOriginDate: sources.length - missingOriginDate.length,
       evidenceWithRegisteredSource: evidence.length - unresolvedEvidenceSource.length,
       evidenceLinkedToClaim: evidence.length - unreferencedEvidence.length,
-      claimsWithSupportingEvidence: claims.length - unsupportedClaims.length,
+      claimsWithSupportingEvidence: claims.length - claimsWithoutEvidence.length,
       eventsWithSources: events.length - eventsWithoutSources.length,
       eventsWithDatePrecision: events.length - eventsWithoutPrecision.length,
     },
@@ -148,7 +147,7 @@ export function buildIntegrityReport(dossier) {
       status: String(review.status ?? "not-recorded"),
       reviewerRecorded: Boolean(review.reviewer),
       reviewedAtRecorded: Boolean(review.reviewedAt),
-      publicationApprovalComplete: !missingApproval,
+      publicationApprovalComplete: publicationState ? !missingApproval : null,
     },
     signalSummary: { blockers, warnings, informational: infos, total: blockers + warnings + infos },
     signals,

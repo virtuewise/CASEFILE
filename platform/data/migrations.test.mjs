@@ -12,7 +12,7 @@ test("private persistence migration enables row-level security on every tenant t
     "casefile_evidence_vault_records",
     "casefile_audit_events",
   ]) {
-    assert.match(migration, new RegExp(\`ALTER TABLE \${table} ENABLE ROW LEVEL SECURITY\`));
+    assert.match(migration, new RegExp("ALTER TABLE " + table + " ENABLE ROW LEVEL SECURITY"));
   }
 });
 

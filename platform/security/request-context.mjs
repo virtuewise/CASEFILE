@@ -88,7 +88,6 @@ export function createWorkspaceRequestContext({
       membership,
       workspaceId,
       action,
-      requestId: randomUUID(),
     });
 
     if (!decision.allowed) {

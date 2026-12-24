@@ -75,6 +75,7 @@ test("workspace ownership and owner membership cannot be escalated or silently t
   assert.match(migration, /NEW\\.owner_id IS DISTINCT FROM OLD\\.owner_id/);
   assert.match(migration, /CREATE TRIGGER casefile_workspace_owner_immutable/);
   assert.match(migration, /CREATE FUNCTION casefile_guard_membership_privileges/);
+  assert.match(migration, /CREATE FUNCTION casefile_guard_membership_privileges\\(\\)[\\s\\S]*?SECURITY DEFINER[\\s\\S]*?SET search_path = pg_catalog, public/);
   assert.match(migration, /NEW\\.role = 'owner' AND NEW\\.user_id IS DISTINCT FROM workspace_owner/);
   assert.match(migration, /OLD\\.user_id = workspace_owner/);
   assert.match(migration, /NEW\\.status IS DISTINCT FROM 'active'/);

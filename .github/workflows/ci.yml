@@ -181,6 +181,10 @@ jobs:
         working-directory: packages/contracts
         run: npm test
 
+      - name: Verify public npm package contents
+        working-directory: packages/contracts
+        run: npm pack --dry-run --json
+
   validator:
     name: Validator tests and package check
     runs-on: ubuntu-latest

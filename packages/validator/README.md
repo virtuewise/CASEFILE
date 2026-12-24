@@ -8,22 +8,10 @@ A dependency-free Node.js validator for structured CASEFILE investigation dossie
 
 ## Install
 
-Configure npm to use GitHub Packages for the `@virtuewise` scope:
+Install from the public npm registry:
 
 ```sh
-npm config set @virtuewise:registry https://npm.pkg.github.com
-```
-
-GitHub Packages requires authentication with a personal access token (classic) that has `read:packages`. Keep the token private; do not commit it to the repository. For local use, add it to your user-level `.npmrc`:
-
-```ini
-//npm.pkg.github.com/:_authToken=YOUR_TOKEN
-```
-
-Then install:
-
-```sh
-npm install @virtuewise/validator --registry=https://npm.pkg.github.com
+npm install @virtuewise/validator
 ```
 
 ## JavaScript API
@@ -67,9 +55,9 @@ Diagnostic codes are stable identifiers intended for software integrations. Seve
 After publication:
 
 ```sh
-npx --registry=https://npm.pkg.github.com @virtuewise/validator ./investigation.json
-npx --registry=https://npm.pkg.github.com @virtuewise/validator ./investigation.json --strict-publication
-npx --registry=https://npm.pkg.github.com @virtuewise/validator ./investigation.json --json
+npx @virtuewise/validator ./investigation.json
+npx @virtuewise/validator ./investigation.json --strict-publication
+npx @virtuewise/validator ./investigation.json --json
 ```
 
 The strict publication mode requires status `Approved` or `Published`, explicitly non-fictional content, completed reviewer metadata, a valid publication date, and zero validation warnings or errors.
@@ -90,15 +78,7 @@ A successful result is not fact-checking, legal advice, a safety review, or edit
 
 This package follows semantic versioning. Releases use tags named `validator-vX.Y.Z`.
 
-The GitHub Actions release workflow publishes to the GitHub npm registry at
-`https://npm.pkg.github.com` using the repository-scoped `GITHUB_TOKEN`. No
-npmjs.com account or npm publishing token is required.
-
-The package is scoped to `@virtuewise`, matching the GitHub account that owns
-the repository. The first publication may create the package with private
-visibility. Change its GitHub package settings to public if public installation
-is intended. Consumers authenticate with a personal access token (classic)
-that has `read:packages`.
+The GitHub Actions release workflow publishes to the public npm registry using npm trusted publishing (OIDC) and provenance attestations. Configure `virtuewise/CASEFILE` and `.github/workflows/publish-npm.yml` as the trusted publisher for `@virtuewise/validator` in npm package settings before creating a release tag. No long-lived npm token is stored in GitHub Actions.
 
 ## License and scope
 

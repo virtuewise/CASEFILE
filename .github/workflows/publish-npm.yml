@@ -1,0 +1,79 @@
+name: Publish CASEFILE packages to npm
+
+on:
+  push:
+    tags:
+      - "contracts-v*"
+      - "validator-v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Verify and publish selected package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          scope: "@virtuewise"
+
+      - name: Verify pinned Node.js
+        run: |
+          node --version
+          test "$(node --version)" = "v$(cat .nvmrc)"
+          npm --version
+
+      - name: Select package from release tag
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RELEASE_TAG" in
+            contracts-v*)
+              PACKAGE_DIR="packages/contracts"
+              EXPECTED_TAG_PREFIX="contracts"
+              ;;
+            validator-v*)
+              PACKAGE_DIR="packages/validator"
+              EXPECTED_TAG_PREFIX="validator"
+              ;;
+            *)
+              echo "Unsupported release tag." >&2
+              exit 1
+              ;;
+          esac
+          VERSION="$(node -p "require('./$PACKAGE_DIR/package.json').version")"
+          test "$RELEASE_TAG" = "$EXPECTED_TAG_PREFIX-v$VERSION"
+          echo "directory=$PACKAGE_DIR" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Run package tests
+        working-directory: ${{ steps.package.outputs.directory }}
+        run: npm test
+
+      - name: Inspect exact publish archive
+        working-directory: ${{ steps.package.outputs.directory }}
+        run: npm pack --dry-run --json
+
+      - name: Publish with npm provenance
+        working-directory: ${{ steps.package.outputs.directory }}
+        run: npm publish --provenance --access public

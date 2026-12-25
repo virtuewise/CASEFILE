@@ -128,3 +128,8 @@ The CASEFILE name, logo, and wordmark are not licensed for use as another
 project's branding or to imply endorsement. See [NOTICE](NOTICE) and
 [LICENSES.md](LICENSES.md) for the detailed scope, exclusions, and contribution
 terms.
+
+
+## Project handbook
+
+The [CASEFILE Project Handbook](docs/wiki/README.md) documents the platform architecture, investigative workflow, evidence provenance, security boundaries, collection practices, AI governance, engineering standards and roadmap.

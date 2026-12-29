@@ -435,7 +435,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: $/.github/workflows/astro.yml
+    uses: ./.github/workflows/astro.yml
 
   publish-archive:
     name: Publish approved archive artifact
@@ -443,4 +443,4 @@ jobs:
     needs: quality-gate
     permissions:
       contents: read
-    uses: $/.github/workflows/publish-archive.yml
+    uses: ./.github/workflows/publish-archive.yml

@@ -17,7 +17,15 @@ CREATE TABLE casefile_ai_investigation_reviews (
 CREATE INDEX casefile_ai_reviews_finding_recent ON casefile_ai_investigation_reviews (workspace_id, finding_id, created_at DESC, id);
 ALTER TABLE casefile_ai_investigation_reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE casefile_ai_investigation_reviews FORCE ROW LEVEL SECURITY;
-CREATE POLICY casefile_ai_reviews_select ON casefile_ai_investigation_reviews FOR SELECT USING (casefile_has_workspace_access(workspace_id, NULL));
+CREATE POLICY casefile_ai_reviews_select ON casefile_ai_investigation_reviews FOR SELECT USING (
+    EXISTS (
+      SELECT 1
+      FROM public.casefile_workspace_memberships AS membership
+      WHERE membership.workspace_id = casefile_ai_investigation_reviews.workspace_id
+        AND membership.user_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+        AND membership.status = 'active'
+    )
+  );
 CREATE POLICY casefile_ai_reviews_insert ON casefile_ai_investigation_reviews FOR INSERT WITH CHECK (
  actor_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
  AND casefile_has_workspace_access(workspace_id, ARRAY['owner', 'administrator', 'reviewer'])

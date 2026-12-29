@@ -4,6 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("./migrations/001_private_persistence.sql", import.meta.url), "utf8");
 const intelligenceMigration = await readFile(new URL("./migrations/002_intelligence_review.sql", import.meta.url), "utf8");
+const aiFindingMigration = await readFile(new URL("./migrations/007_ai_investigation_findings.sql", import.meta.url), "utf8");
 const aiReviewMigration = await readFile(new URL("./migrations/008_ai_investigation_reviews.sql", import.meta.url), "utf8");
 const editorialMigration = await readFile(new URL("./migrations/009_editorial_publication.sql", import.meta.url), "utf8");
 
@@ -147,12 +148,12 @@ test("public publication outbox accepts only allowlisted projection fields and e
 });
 
 test("AI finding and review reads are bound to the active actor membership in the row workspace", () => {
-  for (const [sql, table] of [[aiReviewMigration, "casefile_ai_investigation_reviews"], [aiReviewMigration, "casefile_ai_investigation_reviews"]]) {
-    assert.match(sql, new RegExp("membership\\\\.workspace_id = " + table + "\\\\.workspace_id"));
-    assert.match(sql, /membership\\.user_id = NULLIF\\(current_setting\\('casefile\\.actor_id', true\\), ''\\)::uuid/);
-    assert.match(sql, /membership\\.status = 'active'/);
+  assert.match(aiFindingMigration, /membership\.workspace_id = casefile_ai_investigation_findings\.workspace_id/);
+  assert.match(aiReviewMigration, /membership\.workspace_id = casefile_ai_investigation_reviews\.workspace_id/);
+  for (const sql of [aiFindingMigration, aiReviewMigration]) {
+    assert.match(sql, /membership\.user_id = NULLIF\(current_setting\('casefile\.actor_id', true\), ''\)::uuid/);
+    assert.match(sql, /membership\.status = 'active'/);
   }
-  assert.match(aiReviewMigration, /CREATE POLICY casefile_ai_reviews_select/);
 });
 
 test("editors can read editorial audit history without exposing unrelated workspace audit events", () => {

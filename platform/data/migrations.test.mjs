@@ -5,6 +5,7 @@ import test from "node:test";
 const migration = await readFile(new URL("./migrations/001_private_persistence.sql", import.meta.url), "utf8");
 const intelligenceMigration = await readFile(new URL("./migrations/002_intelligence_review.sql", import.meta.url), "utf8");
 const aiReviewMigration = await readFile(new URL("./migrations/008_ai_investigation_reviews.sql", import.meta.url), "utf8");
+const editorialMigration = await readFile(new URL("./migrations/009_editorial_publication.sql", import.meta.url), "utf8");
 
 test("private persistence migration enables row-level security on every tenant table", () => {
   for (const table of [
@@ -115,4 +116,40 @@ test("AI analyst review ledger is append-only and bound to the exact tenant find
   assert.match(aiReviewMigration, /decision IN \('accept', 'amend', 'dismiss'\)/);
   assert.match(aiReviewMigration, /CREATE TRIGGER casefile_ai_reviews_immutable BEFORE UPDATE OR DELETE/);
   assert.match(aiReviewMigration, /CREATE TRIGGER casefile_ai_reviews_no_truncate/);
+});
+
+test("editorial stories, review assignments and review decisions are workspace isolated", () => {
+  for (const table of ["casefile_editorial_stories","casefile_editorial_review_assignments","casefile_editorial_reviews","casefile_editorial_publication_outbox","casefile_editorial_corrections"]) {
+    assert.match(editorialMigration, new RegExp("ALTER TABLE " + table + " ENABLE ROW LEVEL SECURITY"));
+    assert.match(editorialMigration, new RegExp("ALTER TABLE " + table + " FORCE ROW LEVEL SECURITY"));
+  }
+  assert.match(editorialMigration, /reviewer_id = NULLIF\(current_setting\('casefile\.actor_id', true\)\)/);
+  assert.match(editorialMigration, /casefile_editorial_review_assignments/);
+  assert.match(editorialMigration, /review_kind IN \('verification','legal','editorial'\)/);
+});
+
+test("publication requires three latest approved reviews and an editor distinct from the author", () => {
+  assert.match(editorialMigration, /SELECT DISTINCT ON \(review_kind\) review_kind, decision/);
+  assert.match(editorialMigration, /review_count <> 3/);
+  assert.match(editorialMigration, /NEW\.approved_by <> actor/);
+  assert.match(editorialMigration, /NEW\.approved_by = NEW\.author_id/);
+  assert.match(editorialMigration, /actor_role NOT IN \('owner','editor'\)/);
+});
+
+test("public publication outbox accepts only allowlisted projection fields and excludes private notes", () => {
+  assert.match(editorialMigration, /publication_payload jsonb NOT NULL/);
+  assert.match(editorialMigration, /CREATE FUNCTION casefile_enqueue_editorial_publication/);
+  assert.match(editorialMigration, /NEW\.publication_payload/);
+  assert.match(editorialMigration, /CREATE POLICY casefile_editorial_outbox_enqueue/);
+  assert.match(editorialMigration, /publication_payload - ARRAY\['id','slug','headline','dek'/);
+  assert.doesNotMatch(editorialMigration, /INSERT INTO public\.casefile_editorial_publication_outbox[\s\S]*?NEW\.body/);
+});
+
+test("editorial transitions write append-only audit events and corrections remain immutable", () => {
+  assert.match(editorialMigration, /CREATE FUNCTION casefile_audit_editorial_transition/);
+  assert.match(editorialMigration, /CREATE FUNCTION casefile_audit_editorial_outbox/);
+  assert.match(editorialMigration, /CREATE TRIGGER casefile_editorial_outbox_audit/);
+  assert.match(editorialMigration, /INSERT INTO public\.casefile_audit_events/);
+  assert.match(editorialMigration, /CREATE TRIGGER casefile_editorial_reviews_immutable/);
+  assert.match(editorialMigration, /CREATE TRIGGER casefile_editorial_corrections_immutable/);
 });

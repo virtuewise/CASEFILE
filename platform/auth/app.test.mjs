@@ -438,3 +438,20 @@ test("research record and audit APIs enforce workspace membership and same-origi
     assert.deepEqual(await crossOriginPatch.json(), { error: "origin_rejected" });
   });
 });
+
+test("editorial publication API denies unauthorised workspace members before reading or writing drafts", async () => {
+  const harness = createHarness();
+  const workspaceId = "8d7d2c9c-8b91-4a7a-8d2c-7e4d9c2a1234";
+  await withServer(harness.app, async (origin) => {
+    const list = await fetch(origin + "/api/workspaces/" + workspaceId + "/editorial/stories");
+    assert.equal(list.status, 403);
+    assert.deepEqual(await list.json(), { error: "forbidden" });
+    const create = await fetch(origin + "/api/workspaces/" + workspaceId + "/editorial/stories", {
+      method: "POST",
+      headers: { origin: appBaseUrl, "content-type": "application/json" },
+      body: JSON.stringify({ slug: "private-draft", title: "Private draft", section: "investigations", format: "investigation" }),
+    });
+    assert.equal(create.status, 403);
+    assert.deepEqual(await create.json(), { error: "forbidden" });
+  });
+});

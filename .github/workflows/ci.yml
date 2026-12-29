@@ -366,10 +366,20 @@ jobs:
           PGPASSWORD: casefile-ci-only
         run: psql "postgresql://postgres@localhost:5432/casefile_test" -v ON_ERROR_STOP=1 -f platform/data/migrations/008_ai_investigation_reviews.sql
 
+      - name: Apply editorial publication migration
+        env:
+          PGPASSWORD: casefile-ci-only
+        run: psql "postgresql://postgres@localhost:5432/casefile_test" -v ON_ERROR_STOP=1 -f platform/data/migrations/009_editorial_publication.sql
+
       - name: Verify tenant isolation and transaction context
         env:
           PGPASSWORD: casefile-ci-only
         run: psql "postgresql://postgres@localhost:5432/casefile_test" -v ON_ERROR_STOP=1 -f platform/data/migrations/tenant-isolation.integration.sql
+
+      - name: Verify editorial publication RLS, approval and private-data isolation
+        env:
+          PGPASSWORD: casefile-ci-only
+        run: psql "postgresql://postgres@localhost:5432/casefile_test" -v ON_ERROR_STOP=1 -f platform/data/editorial-publication.integration.sql
 
       - name: Verify AI findings and analyst review tenant isolation
         env:

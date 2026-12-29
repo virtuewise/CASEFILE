@@ -404,3 +404,37 @@ test("private collection ingestion requires a configured bearer token and active
     assert.equal(noMembership.status, 403);
   });
 });
+
+test("research record and audit APIs enforce workspace membership and same-origin JSON writes", async () => {
+  const harness = createHarness();
+  const workspaceId = "8d7d2c9c-8b91-4a7a-8d2c-7e4d9c2a1234";
+  const investigationId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const recordId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  await withServer(harness.app, async (origin) => {
+    const audit = await fetch(origin + "/api/workspaces/" + workspaceId + "/audit");
+    assert.equal(audit.status, 403);
+    assert.deepEqual(await audit.json(), { error: "forbidden" });
+
+    const listSources = await fetch(origin + "/api/workspaces/" + workspaceId
+      + "/investigations/" + investigationId + "/records/sources");
+    assert.equal(listSources.status, 403);
+
+    const crossOriginCreate = await fetch(origin + "/api/workspaces/" + workspaceId
+      + "/investigations/" + investigationId + "/records/sources", {
+      method: "POST",
+      headers: { origin: "https://attacker.example", "content-type": "application/json" },
+      body: JSON.stringify({ title: "Blocked", sourceType: "web" }),
+    });
+    assert.equal(crossOriginCreate.status, 403);
+    assert.deepEqual(await crossOriginCreate.json(), { error: "origin_rejected" });
+
+    const crossOriginPatch = await fetch(origin + "/api/workspaces/" + workspaceId
+      + "/investigations/" + investigationId + "/records/tasks/" + recordId, {
+      method: "PATCH",
+      headers: { origin: "https://attacker.example", "content-type": "application/json" },
+      body: JSON.stringify({ expectedRevision: 1, patch: { status: "completed" } }),
+    });
+    assert.equal(crossOriginPatch.status, 403);
+    assert.deepEqual(await crossOriginPatch.json(), { error: "origin_rejected" });
+  });
+});

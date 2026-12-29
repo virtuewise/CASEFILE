@@ -27,6 +27,7 @@ navButtons.forEach((button) => button.addEventListener("click", () => {
   url.searchParams.delete("investigationId");
   window.history.pushState({}, "", url);
   showView(button.dataset.view);
+  if (button.dataset.view === "audit") void loadAuditEvents();
 }));
 document.querySelectorAll("[data-go]").forEach((button) => {
   button.addEventListener("click", () => showView(button.dataset.go));
@@ -713,10 +714,18 @@ async function loadAuthenticatedWorkspaceContext() {
     if (status) status.textContent = "WORKSPACE ACCESS VERIFIED";
     if (detail) detail.textContent = "Role: " + workspace.data.role + " · Membership active";
     activeWorkspaceId = workspaceId;
+    toggleResearchForms();
     await loadInvestigations();
     const selectedInvestigationId = new URLSearchParams(window.location.search).get("investigationId");
     populateIntelligenceInvestigations(selectedInvestigationId);
+    populateRecordInvestigations(selectedInvestigationId);
     await loadIntelligenceInbox(activeIntelligenceInvestigationId);
+    void loadWorkspaceRecordViews(activeRecordInvestigationId);
+    if (["owner", "administrator", "reviewer"].includes(activeWorkspaceRole)) {
+      void loadAuditEvents();
+    } else {
+      setAuditStatus("Read-only audit access is restricted to owners, administrators and reviewers.");
+    }
     if (selectedInvestigationId) await openInvestigation(selectedInvestigationId, false);
   } catch {
     if (status) status.textContent = "ACCESS STATUS UNAVAILABLE";
@@ -896,6 +905,439 @@ document.querySelector("#run-ai-investigation")?.addEventListener("click", async
       status.textContent = describeAIError(error?.message, "Analysis unavailable. Confirm runtime and trusted evaluator configuration; no finding was created.");
     }
   } finally { button.disabled = false; }
+});
+
+// Live investigation-scoped research records and read-only workspace audit trail.
+let activeRecordInvestigationId = null;
+let nextAuditCursor = null;
+let loadingAudit = false;
+
+const recordSelectors = [
+  "#sources-investigation",
+  "#chronology-investigation",
+  "#entities-investigation",
+  "#tasks-investigation",
+].map((selector) => document.querySelector(selector)).filter(Boolean);
+
+function canEditResearchRecords() {
+  return ["owner", "administrator", "investigator", "editor"].includes(activeWorkspaceRole);
+}
+
+function toggleResearchForms() {
+  const allowed = canEditResearchRecords();
+  for (const selector of ["#source-form", "#chronology-form", "#entity-form", "#task-form"]) {
+    const form = document.querySelector(selector);
+    if (form) form.hidden = !allowed;
+  }
+}
+
+function populateRecordInvestigations(selectedId = null) {
+  const selected = selectedId && investigations.some((record) => record.id === selectedId)
+    ? selectedId : investigations[0]?.id ?? "";
+  activeRecordInvestigationId = selected || null;
+  for (const select of recordSelectors) {
+    select.replaceChildren();
+    const emptyOption = document.createElement("option");
+    emptyOption.value = "";
+    emptyOption.textContent = "Select an investigation";
+    select.append(emptyOption);
+    for (const record of investigations) {
+      const option = document.createElement("option");
+      option.value = record.id;
+      option.textContent = record.referenceCode + " · " + record.title;
+      select.append(option);
+    }
+    select.value = selected;
+  }
+}
+
+function setAuditStatus(message) {
+  const node = document.querySelector("#audit-status");
+  if (node) node.textContent = message;
+}
+
+async function fetchRecordList(slug, investigationId) {
+  const response = await fetch("/api/workspaces/" + encodeURIComponent(activeWorkspaceId)
+    + "/investigations/" + encodeURIComponent(investigationId)
+    + "/records/" + encodeURIComponent(slug) + "?limit=100", {
+    credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" },
+  });
+  if (response.status === 401) { window.location.replace("/account?mode=login&returnTo=%2F"); return null; }
+  if (!response.ok) throw new Error("record_list_failed");
+  const payload = await response.json();
+  return Array.isArray(payload.data?.items) ? payload.data.items : [];
+}
+
+async function postResearchRecord(slug, investigationId, body) {
+  const response = await fetch("/api/workspaces/" + encodeURIComponent(activeWorkspaceId)
+    + "/investigations/" + encodeURIComponent(investigationId)
+    + "/records/" + encodeURIComponent(slug), {
+    method: "POST", credentials: "same-origin", cache: "no-store",
+    headers: { accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (response.status === 401) { window.location.replace("/account?mode=login&returnTo=%2F"); return null; }
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(payload?.error || "record_create_failed");
+  return payload?.data ?? null;
+}
+
+async function patchResearchRecord(slug, investigationId, recordId, expectedRevision, patch) {
+  const response = await fetch("/api/workspaces/" + encodeURIComponent(activeWorkspaceId)
+    + "/investigations/" + encodeURIComponent(investigationId)
+    + "/records/" + encodeURIComponent(slug) + "/" + encodeURIComponent(recordId), {
+    method: "PATCH", credentials: "same-origin", cache: "no-store",
+    headers: { accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify({ expectedRevision, patch }),
+  });
+  if (response.status === 401) { window.location.replace("/account?mode=login&returnTo=%2F"); return null; }
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const error = new Error(payload?.error || "record_update_failed");
+    error.status = response.status;
+    throw error;
+  }
+  return payload?.data ?? null;
+}
+
+function renderSources(items) {
+  const list = document.querySelector("#sources-list");
+  const count = document.querySelector("#sources-count");
+  const status = document.querySelector("#sources-status");
+  const metric = document.querySelector("#source-count");
+  if (count) count.textContent = items.length + (items.length === 1 ? " SOURCE" : " SOURCES");
+  if (metric) metric.textContent = String(items.length).padStart(2, "0");
+  if (!list) return;
+  list.replaceChildren();
+  if (status) status.textContent = items.length ? items.length + " source record(s) persisted in this investigation." : "No sources have been recorded for this investigation yet.";
+  for (const source of items) {
+    const item = document.createElement("li");
+    const meta = document.createElement("div");
+    meta.className = "record-list-meta";
+    meta.textContent = source.sourceType.toUpperCase() + " · REV " + source.revision + " · " + formatUpdatedDate(source.updatedAt);
+    const title = document.createElement("h3");
+    title.textContent = source.title;
+    item.append(meta, title);
+    if (source.description) {
+      const desc = document.createElement("p");
+      desc.textContent = source.description;
+      item.append(desc);
+    }
+    if (source.url) {
+      const safeHref = safeHttpsUrl(source.url);
+      if (safeHref) {
+        const link = document.createElement("a");
+        link.href = safeHref;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "intelligence-source-link";
+        link.textContent = "Open source ↗";
+        item.append(link);
+      } else {
+        const raw = document.createElement("p");
+        raw.className = "audit-meta";
+        raw.textContent = "Recorded URL (non-HTTPS link disabled): " + source.url;
+        item.append(raw);
+      }
+    }
+    list.append(item);
+  }
+}
+
+function renderChronology(items) {
+  const list = document.querySelector("#chronology-list");
+  const count = document.querySelector("#chronology-count");
+  const status = document.querySelector("#chronology-status");
+  const sorted = [...items].sort((a, b) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt));
+  if (count) count.textContent = sorted.length + (sorted.length === 1 ? " EVENT" : " EVENTS");
+  if (!list) return;
+  list.replaceChildren();
+  if (status) status.textContent = sorted.length ? sorted.length + " timeline event(s) ordered chronologically (UTC)." : "No chronology events recorded for this investigation yet.";
+  for (const entry of sorted) {
+    const item = document.createElement("li");
+    const meta = document.createElement("div");
+    meta.className = "record-list-meta";
+    meta.textContent = new Date(entry.occurredAt).toISOString() + " · REV " + entry.revision;
+    const title = document.createElement("h3");
+    title.textContent = entry.title;
+    const summary = document.createElement("p");
+    summary.textContent = entry.summary;
+    item.append(meta, title, summary);
+    list.append(item);
+  }
+}
+
+function renderEntities(items) {
+  const grid = document.querySelector("#entities-list");
+  const count = document.querySelector("#entities-count");
+  const status = document.querySelector("#entities-status");
+  if (count) count.textContent = items.length + (items.length === 1 ? " ENTITY" : " ENTITIES");
+  if (!grid) return;
+  grid.replaceChildren();
+  if (status) status.textContent = items.length ? items.length + " documented entity record(s). Inclusion does not imply wrongdoing." : "No entities documented for this investigation yet.";
+  for (const entity of items) {
+    const card = document.createElement("article");
+    card.className = "entity-card";
+    const kind = document.createElement("span");
+    kind.textContent = entity.entityType.toUpperCase() + " · REV " + entity.revision;
+    const name = document.createElement("h3");
+    name.textContent = entity.canonicalName;
+    card.append(kind, name);
+    if (Array.isArray(entity.aliases) && entity.aliases.length) {
+      const aliases = document.createElement("p");
+      aliases.textContent = "Aliases: " + entity.aliases.join(", ");
+      card.append(aliases);
+    }
+    if (entity.description) {
+      const desc = document.createElement("p");
+      desc.textContent = entity.description;
+      card.append(desc);
+    }
+    grid.append(card);
+  }
+}
+
+function renderTasks(items) {
+  const list = document.querySelector("#tasks-list");
+  const count = document.querySelector("#tasks-count");
+  const status = document.querySelector("#tasks-status");
+  const metric = document.querySelector("#open-task-count");
+  const openCount = items.filter((task) => ["open", "in_progress", "blocked"].includes(task.status)).length;
+  if (count) count.textContent = items.length + (items.length === 1 ? " TASK" : " TASKS");
+  if (metric) metric.textContent = String(openCount).padStart(2, "0");
+  if (!list) return;
+  list.replaceChildren();
+  if (status) status.textContent = items.length ? items.length + " task(s), " + openCount + " active." : "No tasks recorded for this investigation yet.";
+  for (const task of items) {
+    const item = document.createElement("li");
+    const meta = document.createElement("div");
+    meta.className = "record-list-meta";
+    const metaLabel = document.createElement("span");
+    metaLabel.textContent = task.status.replaceAll("_", " ").toUpperCase() + " · REV " + task.revision + (task.dueAt ? " · DUE " + formatUpdatedDate(task.dueAt) : "");
+    meta.append(metaLabel);
+    if (canEditResearchRecords()) {
+      const statusSelect = document.createElement("select");
+      statusSelect.className = "task-status-select";
+      statusSelect.setAttribute("aria-label", "Status for task " + task.title);
+      for (const value of ["open", "in_progress", "blocked", "completed", "cancelled"]) {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value.replaceAll("_", " ");
+        statusSelect.append(option);
+      }
+      statusSelect.value = task.status;
+      statusSelect.addEventListener("change", async () => {
+        statusSelect.disabled = true;
+        try {
+          await patchResearchRecord("tasks", task.investigationId, task.id, task.revision, { status: statusSelect.value });
+          const refreshed = await fetchRecordList("tasks", task.investigationId);
+          if (refreshed) renderTasks(refreshed);
+        } catch (error) {
+          if (error?.status === 409) {
+            const refreshed = await fetchRecordList("tasks", task.investigationId).catch(() => null);
+            if (refreshed) renderTasks(refreshed);
+            if (status) status.textContent = "This task changed elsewhere. Latest state reloaded; retry your update.";
+          } else {
+            statusSelect.value = task.status;
+            if (status) status.textContent = "Task status update failed. Please retry.";
+          }
+        } finally {
+          statusSelect.disabled = false;
+        }
+      });
+      meta.append(statusSelect);
+    }
+    const title = document.createElement("h3");
+    title.textContent = task.title;
+    const summary = document.createElement("p");
+    summary.textContent = task.summary;
+    item.append(meta, title, summary);
+    list.append(item);
+  }
+}
+
+async function loadWorkspaceRecordViews(investigationId = activeRecordInvestigationId) {
+  if (!activeWorkspaceId || !investigationId) {
+    renderSources([]);
+    renderChronology([]);
+    renderEntities([]);
+    renderTasks([]);
+    const claimMetric = document.querySelector("#claim-count");
+    if (claimMetric) claimMetric.textContent = "—";
+    return;
+  }
+  activeRecordInvestigationId = investigationId;
+  for (const select of recordSelectors) select.value = investigationId;
+  const [sources, claims, events, entities, tasks] = await Promise.all([
+    fetchRecordList("sources", investigationId).catch(() => null),
+    fetchRecordList("claims", investigationId).catch(() => null),
+    fetchRecordList("chronology-events", investigationId).catch(() => null),
+    fetchRecordList("entities", investigationId).catch(() => null),
+    fetchRecordList("tasks", investigationId).catch(() => null),
+  ]);
+  if (sources) renderSources(sources);
+  if (events) renderChronology(events);
+  if (entities) renderEntities(entities);
+  if (tasks) renderTasks(tasks);
+  const claimMetric = document.querySelector("#claim-count");
+  if (claimMetric) claimMetric.textContent = claims ? String(claims.length).padStart(2, "0") : "—";
+}
+
+for (const select of recordSelectors) {
+  select.addEventListener("change", () => {
+    void loadWorkspaceRecordViews(select.value || null);
+  });
+}
+
+document.querySelector("#source-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeRecordInvestigationId) return;
+  const form = event.currentTarget;
+  const status = document.querySelector("#sources-status");
+  const data = new FormData(form);
+  const url = String(data.get("url") || "").trim();
+  const payload = {
+    title: String(data.get("title") || "").trim(),
+    sourceType: String(data.get("sourceType") || "document"),
+    description: String(data.get("description") || "").trim(),
+    ...(url ? { url } : {}),
+  };
+  try {
+    await postResearchRecord("sources", activeRecordInvestigationId, payload);
+    form.reset();
+    const items = await fetchRecordList("sources", activeRecordInvestigationId);
+    if (items) renderSources(items);
+  } catch {
+    if (status) status.textContent = "Could not save source record. Verify fields and permissions.";
+  }
+});
+
+document.querySelector("#chronology-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeRecordInvestigationId) return;
+  const form = event.currentTarget;
+  const status = document.querySelector("#chronology-status");
+  const data = new FormData(form);
+  const rawDate = String(data.get("occurredAt") || "").trim();
+  const isoDate = rawDate ? new Date(rawDate + "Z").toISOString() : "";
+  try {
+    await postResearchRecord("chronology-events", activeRecordInvestigationId, {
+      title: String(data.get("title") || "").trim(),
+      occurredAt: isoDate,
+      summary: String(data.get("summary") || "").trim(),
+    });
+    form.reset();
+    const items = await fetchRecordList("chronology-events", activeRecordInvestigationId);
+    if (items) renderChronology(items);
+  } catch {
+    if (status) status.textContent = "Could not save chronology event. Check date and permissions.";
+  }
+});
+
+document.querySelector("#entity-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeRecordInvestigationId) return;
+  const form = event.currentTarget;
+  const status = document.querySelector("#entities-status");
+  const data = new FormData(form);
+  const canonicalName = String(data.get("canonicalName") || "").trim();
+  const aliases = [...new Set(String(data.get("aliases") || "").split(",").map((part) => part.trim()).filter(Boolean))];
+  try {
+    await postResearchRecord("entities", activeRecordInvestigationId, {
+      title: canonicalName,
+      canonicalName,
+      entityType: String(data.get("entityType") || "organization"),
+      description: String(data.get("description") || "").trim(),
+      ...(aliases.length ? { aliases } : {}),
+    });
+    form.reset();
+    const items = await fetchRecordList("entities", activeRecordInvestigationId);
+    if (items) renderEntities(items);
+  } catch {
+    if (status) status.textContent = "Could not save entity record. Verify fields and permissions.";
+  }
+});
+
+document.querySelector("#task-form")?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!activeRecordInvestigationId) return;
+  const form = event.currentTarget;
+  const status = document.querySelector("#tasks-status");
+  const data = new FormData(form);
+  const dueDate = String(data.get("dueAt") || "").trim();
+  try {
+    await postResearchRecord("tasks", activeRecordInvestigationId, {
+      title: String(data.get("title") || "").trim(),
+      summary: String(data.get("summary") || "").trim(),
+      status: String(data.get("status") || "open"),
+      ...(dueDate ? { dueAt: new Date(dueDate + "T00:00:00.000Z").toISOString() } : {}),
+    });
+    form.reset();
+    const items = await fetchRecordList("tasks", activeRecordInvestigationId);
+    if (items) renderTasks(items);
+  } catch {
+    if (status) status.textContent = "Could not save task record. Verify fields and permissions.";
+  }
+});
+
+async function loadAuditEvents({ append = false } = {}) {
+  if (!activeWorkspaceId || loadingAudit) return;
+  if (!["owner", "administrator", "reviewer"].includes(activeWorkspaceRole)) {
+    setAuditStatus("Read-only audit access is restricted to owners, administrators and reviewers.");
+    return;
+  }
+  const list = document.querySelector("#audit-list");
+  const loadMore = document.querySelector("#load-more-audit");
+  loadingAudit = true;
+  if (loadMore) loadMore.disabled = true;
+  try {
+    const query = new URLSearchParams({ limit: "50" });
+    if (append && nextAuditCursor) query.set("cursor", nextAuditCursor);
+    const response = await fetch("/api/workspaces/" + encodeURIComponent(activeWorkspaceId) + "/audit?" + query.toString(), {
+      credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" },
+    });
+    if (response.status === 401) { window.location.replace("/account?mode=login&returnTo=%2F"); return; }
+    if (response.status === 403) {
+      setAuditStatus("Your current workspace role does not permit reading the audit trail.");
+      return;
+    }
+    if (!response.ok) throw new Error("audit_unavailable");
+    const payload = await response.json();
+    const items = Array.isArray(payload.data?.items) ? payload.data.items : [];
+    nextAuditCursor = payload.data?.nextCursor || null;
+    if (loadMore) loadMore.hidden = !nextAuditCursor;
+    if (list) {
+      if (!append) list.replaceChildren();
+      for (const entry of items) {
+        const row = document.createElement("li");
+        const meta = document.createElement("div");
+        meta.className = "record-list-meta";
+        meta.textContent = entry.action.toUpperCase() + " · " + new Date(entry.occurredAt).toISOString();
+        const summary = document.createElement("h3");
+        summary.textContent = entry.summary || entry.action;
+        const details = document.createElement("p");
+        details.className = "audit-meta";
+        details.textContent = entry.resourceType + " " + entry.resourceId + " · actor " + (entry.actorId || "system") + " · req " + entry.requestId;
+        row.append(meta, summary, details);
+        list.append(row);
+      }
+      const rendered = list.querySelectorAll("li").length;
+      setAuditStatus(rendered ? rendered + " append-only audit event(s) displayed." : "No audit events recorded for this workspace yet.");
+    }
+  } catch {
+    setAuditStatus("Workspace audit trail is temporarily unavailable. Reload to retry.");
+  } finally {
+    loadingAudit = false;
+    if (loadMore) loadMore.disabled = false;
+  }
+}
+
+document.querySelector("#refresh-audit")?.addEventListener("click", () => {
+  nextAuditCursor = null;
+  void loadAuditEvents({ append: false });
+});
+document.querySelector("#load-more-audit")?.addEventListener("click", () => {
+  void loadAuditEvents({ append: true });
 });
 
 void loadAuthenticatedWorkspaceContext();

@@ -98,4 +98,5 @@ Security is a fundamental requirement.
 
 Take responsibility for the health of the entire repository.
 
-- Keep dependencies
+- Keep dependencies pinned, audited, and up to date.
+- Preserve passing CI quality gates, security scans, accessibility checks, and container attestations before merging.

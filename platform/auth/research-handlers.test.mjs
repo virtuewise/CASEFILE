@@ -20,7 +20,9 @@ function harness({ decision = { ok: true, context: Object.freeze({ actorId: "act
   const calls = [];
   const repository = {
     async listInvestigations(input) { calls.push({ method: "list", input }); return { items: [], nextCursor: null }; },
+    async list(input) { calls.push({ method: "listRecords", input }); return { items: [], nextCursor: null }; },
     async create(input) { calls.push({ method: "create", input }); return input.record; },
+    async update(input) { calls.push({ method: "update", input }); return { id: input.id, type: input.type, workspaceId, investigationId: input.investigationId, ...input.patch, revision: input.expectedRevision + 1 }; },
     async get(input) { calls.push({ method: "get", input }); return { id: investigationId, type: "investigation", workspaceId, investigationId, title: "Case", referenceCode: "CF-1", createdAt: "2026-12-28T00:00:00.000Z", updatedAt: "2026-12-28T00:00:00.000Z", createdBy: "actor-1", updatedBy: "actor-1", revision: 1 }; },
   };
   const resolveWorkspaceRequest = async (input) => { calls.push({ method: "authorize", input }); return decision; };
@@ -90,4 +92,64 @@ test("fetches a single investigation within the requested workspace context", as
   assert.equal(calls[0].input.action, "investigation.read");
   assert.equal(calls[1].input.investigationId, investigationId);
   assert.equal(calls[1].input.id, investigationId);
+});
+
+test("lists, creates and updates investigation-scoped research records with strict allowlists", async () => {
+  const { handlers, calls } = harness();
+  const listRes = response();
+  await handlers.listRecords({
+    params: { workspaceId, investigationId, recordType: "sources" },
+    query: { limit: "10" },
+  }, listRes);
+  assert.equal(listRes.statusCode, 200);
+  assert.equal(calls[0].input.action, "source.read");
+  assert.equal(calls[1].input.type, "source");
+
+  const createRes = response();
+  await handlers.createRecord({
+    params: { workspaceId, investigationId, recordType: "sources" },
+    body: { title: "Court filing", sourceType: "document", url: "https://example.org/filing.pdf" },
+  }, createRes);
+  assert.equal(createRes.statusCode, 201);
+  assert.equal(createRes.payload.data.type, "source");
+  assert.equal(createRes.payload.data.investigationId, investigationId);
+  assert.equal(createRes.payload.data.revision, 1);
+
+  const recordId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+  const updateRes = response();
+  await handlers.updateRecord({
+    params: { workspaceId, investigationId, recordType: "tasks", recordId },
+    body: { expectedRevision: 1, patch: { status: "in_progress" } },
+  }, updateRes);
+  assert.equal(updateRes.statusCode, 200);
+  assert.equal(updateRes.payload.data.status, "in_progress");
+  assert.equal(updateRes.payload.data.revision, 2);
+});
+
+test("rejects unknown record types, prototype keys and immutable fields before authorization", async () => {
+  const { handlers, calls } = harness();
+  const badType = response();
+  await handlers.listRecords({
+    params: { workspaceId, investigationId, recordType: "toString" },
+    query: {},
+  }, badType);
+  assert.equal(badType.statusCode, 400);
+  assert.deepEqual(badType.payload, { error: "invalid_record_type" });
+
+  const overPosted = response();
+  await handlers.createRecord({
+    params: { workspaceId, investigationId, recordType: "claims" },
+    body: { title: "Claim", text: "Body", assessment: "reported", workspaceId: "attacker" },
+  }, overPosted);
+  assert.equal(overPosted.statusCode, 400);
+  assert.deepEqual(overPosted.payload, { error: "invalid_research_record" });
+
+  const badPatch = response();
+  await handlers.updateRecord({
+    params: { workspaceId, investigationId, recordType: "tasks", recordId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" },
+    body: { expectedRevision: 1, patch: { revision: 99 } },
+  }, badPatch);
+  assert.equal(badPatch.statusCode, 400);
+  assert.deepEqual(badPatch.payload, { error: "invalid_research_record" });
+  assert.equal(calls.length, 0);
 });

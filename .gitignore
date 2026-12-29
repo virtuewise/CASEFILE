@@ -34,3 +34,7 @@ raw-personal-data/
 /archive/node_modules/
 /archive/dist/
 /archive/.astro/
+
+# Polyglot engine build and cache artifacts
+/engines/rust/target/
+__pycache__/

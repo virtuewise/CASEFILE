@@ -138,3 +138,24 @@ test("workbench uses an accessible methodology dialog instead of browser alerts"
   assert.doesNotMatch(html, /ILLUSTRATIVE DASHBOARD DATA/);
   assert.doesNotMatch(html, />DEMO<\/span>/);
 });
+
+test("sources, chronology, entities, tasks and audit views connect to live private APIs", () => {
+  for (const id of [
+    "sources-investigation", "source-form", "sources-list",
+    "chronology-investigation", "chronology-form", "chronology-list",
+    "entities-investigation", "entity-form", "entities-list",
+    "tasks-investigation", "task-form", "tasks-list",
+    "audit-list", "refresh-audit", "load-more-audit",
+    "source-count", "claim-count", "open-task-count",
+  ]) {
+    assert.match(html, new RegExp('id="' + id + '"'), "Missing live element: " + id);
+  }
+  assert.match(app, /async function fetchRecordList/);
+  assert.match(app, /async function postResearchRecord/);
+  assert.match(app, /async function patchResearchRecord/);
+  assert.match(app, /method: "PATCH"/);
+  assert.match(app, /expectedRevision/);
+  assert.match(app, /async function loadAuditEvents/);
+  assert.match(app, /\/audit\?/);
+  assert.doesNotMatch(app, /\.innerHTML\s*=/);
+});

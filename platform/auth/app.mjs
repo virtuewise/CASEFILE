@@ -25,6 +25,7 @@ import { createResearchHandlers } from "./research-handlers.mjs";
 import { createModelRuntimeAdapter } from "../ai-safety/runtimes.mjs";
 import { createTrustedSafetyEvaluator } from "../ai-safety/trusted-evaluator.mjs";
 import { createAIInvestigatorHandlers } from "./ai-investigator-handlers.mjs";
+import { createAuditHandlers } from "./audit-handlers.mjs";
 
 const ACCOUNT_CSS = readFileSync(fileURLToPath(new URL("./account.css", import.meta.url)), "utf8");
 const WORKBENCH_DIR = fileURLToPath(new URL("../../workbench/", import.meta.url));
@@ -194,6 +195,12 @@ export function createCasefileAuthServer({
   const linkingHandlers = createAccountLinkingHandlers({ service: accountLinkingService, appBaseUrl: appBaseUrl.origin });
   const researchHandlers = createResearchHandlers({ repository: researchRepository, resolveWorkspaceRequest });
   const intelligenceHandlers = createIntelligenceHandlers({ repository: intelligenceRepository, resolveWorkspaceRequest });
+  const auditHandlers = createAuditHandlers({ pool, resolveWorkspaceRequest });
+  const requireSameOriginJson = (limit) => (req, res, next) => {
+    if (req.get("origin") !== appBaseUrl.origin) return res.status(403).set("cache-control", "no-store").json({ error: "origin_rejected" });
+    if (!req.is("application/json")) return res.status(415).set("cache-control", "no-store").json({ error: "json_required" });
+    return express.json({ limit, strict: true })(req, res, next);
+  };
   const aiInvestigatorHandlers = createAIInvestigatorHandlers({
     pool, resolveWorkspaceRequest, intelligenceRepository, runtime: aiRuntime,
     model: env.CASEFILE_AI_MODEL, evaluateSignals: aiEvaluator, evaluatorId: env.CASEFILE_AI_EVALUATOR_ID,
@@ -258,13 +265,13 @@ export function createCasefileAuthServer({
   app.post("/api/account/links/:attemptId/confirm", authRateLimit, express.urlencoded({ extended: false, limit: "1kb" }), linkingHandlers.confirm);
   app.post("/auth/logout", authRateLimit, handlers.logout);
   app.get("/api/session", accountReadRateLimit, handlers.session);
+  app.get("/api/workspaces/:workspaceId/audit", workspaceReadRateLimit, auditHandlers.list);
   app.get("/api/workspaces/:workspaceId/investigations", workspaceReadRateLimit, researchHandlers.list);
-  app.post("/api/workspaces/:workspaceId/investigations", workspaceWriteRateLimit, (req, res, next) => {
-    if (req.get("origin") !== appBaseUrl.origin) return res.status(403).set("cache-control", "no-store").json({ error: "origin_rejected" });
-    if (!req.is("application/json")) return res.status(415).set("cache-control", "no-store").json({ error: "json_required" });
-    return express.json({ limit: "8kb", strict: true })(req, res, next);
-  }, researchHandlers.create);
+  app.post("/api/workspaces/:workspaceId/investigations", workspaceWriteRateLimit, requireSameOriginJson("8kb"), researchHandlers.create);
   app.get("/api/workspaces/:workspaceId/investigations/:investigationId", workspaceReadRateLimit, researchHandlers.get);
+  app.get("/api/workspaces/:workspaceId/investigations/:investigationId/records/:recordType", workspaceReadRateLimit, researchHandlers.listRecords);
+  app.post("/api/workspaces/:workspaceId/investigations/:investigationId/records/:recordType", workspaceWriteRateLimit, requireSameOriginJson("16kb"), researchHandlers.createRecord);
+  app.patch("/api/workspaces/:workspaceId/investigations/:investigationId/records/:recordType/:recordId", workspaceWriteRateLimit, requireSameOriginJson("16kb"), researchHandlers.updateRecord);
   app.get("/api/workspaces/:workspaceId/investigations/:investigationId/intelligence", workspaceReadRateLimit, intelligenceHandlers.get);
   app.get("/api/workspaces/:workspaceId/investigations/:investigationId/ai-findings", workspaceReadRateLimit, aiInvestigatorHandlers.list);
   app.post("/api/workspaces/:workspaceId/investigations/:investigationId/ai-investigate", workspaceWriteRateLimit, (req, res, next) => {

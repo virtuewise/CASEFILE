@@ -1,6 +1,6 @@
 # CASEFILE
 
-## Global news. Investigative journalism. Evidence-led reporting.
+## Global news. Investigative journalism. Evidence-led reporting
 
 **The world. Under investigation.**
 

@@ -76,6 +76,10 @@ jobs:
           cache: npm
           cache-dependency-path: archive/package-lock.json
 
+      - name: Resolve declared archive dependencies into the npm lockfile
+        working-directory: archive
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
       - name: Install locked dependencies
         working-directory: archive
         run: npm ci --no-audit --no-fund

@@ -49,6 +49,8 @@ jobs:
           cache-dependency-path: archive/package-lock.json
       - name: Verify Node.js pin
         run: test "$(node --version)" = "v$(cat ../.nvmrc)"
+      - name: Resolve declared archive dependencies into the npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Validate release candidates

@@ -91,7 +91,7 @@ CREATE TABLE casefile_editorial_publication_outbox (
   FOREIGN KEY (workspace_id, story_id)
     REFERENCES casefile_editorial_stories(workspace_id, id),
   CHECK (public_payload ? 'id' AND public_payload ? 'slug' AND public_payload ? 'headline' AND public_payload ? 'section' AND public_payload ? 'authors'),
-  CHECK (public_payload - ARRAY['slug','title','dek','section','format','author','publishedAt','updatedAt','body','corrections','topics','region','hero']::text[] = '{}'::jsonb)
+  CHECK (public_payload - ARRAY['id','slug','headline','dek','section','format','authors','body','topics','location','heroImage','publishedAt','scheduledAt','createdAt','updatedAt','relatedStoryIds','liveUpdates','corrections']::text[] = '{}'::jsonb)
 );
 CREATE INDEX casefile_editorial_outbox_pending
   ON casefile_editorial_publication_outbox (created_at, id) WHERE status IN ('pending','failed');
@@ -167,6 +167,14 @@ CREATE POLICY casefile_editorial_outbox_update ON casefile_editorial_publication
 
 CREATE POLICY casefile_editorial_correction_read ON casefile_editorial_corrections FOR SELECT
   USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer']));
+-- Editors need to inspect editorial audit history while the baseline audit policy
+-- intentionally withholds general workspace audit events from the editor role.
+CREATE POLICY casefile_editorial_audit_read ON casefile_audit_events FOR SELECT
+  USING (
+    resource_type = 'editorial_story'
+    AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer'])
+  );
+
 CREATE POLICY casefile_editorial_correction_create ON casefile_editorial_corrections FOR INSERT
   WITH CHECK (
     corrected_by = NULLIF(current_setting('casefile.actor_id', true), '')::uuid

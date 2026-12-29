@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/global.css";
+
+export function getStaticPaths() {
+  const tools = [
+  { id: "dossiers", title: "AI-assisted dossier studio", eyebrow: "RESEARCH & EVIDENCE", description: "Build structured investigations from source material, claims, evidence records, chronology and entities. AI-generated suggestions remain provisional until a human reviewer accepts, amends or dismisses them.", features: ["Structured investigation records and revision history", "Source provenance, evidence vault and chain-of-custody notes", "AI-assisted claim extraction with explicit limitations", "Human review decisions and auditable changes"], boundary: "AI does not determine guilt, verify a source by itself or publish a finding automatically." },
+  { id: "caseboard", title: "Visual caseboard", eyebrow: "CANVAS & RELATIONSHIPS", description: "Organise a case visually with evidence cards, entities, timeline events, questions and relationship links. Keep the visual board connected to the underlying investigation record.", features: ["Evidence and source cards", "Entity and event relationship mapping", "Open questions, hypotheses and contradiction markers", "Workspace-scoped board access and audit history"], boundary: "A visual connection is a research lead, not proof of coordination, identity or causation." },
+  { id: "stories", title: "Story and research blog", eyebrow: "EDITORIAL STORYTELLING", description: "Turn reviewed research into clear explainers, investigative narratives and editorial updates while preserving the source trail and uncertainty.", features: ["Drafts, revisions and editorial status", "Inline source and claim references", "Corrections, disclosures and author attribution", "Publication review before public release"], boundary: "Private drafts are not public archive content. Only explicitly approved material can be published." },
+  { id: "presentations", title: "Detective presentations", eyebrow: "BRIEFINGS & REPORTING", description: "Prepare concise case briefings and investigative presentations for internal review, stakeholder updates and public-interest reporting.", features: ["Executive summaries and case chronology", "Evidence-led slides and source notes", "Alternative explanations and unresolved questions", "Export-ready briefing structure"], boundary: "Presentation exports must preserve source attribution, confidence and handling restrictions." },
+  { id: "collaboration", title: "Workspace collaboration", eyebrow: "IDENTITY & GOVERNANCE", description: "Manage access to private investigations through authenticated workspaces, role-aware permissions and reviewable audit history.", features: ["Account registration and sign-in through the configured identity provider", "Workspace membership and role-based access", "Reviewer decisions and immutable audit events", "Private evidence and session controls"], boundary: "The public GitHub Pages archive never stores private workspace records or credentials." }
+];
+  return tools.map((tool) => ({ params: { tool: tool.id }, props: { tool } }));
+}
+const { tool } = Astro.props;
+const raw = (import.meta.env.PUBLIC_WORKSPACE_URL || "").trim();
+let workspaceUrl = "";
+if (raw) {
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol === "https:" || (parsed.protocol === "http:" && ["localhost", "127.0.0.1"].includes(parsed.hostname))) workspaceUrl = parsed.origin;
+  } catch { workspaceUrl = ""; }
+}
+---
+<BaseLayout title={tool.title} description={tool.description} indexable={false}>
+  <section class="tool-hero"><a href={import.meta.env.BASE_URL + "workspace/"}>← Private workspace</a><span class="eyebrow">CASEFILE / PRIVATE CREATIVE WORKSPACE / {tool.eyebrow}</span><h1>{tool.title}</h1><p>{tool.description}</p><div class="tool-actions">{workspaceUrl ? <><a href={workspaceUrl.replace(/\/$/,"") + "/account?mode=login"}>Sign in ↗</a><a href={workspaceUrl.replace(/\/$/,"") + "/account?mode=signup"}>Register ↗</a></> : <p class="tool-unavailable">The authenticated application URL is not configured for this deployment. This page describes the workspace capability; it does not collect credentials or store private records.</p>}</div></section>
+  <section class="tool-content"><div><span class="eyebrow">CAPABILITIES</span><h2>Designed for traceable work.</h2></div><ul>{tool.features.map((feature) => <li>{feature}</li>)}</ul></section>
+  <aside class="tool-boundary"><span class="eyebrow">IMPORTANT LIMITATION</span><p>{tool.boundary}</p></aside>
+</BaseLayout>
+<style>
+.tool-hero{padding:4rem 0 3rem;border-bottom:2px solid var(--cf-ink)}.tool-hero>a{display:inline-block;margin-bottom:2rem;color:#315c55;text-decoration:none}.tool-hero h1{font:500 clamp(2.8rem,6vw,5rem)/1 var(--cf-font-serif);letter-spacing:-.05em;margin:1rem 0}.tool-hero>p{max-width:68ch;color:#566168;font-size:1.08rem;line-height:1.7}.tool-actions{margin-top:2rem;display:flex;flex-wrap:wrap;gap:.8rem}.tool-actions>a{padding:.85rem 1.1rem;background:#171817;color:#faf8f3;text-decoration:none;font-weight:700}.tool-actions>a+ a{background:transparent;border:1px solid #aaa49a;color:#171817}.tool-unavailable{padding:1rem;border-left:3px solid #b58b54;background:#f0ece2;color:#4f514f;font-size:.9rem}.tool-content{display:grid;grid-template-columns:.8fr 1.2fr;gap:3rem;padding:3rem 0;border-bottom:1px solid #ccc5b9}.tool-content h2{font:500 clamp(2rem,4vw,3rem) var(--cf-font-serif);margin:.5rem 0}.tool-content ul{margin:0;padding:0;list-style:none}.tool-content li{padding:1rem 0 1rem 2rem;border-top:1px solid #d8d2c8;position:relative;color:#343b3b}.tool-content li:before{content:"↗";position:absolute;left:0;color:#987b50}.tool-boundary{padding:2rem 0;max-width:70ch}.tool-boundary p{font:500 1.25rem/1.55 var(--cf-font-serif);color:#505a60}@media(max-width:700px){.tool-content{grid-template-columns:1fr}}
+</style>

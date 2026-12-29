@@ -11,7 +11,7 @@ function response() {
 function harness({ decision = { ok: true, context: { workspaceId, actorId: reviewerId } } } = {}) {
   const calls = [];
   const service = {};
-  for (const method of ["list","createDraft","saveDraft","submitForReview","assignReviewer","recordReview","approve","publish"]) {
+  for (const method of ["list","getReviewHistory","createDraft","saveDraft","submitForReview","assignReviewer","recordReview","approve","publish"]) {
     service[method] = async (input) => { calls.push({ method, input }); return { id: storyId, status: method === "publish" ? "published" : "draft" }; };
   }
   const resolveWorkspaceRequest = async (input) => { calls.push({ method: "authorize", input }); return decision; };

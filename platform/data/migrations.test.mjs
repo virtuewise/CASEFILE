@@ -4,6 +4,7 @@ import test from "node:test";
 
 const migration = await readFile(new URL("./migrations/001_private_persistence.sql", import.meta.url), "utf8");
 const intelligenceMigration = await readFile(new URL("./migrations/002_intelligence_review.sql", import.meta.url), "utf8");
+const aiFindingMigration = await readFile(new URL("./migrations/007_ai_investigation_findings.sql", import.meta.url), "utf8");
 const aiReviewMigration = await readFile(new URL("./migrations/008_ai_investigation_reviews.sql", import.meta.url), "utf8");
 const editorialMigration = await readFile(new URL("./migrations/009_editorial_publication.sql", import.meta.url), "utf8");
 
@@ -123,7 +124,7 @@ test("editorial stories, review assignments and review decisions are workspace i
     assert.match(editorialMigration, new RegExp("ALTER TABLE " + table + " ENABLE ROW LEVEL SECURITY"));
     assert.match(editorialMigration, new RegExp("ALTER TABLE " + table + " FORCE ROW LEVEL SECURITY"));
   }
-  assert.match(editorialMigration, /reviewer_id = NULLIF\(current_setting\('casefile\.actor_id', true\)\)/);
+  assert.match(editorialMigration, /reviewer_id\s*=\s*NULLIF\(current_setting\('casefile\.actor_id', true\), ''\)::uuid/);
   assert.match(editorialMigration, /casefile_editorial_review_assignments/);
   assert.match(editorialMigration, /review_kind IN \('verification','legal','editorial'\)/);
 });
@@ -142,7 +143,22 @@ test("public publication outbox accepts only allowlisted projection fields and e
   assert.match(editorialMigration, /NEW\.publication_payload/);
   assert.match(editorialMigration, /CREATE POLICY casefile_editorial_outbox_enqueue/);
   assert.match(editorialMigration, /publication_payload - ARRAY\['id','slug','headline','dek'/);
+  assert.match(editorialMigration, /CREATE TABLE casefile_editorial_publication_outbox[\s\S]*?CHECK \(public_payload - ARRAY\['id','slug','headline','dek','section','format','authors','body'/);
   assert.doesNotMatch(editorialMigration, /INSERT INTO public\.casefile_editorial_publication_outbox[\s\S]*?NEW\.body/);
+});
+
+test("AI finding and review reads are bound to the active actor membership in the row workspace", () => {
+  assert.match(aiFindingMigration, /membership\.workspace_id = casefile_ai_investigation_findings\.workspace_id/);
+  assert.match(aiReviewMigration, /membership\.workspace_id = casefile_ai_investigation_reviews\.workspace_id/);
+  for (const sql of [aiFindingMigration, aiReviewMigration]) {
+    assert.match(sql, /membership\.user_id = NULLIF\(current_setting\('casefile\.actor_id', true\), ''\)::uuid/);
+    assert.match(sql, /membership\.status = 'active'/);
+  }
+});
+
+test("editors can read editorial audit history without exposing unrelated workspace audit events", () => {
+  assert.match(editorialMigration, /CREATE POLICY casefile_editorial_audit_read ON casefile_audit_events FOR SELECT/);
+  assert.match(editorialMigration, /resource_type = 'editorial_story'[\s\S]*?casefile_has_workspace_access\(workspace_id, ARRAY\['owner','administrator','editor','reviewer'\]\)/);
 });
 
 test("editorial transitions write append-only audit events and corrections remain immutable", () => {

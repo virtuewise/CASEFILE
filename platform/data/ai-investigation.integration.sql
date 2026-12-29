@@ -41,6 +41,43 @@ COMMIT;
 BEGIN;
 SELECT set_config('casefile.actor_id', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', true);
 DO $$
+DECLARE
+  tenant_a_workspace constant uuid := '11111111-1111-4111-8111-111111111111';
+  runtime_bypasses_rls boolean;
+  table_owner_is_runtime boolean;
+  rls_enabled boolean;
+  rls_forced boolean;
+BEGIN
+  SELECT rolbypassrls INTO runtime_bypasses_rls
+    FROM pg_roles WHERE rolname = current_user;
+  SELECT (relation.relowner = current_user::regrole::oid),
+         relation.relrowsecurity,
+         relation.relforcerowsecurity
+    INTO table_owner_is_runtime, rls_enabled, rls_forced
+    FROM pg_class AS relation
+    WHERE relation.oid = 'public.casefile_ai_investigation_findings'::regclass;
+  IF current_user <> 'casefile_runtime'
+    OR COALESCE(runtime_bypasses_rls, true)
+    OR COALESCE(table_owner_is_runtime, true)
+    OR NOT COALESCE(rls_enabled, false)
+    OR NOT COALESCE(rls_forced, false) THEN
+    RAISE EXCEPTION 'AI findings isolation test is not running under enforced runtime RLS';
+  END IF;
+  IF casefile_has_workspace_access(tenant_a_workspace, NULL) THEN
+    RAISE EXCEPTION 'Tenant B unexpectedly has helper-level access to Tenant A';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname = 'public'
+      AND tablename = 'casefile_ai_investigation_findings'
+      AND policyname = 'casefile_ai_findings_select'
+      AND cmd = 'SELECT'
+  ) THEN
+    RAISE EXCEPTION 'AI findings SELECT policy is missing';
+  END IF;
+END
+$$;
+DO $$
 BEGIN
   IF (SELECT count(*) FROM casefile_ai_investigation_findings) <> 0 THEN
     RAISE EXCEPTION 'Tenant B can read Tenant A AI findings';

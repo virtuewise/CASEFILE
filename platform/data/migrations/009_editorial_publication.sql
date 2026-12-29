@@ -142,7 +142,7 @@ CREATE POLICY casefile_editorial_review_read ON casefile_editorial_reviews FOR S
 CREATE POLICY casefile_editorial_review_create ON casefile_editorial_reviews FOR INSERT
   WITH CHECK (
     reviewer_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
-    AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer'])
+    AND casefile_has_workspace_access(workspace_id, ARRAY['reviewer'])
     AND EXISTS (
       SELECT 1 FROM casefile_editorial_review_assignments AS assignment
       WHERE assignment.workspace_id = casefile_editorial_reviews.workspace_id

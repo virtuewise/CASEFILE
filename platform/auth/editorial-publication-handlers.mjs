@@ -1,6 +1,6 @@
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const sections = new Set(["breaking-news","crime-watch","politics-power","world","business-economy","culture-celebrities","technology","investigations","opinion-analysis"]);
-const formats = new Set(["news","breaking","explainer","analysis","investigation","interview","profile","fact-check","visual","live"]);
+const sections = new Set(["breaking","crime-watch","politics","world","business","culture","technology","investigations","opinion"]);
+const formats = new Set(["news","analysis","investigation","opinion","interview","explainer","live"]);
 const reviewKinds = new Set(["verification","legal","editorial"]);
 const decisions = new Set(["approved","changes_requested","rejected"]);
 const publicKeys = new Set(["id","slug","headline","dek","section","format","authors","body","topics","location","heroImage","publishedAt","scheduledAt","createdAt","updatedAt","relatedStoryIds","liveUpdates","corrections"]);

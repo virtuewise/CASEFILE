@@ -287,8 +287,51 @@ CREATE TRIGGER casefile_editorial_story_audit AFTER INSERT OR UPDATE ON casefile
 
 REVOKE ALL ON casefile_editorial_stories, casefile_editorial_review_assignments, casefile_editorial_reviews,
   casefile_editorial_publication_outbox, casefile_editorial_corrections FROM PUBLIC;
+-- Assignment, review and correction records also create audit entries.
+CREATE FUNCTION casefile_audit_editorial_record()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $editorial_record_audit$
+DECLARE
+  actor uuid;
+  action_name text;
+  summary_text text;
+  metadata_value jsonb;
+BEGIN
+  actor := NULLIF(current_setting('casefile.actor_id', true), '')::uuid;
+  IF TG_TABLE_NAME = 'casefile_editorial_review_assignments' THEN
+    action_name := 'editorial.review.assigned';
+    summary_text := 'Editorial reviewer assigned';
+    metadata_value := jsonb_build_object('reviewerId', NEW.reviewer_id, 'reviewKind', NEW.review_kind);
+  ELSIF TG_TABLE_NAME = 'casefile_editorial_reviews' THEN
+    action_name := 'editorial.review.' || NEW.decision;
+    summary_text := 'Editorial review decision recorded';
+    metadata_value := jsonb_build_object('reviewKind', NEW.review_kind, 'decision', NEW.decision);
+  ELSE
+    action_name := 'editorial.correction.recorded';
+    summary_text := 'Editorial correction recorded';
+    metadata_value := jsonb_build_object('correctionId', NEW.id);
+  END IF;
+  INSERT INTO public.casefile_audit_events (
+    id, workspace_id, actor_id, action, resource_type, resource_id,
+    occurred_at, request_id, summary, metadata
+  ) VALUES (
+    gen_random_uuid(), NEW.workspace_id, actor, action_name, 'editorial_story',
+    NEW.story_id::text, now(),
+    coalesce(nullif(current_setting('casefile.request_id', true), ''), txid_current()::text),
+    summary_text, metadata_value
+  );
+  RETURN NEW;
+END;
+$editorial_record_audit$;
+CREATE TRIGGER casefile_editorial_assignment_audit AFTER INSERT ON casefile_editorial_review_assignments
+  FOR EACH ROW EXECUTE FUNCTION casefile_audit_editorial_record();
+CREATE TRIGGER casefile_editorial_review_audit AFTER INSERT ON casefile_editorial_reviews
+  FOR EACH ROW EXECUTE FUNCTION casefile_audit_editorial_record();
+CREATE TRIGGER casefile_editorial_correction_audit AFTER INSERT ON casefile_editorial_corrections
+  FOR EACH ROW EXECUTE FUNCTION casefile_audit_editorial_record();
+
 REVOKE ALL ON FUNCTION casefile_reject_editorial_history_mutation() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_guard_editorial_approval() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_enqueue_editorial_publication() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_audit_editorial_transition() FROM PUBLIC;
+REVOKE ALL ON FUNCTION casefile_audit_editorial_record() FROM PUBLIC;
 COMMIT;

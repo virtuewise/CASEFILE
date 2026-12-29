@@ -47,7 +47,7 @@ test("publication rejects unapproved or private projection fields before databas
 
 test("publication writes only the separately allowlisted public projection and lets the database enqueue it", async () => {
   const { service, calls } = harness();
-  const publicPayload = { slug: "city-contracts", title: "City contracts", section: "investigations", format: "investigation", body: [{ type: "paragraph", text: "Public report." }] };
+  const publicPayload = { id: "STORY-1001", slug: "city-contracts", headline: "City contract records reveal oversight gaps", dek: "A detailed account of records, decisions and unanswered questions.", section: "investigations", format: "investigation", authors: ["casefile-desk"], body: [{ type: "paragraph", text: "Public report." }], createdAt: "2026-12-29T00:00:00.000Z", updatedAt: "2026-12-29T00:00:00.000Z" };
   await service.publish({ context, storyId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc", publicPayload });
   assert.match(calls[3].sql, /publication_payload = \$3::jsonb/);
   assert.equal(JSON.parse(calls[3].values[2]).slug, "city-contracts");

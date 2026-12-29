@@ -6,7 +6,8 @@ COPY archive/ ./archive/
 COPY packages/ ./packages/
 COPY platform/intelligence/ ./platform/intelligence/
 
-RUN npm --prefix archive ci --no-audit --no-fund
+RUN npm --prefix archive install --package-lock-only --ignore-scripts --no-audit --no-fund \
+    && npm --prefix archive ci --no-audit --no-fund
 RUN npm --prefix archive run validate:publication
 RUN npm --prefix archive test
 RUN npm --prefix archive run build

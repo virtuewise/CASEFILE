@@ -11,10 +11,11 @@ function sendJson(res, status, payload) {
 function object(value) { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function invalidBody(body, allowed) { return !object(body) || Object.keys(body).some((key) => !allowed.includes(key)); }
 function mapError(error) {
-  if (error?.code === "FORBIDDEN") return [403, "forbidden"];
+  if (error?.code === "FORBIDDEN" || error?.code === "42501") return [403, "forbidden"];
   if (error?.code === "RESOURCE_NOT_FOUND") return [404, "story_not_found"];
   if (["INVALID_SCOPE","UNAUTHENTICATED","INVALID_STORY_ID","INVALID_REVIEWER_ID","INVALID_REVIEW_KIND","INVALID_REVIEW","INVALID_PUBLIC_PAYLOAD"].includes(error?.code)) return [400, error.code.toLowerCase()];
-  if (["REVISION_CONFLICT_OR_NOT_EDITABLE","STORY_NOT_APPROVED_OR_PUBLISHER_NOT_AUTHORIZED","APPROVAL_REQUIRES_REVIEWS_OR_SEPARATE_EDITOR"].includes(error?.code)) return [409, error.code.toLowerCase()];
+  if (["REVISION_CONFLICT_OR_NOT_EDITABLE","STORY_NOT_APPROVED_OR_PUBLISHER_NOT_AUTHORIZED","APPROVAL_REQUIRES_REVIEWS_OR_SEPARATE_EDITOR"].includes(error?.code)
+    || ["23505","23514","23503"].includes(error?.code)) return [409, error?.code === "23505" ? "duplicate_public_identifier" : "editorial_transition_conflict"];
   return [503, "editorial_service_unavailable"];
 }
 

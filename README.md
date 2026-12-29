@@ -44,6 +44,10 @@ Coverage is global by ambition, not by an unsupported claim of correspondent pre
 
 Implementation status varies. Consult the [product and editorial strategy](docs/EDITORIAL_PLATFORM_STRATEGY.md), [Project Handbook](docs/wiki/README.md), and application documentation for the boundary between implemented, experimental, and planned capabilities.
 
+## Accessibility
+
+Accessibility is a core requirement for CASEFILE's public newsroom and private editorial workspace. Interfaces are designed and tested against WCAG 2.2 Level AA targets, with keyboard access, visible focus, readable contrast, responsive reflow, and assistive-technology review.
+
 ## Editorial standards
 
 CASEFILE is not a rumour feed. Speed must never replace verification, and reach must never replace fairness.

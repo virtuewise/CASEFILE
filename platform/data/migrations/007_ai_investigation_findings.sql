@@ -26,7 +26,15 @@ ALTER TABLE casefile_ai_investigation_findings FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY casefile_ai_findings_select
   ON casefile_ai_investigation_findings FOR SELECT
-  USING (casefile_has_workspace_access(workspace_id, NULL));
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM public.casefile_workspace_memberships AS membership
+      WHERE membership.workspace_id = casefile_ai_investigation_findings.workspace_id
+        AND membership.user_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+        AND membership.status = 'active'
+    )
+  );
 
 CREATE POLICY casefile_ai_findings_insert
   ON casefile_ai_investigation_findings FOR INSERT

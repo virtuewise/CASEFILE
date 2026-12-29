@@ -78,6 +78,7 @@ const permissions = Object.freeze({
     ...readActions,
     "investigation.create",
     "investigation.update",
+    "publication.request",
     "source.create",
     "source.update",
     "claim.create",
@@ -105,6 +106,7 @@ const permissions = Object.freeze({
     "task.update",
     "review.submit",
     "publication.request",
+    "publication.release",
     "export.create",
   ]),
   reviewer: new Set([

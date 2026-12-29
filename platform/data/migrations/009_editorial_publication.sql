@@ -134,7 +134,7 @@ CREATE POLICY casefile_editorial_assignment_create ON casefile_editorial_review_
       SELECT 1 FROM casefile_workspace_memberships AS member
       WHERE member.workspace_id = casefile_editorial_review_assignments.workspace_id
         AND member.user_id = casefile_editorial_review_assignments.reviewer_id
-        AND member.status = 'active' AND member.role IN ('reviewer','editor')
+        AND member.status = 'active' AND member.role = 'reviewer'
     )
   );
 CREATE POLICY casefile_editorial_review_read ON casefile_editorial_reviews FOR SELECT

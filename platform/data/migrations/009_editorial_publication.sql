@@ -154,6 +154,8 @@ CREATE POLICY casefile_editorial_review_create ON casefile_editorial_reviews FOR
 
 CREATE POLICY casefile_editorial_outbox_read ON casefile_editorial_publication_outbox FOR SELECT
   USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor']));
+CREATE POLICY casefile_editorial_outbox_enqueue ON casefile_editorial_publication_outbox FOR INSERT
+  WITH CHECK (casefile_has_workspace_access(workspace_id, ARRAY['owner','editor']));
 CREATE POLICY casefile_editorial_outbox_update ON casefile_editorial_publication_outbox FOR UPDATE
   USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor']))
   WITH CHECK (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor']));

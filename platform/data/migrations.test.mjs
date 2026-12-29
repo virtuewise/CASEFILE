@@ -123,7 +123,7 @@ test("editorial stories, review assignments and review decisions are workspace i
     assert.match(editorialMigration, new RegExp("ALTER TABLE " + table + " ENABLE ROW LEVEL SECURITY"));
     assert.match(editorialMigration, new RegExp("ALTER TABLE " + table + " FORCE ROW LEVEL SECURITY"));
   }
-  assert.match(editorialMigration, /reviewer_id\\s*=\\s*NULLIF\\(current_setting\\('casefile\\.actor_id', true\\), ''\\)::uuid/);
+  assert.match(editorialMigration, /reviewer_id\s*=\s*NULLIF\(current_setting\('casefile\.actor_id', true\), ''\)::uuid/);
   assert.match(editorialMigration, /casefile_editorial_review_assignments/);
   assert.match(editorialMigration, /review_kind IN \('verification','legal','editorial'\)/);
 });

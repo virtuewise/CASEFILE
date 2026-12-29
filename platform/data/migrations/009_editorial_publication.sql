@@ -39,6 +39,23 @@ CREATE INDEX casefile_editorial_story_queue
 CREATE INDEX casefile_editorial_story_assignee
   ON casefile_editorial_stories (workspace_id, assigned_editor_id, status, updated_at DESC);
 
+CREATE TABLE casefile_editorial_review_assignments (
+  id uuid PRIMARY KEY,
+  workspace_id uuid NOT NULL,
+  story_id uuid NOT NULL,
+  reviewer_id uuid NOT NULL,
+  review_kind text NOT NULL CHECK (review_kind IN ('verification','legal','editorial')),
+  assigned_by uuid NOT NULL REFERENCES casefile_users(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (workspace_id, story_id, reviewer_id, review_kind),
+  FOREIGN KEY (workspace_id, story_id)
+    REFERENCES casefile_editorial_stories(workspace_id, id),
+  FOREIGN KEY (workspace_id, reviewer_id)
+    REFERENCES casefile_workspace_memberships(workspace_id, user_id)
+);
+CREATE INDEX casefile_editorial_assignments_reviewer
+  ON casefile_editorial_review_assignments (workspace_id, reviewer_id, review_kind);
+
 CREATE TABLE casefile_editorial_reviews (
   id uuid PRIMARY KEY,
   workspace_id uuid NOT NULL,
@@ -89,6 +106,8 @@ CREATE INDEX casefile_editorial_corrections_story
 
 ALTER TABLE casefile_editorial_stories ENABLE ROW LEVEL SECURITY;
 ALTER TABLE casefile_editorial_stories FORCE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_review_assignments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_review_assignments FORCE ROW LEVEL SECURITY;
 ALTER TABLE casefile_editorial_reviews ENABLE ROW LEVEL SECURITY;
 ALTER TABLE casefile_editorial_reviews FORCE ROW LEVEL SECURITY;
 ALTER TABLE casefile_editorial_publication_outbox ENABLE ROW LEVEL SECURITY;
@@ -105,13 +124,32 @@ CREATE POLICY casefile_editorial_story_update ON casefile_editorial_stories FOR 
   USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','investigator','editor']))
   WITH CHECK (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','investigator','editor']));
 
+CREATE POLICY casefile_editorial_assignment_read ON casefile_editorial_review_assignments FOR SELECT
+  USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer']));
+CREATE POLICY casefile_editorial_assignment_create ON casefile_editorial_review_assignments FOR INSERT
+  WITH CHECK (
+    assigned_by = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+    AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor'])
+    AND EXISTS (
+      SELECT 1 FROM casefile_workspace_memberships AS member
+      WHERE member.workspace_id = casefile_editorial_review_assignments.workspace_id
+        AND member.user_id = casefile_editorial_review_assignments.reviewer_id
+        AND member.status = 'active' AND member.role IN ('reviewer','editor')
+    )
+  );
 CREATE POLICY casefile_editorial_review_read ON casefile_editorial_reviews FOR SELECT
   USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer']));
 CREATE POLICY casefile_editorial_review_create ON casefile_editorial_reviews FOR INSERT
   WITH CHECK (
     reviewer_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
-    AND casefile_has_workspace_access(workspace_id,
-      CASE WHEN review_kind = 'editorial' THEN ARRAY['owner','administrator','editor'] ELSE ARRAY['owner','administrator','editor','reviewer'] END)
+    AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer'])
+    AND EXISTS (
+      SELECT 1 FROM casefile_editorial_review_assignments AS assignment
+      WHERE assignment.workspace_id = casefile_editorial_reviews.workspace_id
+        AND assignment.story_id = casefile_editorial_reviews.story_id
+        AND assignment.reviewer_id = casefile_editorial_reviews.reviewer_id
+        AND assignment.review_kind = casefile_editorial_reviews.review_kind
+    )
   );
 
 CREATE POLICY casefile_editorial_outbox_read ON casefile_editorial_publication_outbox FOR SELECT
@@ -219,7 +257,7 @@ $editorial_audit$;
 CREATE TRIGGER casefile_editorial_story_audit AFTER INSERT OR UPDATE ON casefile_editorial_stories
   FOR EACH ROW EXECUTE FUNCTION casefile_audit_editorial_transition();
 
-REVOKE ALL ON casefile_editorial_stories, casefile_editorial_reviews,
+REVOKE ALL ON casefile_editorial_stories, casefile_editorial_review_assignments, casefile_editorial_reviews,
   casefile_editorial_publication_outbox, casefile_editorial_corrections FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_reject_editorial_history_mutation() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_guard_editorial_approval() FROM PUBLIC;

@@ -64,7 +64,7 @@ test("unknown actions and empty workspace identifiers are denied", () => {
 });
 
 test("investigator can work on research but cannot administer members or approve publication", () => {
-  for (const action of ["investigation.read", "investigation.create", "source.create", "claim.update", "evidence.read", "evidence.create", "evidence.integrity.verify", "chronology.update", "task.create"]) {
+  for (const action of ["investigation.read", "investigation.create", "publication.request", "source.create", "claim.update", "evidence.read", "evidence.create", "evidence.integrity.verify", "chronology.update", "task.create"]) {
     assert.equal(authorizeWorkspaceAction({
       actor, membership: membership(), workspaceId: workspaceA, action,
     }).allowed, true, action);
@@ -77,12 +77,12 @@ test("investigator can work on research but cannot administer members or approve
   }
 });
 
-test("editor may submit review and request publication but cannot approve or release", () => {
+test("editor may submit reviews and release an approved publication but cannot decide its independent reviews", () => {
   const editor = membership({ role: "editor" });
-  for (const action of ["review.submit", "publication.request", "investigation.update"]) {
+  for (const action of ["review.submit", "publication.request", "publication.release", "investigation.update"]) {
     assert.equal(authorizeWorkspaceAction({ actor, membership: editor, workspaceId: workspaceA, action }).allowed, true);
   }
-  for (const action of ["review.decide", "intelligence.ingest", "publication.release", "membership.invite"]) {
+  for (const action of ["review.decide", "intelligence.ingest", "membership.invite"]) {
     assert.equal(authorizeWorkspaceAction({ actor, membership: editor, workspaceId: workspaceA, action }).allowed, false);
   }
 });

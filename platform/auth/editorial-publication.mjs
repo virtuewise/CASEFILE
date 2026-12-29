@@ -74,6 +74,23 @@ export function createEditorialPublicationService({ pool } = {}) {
       });
     },
 
+    async getReviewHistory({ context, storyId }) {
+      assertUuid(storyId, "INVALID_STORY_ID");
+      return transaction(context, async (client) => {
+        const [assignments, reviews] = await Promise.all([
+          client.query(
+            "SELECT id, reviewer_id, review_kind, assigned_by, created_at FROM casefile_editorial_review_assignments WHERE workspace_id = $1::uuid AND story_id = $2::uuid ORDER BY created_at, id",
+            [context.workspaceId, storyId],
+          ),
+          client.query(
+            "SELECT id, reviewer_id, review_kind, decision, rationale, created_at FROM casefile_editorial_reviews WHERE workspace_id = $1::uuid AND story_id = $2::uuid ORDER BY created_at, id",
+            [context.workspaceId, storyId],
+          ),
+        ]);
+        return { assignments: assignments.rows, reviews: reviews.rows };
+      });
+    },
+
     async createDraft({ context, story }) {
       return transaction(context, async (client) => {
         const id = randomUUID();

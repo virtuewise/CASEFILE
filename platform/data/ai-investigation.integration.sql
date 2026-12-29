@@ -40,7 +40,7 @@ COMMIT;
 -- Tenant B cannot see Tenant A findings or review decisions.
 BEGIN;
 SELECT set_config('casefile.actor_id', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', true);
-DO $
+DO $$
 DECLARE
   tenant_a_workspace constant uuid := '11111111-1111-4111-8111-111111111111';
   runtime_bypasses_rls boolean;
@@ -76,8 +76,8 @@ BEGIN
     RAISE EXCEPTION 'AI findings SELECT policy is missing';
   END IF;
 END
-$;
-DO $
+$$;
+DO $$
 BEGIN
   IF (SELECT count(*) FROM casefile_ai_investigation_findings) <> 0 THEN
     RAISE EXCEPTION 'Tenant B can read Tenant A AI findings';

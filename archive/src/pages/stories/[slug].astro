@@ -1,0 +1,49 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPublicEditorialStories } from "../../data/editorial/stories";
+import { editorialAuthors } from "../../data/editorial/authors";
+import "../../styles/global.css";
+import "../../styles/newsroom.css";
+
+export function getStaticPaths() {
+  return getPublicEditorialStories().map((story) => ({ params: { slug: story.slug }, props: { story } }));
+}
+
+const { story } = Astro.props;
+const authors = story.authors.map((id) => editorialAuthors.find((author) => author.id === id)).filter(Boolean);
+const related = getPublicEditorialStories().filter((item) => story.relatedStoryIds?.includes(item.id));
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title={story.headline} description={story.dek}>
+  <article class="newsroom-article">
+    <header class="newsroom-article-header">
+      <p class="newsroom-section-tag">{story.section} · {story.format}</p>
+      <h1>{story.headline}</h1>
+      <p class="newsroom-article-dek">{story.dek}</p>
+      <div class="newsroom-article-meta">
+        {authors.length > 0 && <span>By {authors.map((author, index) => <>{index > 0 ? ", " : ""}<a href={base + "authors/" + author.slug + "/"}>{author.name}</a></>)}</span>}
+        {story.publishedAt && <time datetime={story.publishedAt}>Published {new Date(story.publishedAt).toLocaleDateString("en", { dateStyle: "long" })}</time>}
+        <time datetime={story.updatedAt}>Updated {new Date(story.updatedAt).toLocaleDateString("en", { dateStyle: "long" })}</time>
+      </div>
+    </header>
+    {story.heroImage && <figure class="newsroom-article-hero"><img src={story.heroImage.url} alt={story.heroImage.alt}/><figcaption>{story.heroImage.caption}{story.heroImage.credit ? " · " + story.heroImage.credit : ""}</figcaption></figure>}
+    <div class="newsroom-article-layout">
+      <div class="newsroom-article-body">
+        {story.body.map((block) => {
+          if (block.type === "paragraph") return <p>{block.text}</p>;
+          if (block.type === "heading") return block.level === 2 ? <h2>{block.text}</h2> : block.level === 3 ? <h3>{block.text}</h3> : <h4>{block.text}</h4>;
+          if (block.type === "quote") return <blockquote>{block.text}</blockquote>;
+          if (block.type === "list") return <ul>{(block.items ?? []).map((item) => <li>{item}</li>)}</ul>;
+          if (block.type === "image" && block.url) return <figure><img src={block.url} alt={block.alt ?? ""}/>{block.credit && <figcaption>{block.credit}</figcaption>}</figure>;
+          if (block.type === "video" && block.url) return <p><a href={block.url} rel="noopener noreferrer">Watch the accompanying video ↗</a></p>;
+          if (block.type === "embed" && block.url) return <p><a href={block.url} rel="noopener noreferrer">Open the referenced material ↗</a></p>;
+          return null;
+        })}
+        {story.liveUpdates?.length ? <section class="newsroom-live-updates" aria-labelledby="live-updates-title"><h2 id="live-updates-title">Live updates</h2><ol>{story.liveUpdates.map((update) => <li><time datetime={update.at}>{new Date(update.at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}</time><p>{update.text}</p><small>{update.label ?? "Update"} · {update.editor}</small></li>)}</ol></section> : null}
+        {story.corrections?.length ? <section class="newsroom-corrections" aria-labelledby="corrections-title"><h2 id="corrections-title">Corrections and clarifications</h2><ol>{story.corrections.map((correction) => <li><time datetime={correction.at}>{new Date(correction.at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}</time><p>{correction.description}</p></li>)}</ol></section> : null}
+      </div>
+      <aside class="newsroom-article-aside"><p class="newsroom-section-tag">CASEFILE / EDITORIAL RECORD</p>{story.location && <p>{[story.location.city, story.location.region, story.location.country].filter(Boolean).join(", ")}</p>}{story.topics?.length ? <div><strong>Topics</strong><ul>{story.topics.map((topic) => <li>{topic}</li>)}</ul></div> : null}</aside>
+    </div>
+    {related.length > 0 && <section class="newsroom-related"><h2>Related coverage</h2><ul>{related.map((item) => <li><a href={base + "stories/" + item.slug + "/"}>{item.headline}</a></li>)}</ul></section>}
+  </article>
+</BaseLayout>

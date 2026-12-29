@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { newsroomSections } from "../../data/editorial/sections";
+import { getPublicEditorialStories } from "../../data/editorial/stories";
+import "../../styles/global.css";
+import "../../styles/newsroom.css";
+
+export function getStaticPaths() {
+  return newsroomSections.map((section) => ({ params: { slug: section.slug } }));
+}
+
+const section = newsroomSections.find((item) => item.slug === Astro.params.slug);
+if (!section) throw new Error("Unknown newsroom section");
+const stories = getPublicEditorialStories().filter((story) => story.section === section.id);
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title={section.title} description={section.description}>
+  <section class="newsroom-masthead">
+    <p class="newsroom-date">CASEFILE / EDITORIAL DESK</p>
+    <h1>{section.title}<span>.</span></h1>
+    <p class="newsroom-deck">{section.description}</p>
+  </section>
+  <section class="newsroom-latest" aria-labelledby="section-feed-title">
+    <div class="newsroom-section-heading"><div><p class="newsroom-section-tag">VERIFIED AND EDITORIALLY APPROVED</p><h2 id="section-feed-title">Latest coverage</h2></div><span>{stories.length} published stories</span></div>
+    {stories.length ? <div class="newsroom-story-grid">{stories.map((story) => <article class="newsroom-story-card"><div class="newsroom-story-copy"><p class="newsroom-section-tag">{story.format} · {story.publishedAt ? new Date(story.publishedAt).toLocaleDateString("en", { dateStyle: "medium" }) : "Publication date unavailable"}</p><h3><a href={base + "stories/" + story.slug + "/"}>{story.headline}</a></h3><p>{story.dek}</p><a class="newsroom-read-link" href={base + "stories/" + story.slug + "/"}>Read story ↗</a></div></article>)}</div> : <p class="newsroom-empty">No stories in this section have yet cleared editorial approval and publication. We will publish coverage here when it is ready; no placeholder reporting is presented as news.</p>}
+  </section>
+</BaseLayout>

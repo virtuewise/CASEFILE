@@ -3,7 +3,7 @@ const sections = new Set(["breaking-news","crime-watch","politics-power","world"
 const formats = new Set(["news","breaking","explainer","analysis","investigation","interview","profile","fact-check","visual","live"]);
 const reviewKinds = new Set(["verification","legal","editorial"]);
 const decisions = new Set(["approved","changes_requested","rejected"]);
-const publicKeys = new Set(["slug","title","dek","section","format","author","publishedAt","updatedAt","body","corrections","topics","region","hero"]);
+const publicKeys = new Set(["id","slug","headline","dek","section","format","authors","body","topics","location","heroImage","publishedAt","scheduledAt","createdAt","updatedAt","relatedStoryIds","liveUpdates","corrections"]);
 
 function sendJson(res, status, payload) {
   return res.set({ "cache-control": "private, no-store, max-age=0", "content-type": "application/json; charset=utf-8", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" }).status(status).json(payload);
@@ -93,7 +93,15 @@ export function createEditorialPublicationHandlers({ service, resolveWorkspaceRe
     publish(req, res) {
       const body = req.body;
       if (!UUID.test(req.params.storyId) || invalidBody(body, ["publicPayload"]) || !object(body.publicPayload)
-        || Object.keys(body.publicPayload).some((key) => !publicKeys.has(key))) return sendJson(res, 400, { error: "invalid_publication_payload" });
+        || Object.keys(body.publicPayload).some((key) => !publicKeys.has(key))
+        || typeof body.publicPayload.id !== "string" || !/^STORY-[0-9]{4,}$/.test(body.publicPayload.id)
+        || typeof body.publicPayload.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.publicPayload.slug)
+        || typeof body.publicPayload.headline !== "string" || body.publicPayload.headline.trim().length < 12
+        || typeof body.publicPayload.dek !== "string" || body.publicPayload.dek.trim().length < 20
+        || !sections.has(body.publicPayload.section) || !formats.has(body.publicPayload.format)
+        || !Array.isArray(body.publicPayload.authors) || body.publicPayload.authors.length < 1
+        || !Array.isArray(body.publicPayload.body) || typeof body.publicPayload.createdAt !== "string"
+        || typeof body.publicPayload.updatedAt !== "string") return sendJson(res, 400, { error: "invalid_publication_payload" });
       return run(req, res, "publication.release", (context) => service.publish({ context, storyId: req.params.storyId, publicPayload: body.publicPayload }));
     },
   });

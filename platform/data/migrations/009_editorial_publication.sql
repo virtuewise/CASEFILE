@@ -14,6 +14,7 @@ CREATE TABLE casefile_editorial_stories (
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','changes_requested','approved','scheduled','published','withdrawn')),
   body jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(body) = 'array'),
   private_notes jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(private_notes) = 'object'),
+  publication_payload jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(publication_payload) = 'object'),
   author_id uuid NOT NULL REFERENCES casefile_users(id),
   assigned_editor_id uuid REFERENCES casefile_users(id),
   revision integer NOT NULL DEFAULT 1 CHECK (revision > 0),
@@ -28,7 +29,9 @@ CREATE TABLE casefile_editorial_stories (
   CHECK ((status IN ('approved','scheduled','published')) = (approved_by IS NOT NULL AND approved_at IS NOT NULL)),
   CHECK ((status = 'published') = (published_at IS NOT NULL)),
   CHECK (status <> 'scheduled' OR scheduled_for IS NOT NULL),
-  CHECK (approved_by IS NULL OR approved_by <> author_id)
+  CHECK (approved_by IS NULL OR approved_by <> author_id),
+  CHECK (publication_payload - ARRAY['slug','title','dek','section','format','author','publishedAt','updatedAt','body','corrections','topics','region','hero']::text[] = '{}'::jsonb),
+  CHECK (status <> 'published' OR (publication_payload ? 'slug' AND publication_payload ? 'title' AND publication_payload ? 'section' AND publication_payload ? 'body'))
 );
 
 CREATE INDEX casefile_editorial_story_queue
@@ -153,10 +156,12 @@ BEGIN
     IF NEW.approved_by IS NULL OR NEW.approved_by = NEW.author_id THEN
       RAISE EXCEPTION 'CASEFILE authors cannot approve their own stories' USING ERRCODE = '42501';
     END IF;
-    SELECT count(DISTINCT review_kind) INTO review_count
+    SELECT count(*) INTO review_count FROM (
+      SELECT DISTINCT ON (review_kind) review_kind, decision
       FROM public.casefile_editorial_reviews
       WHERE workspace_id = NEW.workspace_id AND story_id = NEW.id
-        AND decision = 'approved';
+      ORDER BY review_kind, created_at DESC, id DESC
+    ) AS latest_reviews WHERE decision = 'approved';
     IF review_count <> 3 THEN
       RAISE EXCEPTION 'CASEFILE requires approved verification, legal and editorial reviews' USING ERRCODE = '23514';
     END IF;
@@ -167,7 +172,57 @@ $editorial_approval$;
 CREATE TRIGGER casefile_editorial_approval_guard BEFORE INSERT OR UPDATE ON casefile_editorial_stories
   FOR EACH ROW EXECUTE FUNCTION casefile_guard_editorial_approval();
 
+-- A publish transition emits only the separately curated public projection.
+-- Draft body, private notes, source records and reviewer rationale never enter
+-- the outbox. The outbox is consumed by a separate publisher with no DB access
+-- to private workspace tables.
+CREATE FUNCTION casefile_enqueue_editorial_publication()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $editorial_outbox$
+BEGIN
+  IF NEW.status = 'published' AND (TG_OP = 'INSERT' OR OLD.status <> 'published') THEN
+    INSERT INTO public.casefile_editorial_publication_outbox (
+      id, workspace_id, story_id, story_revision, event_type, public_payload
+    ) VALUES (
+      gen_random_uuid(), NEW.workspace_id, NEW.id, NEW.revision, 'publish',
+      NEW.publication_payload
+    );
+  END IF;
+  RETURN NEW;
+END;
+$editorial_outbox$;
+CREATE TRIGGER casefile_editorial_publish_outbox AFTER INSERT OR UPDATE ON casefile_editorial_stories
+  FOR EACH ROW EXECUTE FUNCTION casefile_enqueue_editorial_publication();
+
+-- State changes are mirrored into the existing append-only workspace audit log.
+CREATE FUNCTION casefile_audit_editorial_transition()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $editorial_audit$
+DECLARE
+  actor uuid;
+BEGIN
+  actor := NULLIF(current_setting('casefile.actor_id', true), '')::uuid;
+  IF TG_OP = 'INSERT' OR NEW.status IS DISTINCT FROM OLD.status THEN
+    INSERT INTO public.casefile_audit_events (
+      id, workspace_id, actor_id, action, resource_type, resource_id,
+      occurred_at, request_id, summary, metadata
+    ) VALUES (
+      gen_random_uuid(), NEW.workspace_id, actor,
+      CASE WHEN TG_OP = 'INSERT' THEN 'editorial.story.created' ELSE 'editorial.story.' || NEW.status END,
+      'editorial_story', NEW.id::text, now(),
+      coalesce(nullif(current_setting('casefile.request_id', true), ''), txid_current()::text),
+      'Editorial story state changed',
+      jsonb_build_object('status', NEW.status, 'revision', NEW.revision)
+    );
+  END IF;
+  RETURN NEW;
+END;
+$editorial_audit$;
+CREATE TRIGGER casefile_editorial_story_audit AFTER INSERT OR UPDATE ON casefile_editorial_stories
+  FOR EACH ROW EXECUTE FUNCTION casefile_audit_editorial_transition();
+
 REVOKE ALL ON casefile_editorial_stories, casefile_editorial_reviews,
   casefile_editorial_publication_outbox, casefile_editorial_corrections FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_reject_editorial_history_mutation() FROM PUBLIC;
+REVOKE ALL ON FUNCTION casefile_guard_editorial_approval() FROM PUBLIC;
+REVOKE ALL ON FUNCTION casefile_enqueue_editorial_publication() FROM PUBLIC;
+REVOKE ALL ON FUNCTION casefile_audit_editorial_transition() FROM PUBLIC;
 COMMIT;

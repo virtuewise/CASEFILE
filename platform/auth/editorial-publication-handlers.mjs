@@ -46,6 +46,10 @@ export function createEditorialPublicationHandlers({ service, resolveWorkspaceRe
       if (!UUID.test(req.params.storyId)) return sendJson(res, 400, { error: "invalid_story_id" });
       return run(req, res, "review.read", (context) => service.get({ context, storyId: req.params.storyId }));
     },
+    reviewHistory(req, res) {
+      if (!UUID.test(req.params.storyId)) return sendJson(res, 400, { error: "invalid_story_id" });
+      return run(req, res, "review.read", (context) => service.getReviewHistory({ context, storyId: req.params.storyId }));
+    },
     create(req, res) {
       const body = req.body;
       if (invalidBody(body, ["slug","title","dek","section","format","body","privateNotes"])

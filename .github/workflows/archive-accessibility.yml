@@ -37,11 +37,11 @@ jobs:
         working-directory: .
         run: test "$(node --version)" = "v$(cat .nvmrc)"
 
-      - name: Install locked archive dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Resolve pinned accessibility dependencies into the npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
-      - name: Install pinned browser audit tools
-        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund @playwright/test@1.66.1 @axe-core/playwright@4.14.1
+      - name: Install locked archive and accessibility dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium

@@ -26,6 +26,8 @@ import { createModelRuntimeAdapter } from "../ai-safety/runtimes.mjs";
 import { createTrustedSafetyEvaluator } from "../ai-safety/trusted-evaluator.mjs";
 import { createAIInvestigatorHandlers } from "./ai-investigator-handlers.mjs";
 import { createAuditHandlers } from "./audit-handlers.mjs";
+import { createEditorialPublicationService } from "./editorial-publication.mjs";
+import { createEditorialPublicationHandlers } from "./editorial-publication-handlers.mjs";
 
 const ACCOUNT_CSS = readFileSync(fileURLToPath(new URL("./account.css", import.meta.url)), "utf8");
 const WORKBENCH_DIR = fileURLToPath(new URL("../../workbench/", import.meta.url));
@@ -92,6 +94,7 @@ export function createCasefileAuthServer({
   });
   const resolveWorkspaceRequest = createAuth0WorkspaceResolver({ pool });
   const researchRepository = createResearchRepository({ adapter: createPostgresResearchAdapter({ pool }) });
+  const editorialPublicationService = createEditorialPublicationService({ pool });
   const intelligenceRepository = createIntelligenceRepository({ adapter: createPostgresIntelligenceAdapter({ pool }) });
   const aiConfigKeys = ["CASEFILE_AI_RUNTIME", "CASEFILE_AI_RUNTIME_URL", "CASEFILE_AI_MODEL", "CASEFILE_AI_RUNTIME_TOKEN", "CASEFILE_AI_EVALUATOR_URL", "CASEFILE_AI_EVALUATOR_TOKEN", "CASEFILE_AI_EVALUATOR_ID"];
   const configuredAIKeys = aiConfigKeys.filter((key) => Boolean(env[key]));
@@ -196,6 +199,7 @@ export function createCasefileAuthServer({
   const researchHandlers = createResearchHandlers({ repository: researchRepository, resolveWorkspaceRequest });
   const intelligenceHandlers = createIntelligenceHandlers({ repository: intelligenceRepository, resolveWorkspaceRequest });
   const auditHandlers = createAuditHandlers({ pool, resolveWorkspaceRequest });
+  const editorialPublicationHandlers = createEditorialPublicationHandlers({ service: editorialPublicationService, resolveWorkspaceRequest });
   const requireSameOriginJson = (limit) => (req, res, next) => {
     if (req.get("origin") !== appBaseUrl.origin) return res.status(403).set("cache-control", "no-store").json({ error: "origin_rejected" });
     if (!req.is("application/json")) return res.status(415).set("cache-control", "no-store").json({ error: "json_required" });
@@ -266,6 +270,14 @@ export function createCasefileAuthServer({
   app.post("/auth/logout", authRateLimit, handlers.logout);
   app.get("/api/session", accountReadRateLimit, handlers.session);
   app.get("/api/workspaces/:workspaceId/audit", workspaceReadRateLimit, auditHandlers.list);
+  app.get("/api/workspaces/:workspaceId/editorial/stories", workspaceReadRateLimit, editorialPublicationHandlers.list);
+  app.post("/api/workspaces/:workspaceId/editorial/stories", workspaceWriteRateLimit, requireSameOriginJson("128kb"), editorialPublicationHandlers.create);
+  app.patch("/api/workspaces/:workspaceId/editorial/stories/:storyId", workspaceWriteRateLimit, requireSameOriginJson("256kb"), editorialPublicationHandlers.update);
+  app.post("/api/workspaces/:workspaceId/editorial/stories/:storyId/submit", workspaceWriteRateLimit, requireSameOriginJson("2kb"), editorialPublicationHandlers.submit);
+  app.post("/api/workspaces/:workspaceId/editorial/stories/:storyId/assign-reviewer", workspaceWriteRateLimit, requireSameOriginJson("2kb"), editorialPublicationHandlers.assign);
+  app.post("/api/workspaces/:workspaceId/editorial/stories/:storyId/reviews", workspaceWriteRateLimit, requireSameOriginJson("8kb"), editorialPublicationHandlers.review);
+  app.post("/api/workspaces/:workspaceId/editorial/stories/:storyId/approve", workspaceWriteRateLimit, requireSameOriginJson("1kb"), editorialPublicationHandlers.approve);
+  app.post("/api/workspaces/:workspaceId/editorial/stories/:storyId/publish", workspaceWriteRateLimit, requireSameOriginJson("64kb"), editorialPublicationHandlers.publish);
   app.get("/api/workspaces/:workspaceId/investigations", workspaceReadRateLimit, researchHandlers.list);
   app.post("/api/workspaces/:workspaceId/investigations", workspaceWriteRateLimit, requireSameOriginJson("8kb"), researchHandlers.create);
   app.get("/api/workspaces/:workspaceId/investigations/:investigationId", workspaceReadRateLimit, researchHandlers.get);
@@ -390,5 +402,5 @@ export function createCasefileAuthServer({
     return res.status(503).send("The identity service could not complete this request. Please try again.");
   });
 
-  return Object.freeze({ app, pool, catalogue, sessionStore, resolveWorkspaceRequest, researchRepository, intelligenceRepository, accountLinkingService, workspaceInvitationService });
+  return Object.freeze({ app, pool, catalogue, sessionStore, resolveWorkspaceRequest, researchRepository, intelligenceRepository, editorialPublicationService, accountLinkingService, workspaceInvitationService });
 }

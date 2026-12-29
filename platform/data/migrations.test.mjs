@@ -141,7 +141,7 @@ test("public publication outbox accepts only allowlisted projection fields and e
   assert.match(editorialMigration, /CREATE FUNCTION casefile_enqueue_editorial_publication/);
   assert.match(editorialMigration, /NEW\.publication_payload/);
   assert.match(editorialMigration, /CREATE POLICY casefile_editorial_outbox_enqueue/);
-  assert.match(editorialMigration, /publication_payload - ARRAY\['slug','title','dek'/);
+  assert.match(editorialMigration, /publication_payload - ARRAY\\['id','slug','headline','dek'/);
   assert.doesNotMatch(editorialMigration, /INSERT INTO public\.casefile_editorial_publication_outbox[\s\S]*?NEW\.body/);
 });
 

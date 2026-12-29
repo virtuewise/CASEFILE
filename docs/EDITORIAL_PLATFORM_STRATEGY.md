@@ -163,15 +163,15 @@ Record material AI assistance where required by editorial policy. Verify outputs
 
 The new identity is deep crimson, crisp white, warm off-white, and dark charcoal:
 
-| Token | Hex | Intended use |
-| --- | --- | --- |
-| Crimson | `#A30D2D` | Brand accents and restrained urgent-news markers |
-| Crimson dark | `#78091F` | Interactive states |
-| White | `#FFFFFF` | Cards and reading surfaces |
-| Paper | `#F5F3EF` | Editorial canvas |
-| Charcoal | `#191919` | Text, masthead, navigation |
-| Slate | `#55565C` | Secondary text and metadata |
-| Rule | `#DEDAD4` | Dividers |
+| Token        | Hex       | Intended use                                     |
+| ------------ | --------- | ------------------------------------------------ |
+| Crimson      | `#A30D2D` | Brand accents and restrained urgent-news markers |
+| Crimson dark | `#78091F` | Interactive states                               |
+| White        | `#FFFFFF` | Cards and reading surfaces                       |
+| Paper        | `#F5F3EF` | Editorial canvas                                 |
+| Charcoal     | `#191919` | Text, masthead, navigation                       |
+| Slate        | `#55565C` | Secondary text and metadata                      |
+| Rule         | `#DEDAD4` | Dividers                                         |
 
 The design should combine strong editorial headlines, readable body text, structured grids, high-quality credited imagery, restrained motion, and consistent metadata. Crimson is not a substitute for an urgency taxonomy. Check contrast to WCAG 2.2 AA and never communicate status by colour alone.
 

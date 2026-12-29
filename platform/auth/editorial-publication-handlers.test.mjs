@@ -81,3 +81,12 @@ test("denied workspace action never reaches editorial persistence", async () => 
   assert.equal(res.statusCode, 403);
   assert.equal(calls.length, 1);
 });
+
+test("editor can read assigned reviewers and append-only review decisions", async () => {
+  const { handlers, calls } = harness();
+  const res = response();
+  await handlers.reviewHistory({ params: { workspaceId, storyId } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(calls[0].input.action, "review.read");
+  assert.equal(calls[1].method, "getReviewHistory");
+});

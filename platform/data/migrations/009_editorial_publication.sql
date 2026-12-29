@@ -219,6 +219,15 @@ BEGIN
     END IF;
   END IF;
 
+  IF TG_OP = 'UPDATE' AND OLD.status = 'published'
+     AND NEW.status = 'published'
+     AND (NEW.body IS DISTINCT FROM OLD.body OR NEW.private_notes IS DISTINCT FROM OLD.private_notes
+       OR NEW.title IS DISTINCT FROM OLD.title OR NEW.dek IS DISTINCT FROM OLD.dek
+       OR NEW.slug IS DISTINCT FROM OLD.slug OR NEW.section IS DISTINCT FROM OLD.section
+       OR NEW.format IS DISTINCT FROM OLD.format) THEN
+    RAISE EXCEPTION 'CASEFILE published story content is immutable; use a correction or revision workflow' USING ERRCODE = '55000';
+  END IF;
+
   IF NEW.publication_payload IS DISTINCT FROM OLD.publication_payload
      AND (NEW.status <> 'published' OR actor_role IS NULL OR actor_role NOT IN ('owner','editor')) THEN
     RAISE EXCEPTION 'CASEFILE public projection can only be set by an authorised publisher' USING ERRCODE = '42501';

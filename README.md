@@ -46,7 +46,7 @@ Implementation status varies. Consult the [product and editorial strategy](docs/
 
 ## Accessibility
 
-Accessibility is a core requirement for CASEFILE's public newsroom and private editorial workspace. Interfaces are designed and tested against WCAG 2.2 Level AA targets, with keyboard access, visible focus, readable contrast, responsive reflow, and assistive-technology review.
+The newsroom includes accessibility requirements for CASEFILE's public publication and private editorial workspace. Interfaces are designed and tested against WCAG 2.2 Level AA targets, with keyboard access, visible focus, readable contrast, responsive reflow, and assistive-technology review.
 
 ## Editorial standards
 

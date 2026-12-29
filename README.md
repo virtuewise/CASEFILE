@@ -4,7 +4,7 @@
 
 **The world. Under investigation.**
 
-CASEFILE is a global digital newsroom and publishing platform for timely reporting, public-interest investigations, and independent editorial work. It is designed to bring breaking developments, crime watch, politics, public figures, business, culture, and international affairs into one coherent news experience.
+CASEFILE is an independent, open-source global digital newsroom and publishing platform for timely reporting, public-interest investigations, and independent editorial work. It is designed to bring breaking developments, crime watch, politics, public figures, business, culture, and international affairs into one coherent news experience.
 
 Our editorial identity is built around a simple principle:
 
@@ -31,16 +31,16 @@ Coverage is global by ambition, not by an unsupported claim of correspondent pre
 
 ## What CASEFILE is building
 
-| Product area | Purpose |
-| --- | --- |
-| Public newsroom and archive | Discover, read, search, and browse published stories and investigations. |
-| Breaking-news desk | Publish timestamped updates with visible correction and update history. |
-| Investigative archive | Preserve approved dossiers, source registers, evidence, timelines, and findings. |
-| Editorial workspace | Support authenticated research, drafting, review, and publication workflows. |
-| Caseboard | Organise notes, sources, entities, timelines, and relationships for a story or investigation. |
-| AI-assisted research | Help organise and analyse material while keeping consequential decisions under human control. |
-| Newsletters | Package reporting into recurring and topic-specific reader editions. |
-| Visual journalism | Produce explainers, charts, maps, evidence boards, and presentation assets. |
+| Product area                 | Purpose                                                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| Public newsroom and archive  | Discover, read, search, and browse published stories and investigations.                    |
+| Breaking-news desk           | Publish timestamped updates with visible correction and update history.                     |
+| Investigative archive        | Preserve approved dossiers, source registers, evidence, timelines, and findings.            |
+| Editorial workspace          | Support authenticated research, drafting, review, and publication workflows.               |
+| Caseboard                    | Organise notes, sources, entities, timelines, and relationships for a story or investigation. |
+| AI-assisted research         | Help organise and analyse material while keeping consequential decisions under human control. |
+| Newsletters                  | Package reporting into recurring and topic-specific reader editions.                       |
+| Visual journalism            | Produce explainers, charts, maps, evidence boards, and presentation assets.                 |
 
 Implementation status varies. Consult the [product and editorial strategy](docs/EDITORIAL_PLATFORM_STRATEGY.md), [Project Handbook](docs/wiki/README.md), and application documentation for the boundary between implemented, experimental, and planned capabilities.
 
@@ -59,20 +59,20 @@ CASEFILE is not a rumour feed. Speed must never replace verification, and reach 
 9. **Label journalism types.** News, analysis, opinion, sponsored material, satire, and AI-assisted content must not be confused.
 10. **Keep humans accountable.** AI may assist research and production, but it must not autonomously decide guilt, invent sources, or approve high-impact publication.
 
-Read [ETHICS.md](ETHICS.md), [METHODOLOGY.md](METHODOLOGY.md), and [governance/LEGAL_GOVERNANCE.md](governance/LEGAL_GOVERNANCE.md) before contributing.
+Read [ETHICS.md](ETHICS.md), [METHODOLOGY.md](METHODOLOGY.md), and [Legal & Ethical Governance Framework](governance/LEGAL_GOVERNANCE.md) before contributing.
 
 ## Claim status language
 
-| Label | Meaning |
-| --- | --- |
-| **Verified** | Independently corroborated by reliable evidence within the stated scope. |
-| **Documented** | Directly supported by an identified record or primary source. |
+| Label        | Meaning                                                                    |
+| ------------ | -------------------------------------------------------------------------- |
+| **Verified** | Independently corroborated by reliable evidence within the stated scope.  |
+| **Documented** | Directly supported by an identified record or primary source.            |
 | **Reported** | Attributed to a named publisher or source; not necessarily independently confirmed. |
-| **Alleged** | Asserted by a source or party but not established as fact. |
-| **Disputed** | Credible evidence or sources materially conflict. |
-| **Unverified** | Not independently substantiated at publication time. |
-| **Inference** | An analytical conclusion with reasoning and limits disclosed. |
-| **Unknown** | Available evidence does not resolve the question. |
+| **Alleged**  | Asserted by a source or party but not established as fact.                |
+| **Disputed** | Credible evidence or sources materially conflict.                          |
+| **Unverified** | Not independently substantiated at publication time.                    |
+| **Inference** | An analytical conclusion with reasoning and limits disclosed.             |
+| **Unknown**  | Available evidence does not resolve the question.                          |
 
 These labels describe claims and evidence, not a person's guilt or innocence.
 
@@ -93,15 +93,15 @@ Breaking-news updates should state what is known, what is not yet known, and whe
 
 The visual system is built around **deep crimson, crisp white, warm off-white, and dark charcoal**.
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| Crimson | `#A30D2D` | Brand accent, active navigation, restrained breaking-news emphasis |
-| Crimson dark | `#78091F` | Hover and pressed states |
-| White | `#FFFFFF` | Cards, reading surfaces, reverse text |
-| Paper | `#F5F3EF` | Main editorial canvas |
-| Charcoal | `#191919` | Primary text, masthead, dark navigation |
-| Slate | `#55565C` | Secondary text and metadata |
-| Rule | `#DEDAD4` | Dividers and subtle boundaries |
+| Token        | Hex       | Role                                                        |
+| ------------ | --------- | ----------------------------------------------------------- |
+| Crimson      | `#A30D2D` | Brand accent, active navigation, restrained breaking-news emphasis |
+| Crimson dark | `#78091F` | Hover and pressed states                                    |
+| White        | `#FFFFFF` | Cards, reading surfaces, reverse text                       |
+| Paper        | `#F5F3EF` | Main editorial canvas                                       |
+| Charcoal     | `#191919` | Primary text, masthead, dark navigation                     |
+| Slate        | `#55565C` | Secondary text and metadata                                 |
+| Rule         | `#DEDAD4` | Dividers and subtle boundaries                              |
 
 Crimson is an identity colour, not a shortcut for declaring every story urgent. Reserve breaking-news treatments for genuinely significant developments. Status must also be communicated with text, not colour alone.
 

@@ -1,14 +1,15 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import "../../styles/global.css";
-const tools = [
+
+export function getStaticPaths() {
+  const tools = [
   { id: "dossiers", title: "AI-assisted dossier studio", eyebrow: "RESEARCH & EVIDENCE", description: "Build structured investigations from source material, claims, evidence records, chronology and entities. AI-generated suggestions remain provisional until a human reviewer accepts, amends or dismisses them.", features: ["Structured investigation records and revision history", "Source provenance, evidence vault and chain-of-custody notes", "AI-assisted claim extraction with explicit limitations", "Human review decisions and auditable changes"], boundary: "AI does not determine guilt, verify a source by itself or publish a finding automatically." },
   { id: "caseboard", title: "Visual caseboard", eyebrow: "CANVAS & RELATIONSHIPS", description: "Organise a case visually with evidence cards, entities, timeline events, questions and relationship links. Keep the visual board connected to the underlying investigation record.", features: ["Evidence and source cards", "Entity and event relationship mapping", "Open questions, hypotheses and contradiction markers", "Workspace-scoped board access and audit history"], boundary: "A visual connection is a research lead, not proof of coordination, identity or causation." },
   { id: "stories", title: "Story and research blog", eyebrow: "EDITORIAL STORYTELLING", description: "Turn reviewed research into clear explainers, investigative narratives and editorial updates while preserving the source trail and uncertainty.", features: ["Drafts, revisions and editorial status", "Inline source and claim references", "Corrections, disclosures and author attribution", "Publication review before public release"], boundary: "Private drafts are not public archive content. Only explicitly approved material can be published." },
   { id: "presentations", title: "Detective presentations", eyebrow: "BRIEFINGS & REPORTING", description: "Prepare concise case briefings and investigative presentations for internal review, stakeholder updates and public-interest reporting.", features: ["Executive summaries and case chronology", "Evidence-led slides and source notes", "Alternative explanations and unresolved questions", "Export-ready briefing structure"], boundary: "Presentation exports must preserve source attribution, confidence and handling restrictions." },
   { id: "collaboration", title: "Workspace collaboration", eyebrow: "IDENTITY & GOVERNANCE", description: "Manage access to private investigations through authenticated workspaces, role-aware permissions and reviewable audit history.", features: ["Account registration and sign-in through the configured identity provider", "Workspace membership and role-based access", "Reviewer decisions and immutable audit events", "Private evidence and session controls"], boundary: "The public GitHub Pages archive never stores private workspace records or credentials." }
 ];
-export function getStaticPaths() {
   return tools.map((tool) => ({ params: { tool: tool.id }, props: { tool } }));
 }
 const { tool } = Astro.props;

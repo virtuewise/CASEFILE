@@ -148,7 +148,7 @@ test("public publication outbox accepts only allowlisted projection fields and e
 
 test("editors can read editorial audit history without exposing unrelated workspace audit events", () => {
   assert.match(editorialMigration, /CREATE POLICY casefile_editorial_audit_read ON casefile_audit_events FOR SELECT/);
-  assert.match(editorialMigration, /resource_type = 'editorial_story'[\\s\\S]*?casefile_has_workspace_access\\(workspace_id, ARRAY\\['owner','administrator','editor','reviewer'\\]\\)/);
+  assert.match(editorialMigration, /resource_type = 'editorial_story'[\s\S]*?casefile_has_workspace_access\(workspace_id, ARRAY\['owner','administrator','editor','reviewer'\]\)/);
 });
 
 test("editorial transitions write append-only audit events and corrections remain immutable", () => {

@@ -80,6 +80,7 @@ CREATE TABLE casefile_editorial_publication_outbox (
   public_payload jsonb NOT NULL CHECK (jsonb_typeof(public_payload) = 'object'),
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','processing','published','failed')),
   attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  locked_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   processed_at timestamptz,
   UNIQUE (story_id, story_revision, event_type),

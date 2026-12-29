@@ -61,7 +61,7 @@ test("approval and release require publication-release permission", async () => 
   assert.equal(approved.statusCode, 200);
   assert.equal(calls[0].input.action, "publication.release");
   const published = response();
-  await handlers.publish({ params: { workspaceId, storyId }, body: { publicPayload: { slug: "city-contracts", title: "City contracts", section: "investigations", body: [] } } }, published);
+  await handlers.publish({ params: { workspaceId, storyId }, body: { publicPayload: { id: "STORY-1001", slug: "city-contracts", headline: "City contract records reveal oversight gaps", dek: "A detailed account of records, decisions and unanswered questions.", section: "investigations", format: "investigation", authors: ["casefile-desk"], body: [], createdAt: "2026-12-29T00:00:00.000Z", updatedAt: "2026-12-29T00:00:00.000Z" } } }, published);
   assert.equal(published.statusCode, 200);
   assert.equal(calls[2].input.action, "publication.release");
 });

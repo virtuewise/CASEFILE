@@ -91,7 +91,7 @@ CREATE TABLE casefile_editorial_publication_outbox (
   FOREIGN KEY (workspace_id, story_id)
     REFERENCES casefile_editorial_stories(workspace_id, id),
   CHECK (public_payload ? 'id' AND public_payload ? 'slug' AND public_payload ? 'headline' AND public_payload ? 'section' AND public_payload ? 'authors'),
-  CHECK (public_payload - ARRAY['slug','title','dek','section','format','author','publishedAt','updatedAt','body','corrections','topics','region','hero']::text[] = '{}'::jsonb)
+  CHECK (public_payload - ARRAY['id','slug','headline','dek','section','format','authors','body','topics','location','heroImage','publishedAt','scheduledAt','createdAt','updatedAt','relatedStoryIds','liveUpdates','corrections']::text[] = '{}'::jsonb)
 );
 CREATE INDEX casefile_editorial_outbox_pending
   ON casefile_editorial_publication_outbox (created_at, id) WHERE status IN ('pending','failed');

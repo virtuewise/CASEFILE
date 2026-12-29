@@ -121,7 +121,7 @@ ALTER TABLE casefile_editorial_corrections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE casefile_editorial_corrections FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY casefile_editorial_story_read ON casefile_editorial_stories FOR SELECT
-  USING (casefile_has_workspace_access(workspace_id, NULL));
+  USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','investigator','editor','reviewer']));
 CREATE POLICY casefile_editorial_story_create ON casefile_editorial_stories FOR INSERT
   WITH CHECK (author_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
     AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','investigator','editor']));

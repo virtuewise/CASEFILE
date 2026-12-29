@@ -57,6 +57,19 @@ export function createEditorialPublicationService({ pool } = {}) {
       });
     },
 
+    async get({ context, storyId }) {
+      assertUuid(storyId, "INVALID_STORY_ID");
+      return transaction(context, async (client) => {
+        const result = await client.query(
+          "SELECT id, workspace_id, slug, title, dek, section, format, status, body, private_notes, author_id, assigned_editor_id, revision, approved_by, approved_at, scheduled_for, published_at, created_at, updated_at "
+          + "FROM casefile_editorial_stories WHERE workspace_id = $1::uuid AND id = $2::uuid",
+          [context.workspaceId, storyId],
+        );
+        if (!result.rowCount) fail("RESOURCE_NOT_FOUND");
+        return result.rows[0];
+      });
+    },
+
     async createDraft({ context, story }) {
       return transaction(context, async (client) => {
         const id = randomUUID();

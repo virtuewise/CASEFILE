@@ -41,6 +41,8 @@ jobs:
         run: |
           test "$(node --version)" = "v$(cat .nvmrc)"
           test "$(git --version)" = "git version $(cat .git-version)"
+      - name: Resolve declared archive dependencies into the npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Validate demonstration dossier

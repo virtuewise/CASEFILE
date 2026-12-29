@@ -15,15 +15,15 @@
 
 ## Core palette
 
-| Token | Hex | Role |
-| --- | --- | --- |
-| Crimson | `#A30D2D` | Brand accent, active states, restrained breaking-news emphasis |
-| Crimson dark | `#78091F` | Hover, pressed, and deeper accent surfaces |
-| White | `#FFFFFF` | Cards, clean reading surfaces, reverse type |
-| Paper | `#F5F3EF` | Main editorial canvas |
-| Charcoal | `#191919` | Primary text, masthead, dark navigation |
-| Slate | `#55565C` | Secondary text, captions, metadata |
-| Rule | `#DEDAD4` | Dividers and quiet boundaries |
+| Token        | Hex       | Role                                                           |
+| ------------ | --------- | -------------------------------------------------------------- |
+| Crimson      | `#A30D2D` | Brand accent, active states, restrained breaking-news emphasis |
+| Crimson dark | `#78091F` | Hover, pressed, and deeper accent surfaces                     |
+| White        | `#FFFFFF` | Cards, clean reading surfaces, reverse type                    |
+| Paper        | `#F5F3EF` | Main editorial canvas                                          |
+| Charcoal     | `#191919` | Primary text, masthead, dark navigation                        |
+| Slate        | `#55565C` | Secondary text, captions, metadata                             |
+| Rule         | `#DEDAD4` | Dividers and quiet boundaries                                  |
 
 ### Usage rules
 

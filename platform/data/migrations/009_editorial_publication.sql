@@ -196,7 +196,7 @@ BEGIN
     WHERE workspace_id = NEW.workspace_id AND user_id = actor AND status = 'active';
 
   IF NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('approved','scheduled','published','withdrawn') THEN
-    IF actor_role NOT IN ('owner','editor') THEN
+    IF actor_role IS NULL OR actor_role NOT IN ('owner','editor') THEN
       RAISE EXCEPTION 'CASEFILE publication transitions require an authorised editor' USING ERRCODE = '42501';
     END IF;
   END IF;
@@ -218,7 +218,7 @@ BEGIN
   END IF;
 
   IF NEW.publication_payload IS DISTINCT FROM OLD.publication_payload
-     AND (NEW.status <> 'published' OR actor_role NOT IN ('owner','editor')) THEN
+     AND (NEW.status <> 'published' OR actor_role IS NULL OR actor_role NOT IN ('owner','editor')) THEN
     RAISE EXCEPTION 'CASEFILE public projection can only be set by an authorised publisher' USING ERRCODE = '42501';
   END IF;
   RETURN NEW;

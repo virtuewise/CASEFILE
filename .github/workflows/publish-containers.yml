@@ -166,6 +166,7 @@ jobs:
       - name: Validate and test archive
         working-directory: archive
         run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm ci --no-audit --no-fund
           npm run validate:publication
           npm test

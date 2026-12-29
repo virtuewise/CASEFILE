@@ -86,13 +86,13 @@ export function createEditorialPublicationWorker({ pool, publisher, actorId, max
     return withActor(async (client) => {
       const selected = await client.query(
         "SELECT id, workspace_id, story_id, story_revision, event_type, public_payload FROM casefile_editorial_publication_outbox "
-        + "WHERE status IN ('pending','failed') AND attempts < $1 ORDER BY created_at, id FOR UPDATE SKIP LOCKED LIMIT 1",
+        + "WHERE (status IN ('pending','failed') OR (status = 'processing' AND locked_at < now() - interval '5 minutes')) AND attempts < $1 ORDER BY created_at, id FOR UPDATE SKIP LOCKED LIMIT 1",
         [maxAttempts],
       );
       if (!selected.rowCount) return null;
       const item = selected.rows[0];
       await client.query(
-        "UPDATE casefile_editorial_publication_outbox SET status = 'processing', attempts = attempts + 1 WHERE workspace_id = $1::uuid AND id = $2::uuid",
+        "UPDATE casefile_editorial_publication_outbox SET status = 'processing', attempts = attempts + 1, locked_at = now() WHERE workspace_id = $1::uuid AND id = $2::uuid",
         [item.workspace_id, item.id],
       );
       return item;
@@ -101,7 +101,7 @@ export function createEditorialPublicationWorker({ pool, publisher, actorId, max
 
   async function finish(item, status) {
     return withActor(async (client) => client.query(
-      "UPDATE casefile_editorial_publication_outbox SET status = $3, processed_at = CASE WHEN $3 = 'published' THEN now() ELSE NULL END "
+      "UPDATE casefile_editorial_publication_outbox SET status = $3, locked_at = NULL, processed_at = CASE WHEN $3 = 'published' THEN now() ELSE NULL END "
       + "WHERE workspace_id = $1::uuid AND id = $2::uuid AND status = 'processing'",
       [item.workspace_id, item.id, status],
     ));

@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { editorialAuthors } from "../../data/editorial/authors";
+import { getPublicEditorialStories } from "../../data/editorial/stories";
+import "../../styles/global.css";
+import "../../styles/newsroom.css";
+
+export function getStaticPaths() {
+  return editorialAuthors.map((author) => ({ params: { slug: author.slug }, props: { author } }));
+}
+
+const { author } = Astro.props;
+const stories = getPublicEditorialStories().filter((story) => story.authors.includes(author.id));
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title={author.name} description={author.biography}>
+  <article class="newsroom-author">
+    <p class="newsroom-section-tag">CASEFILE / CONTRIBUTOR PROFILE</p>
+    <h1>{author.name}</h1>
+    <p class="newsroom-author-role">{author.role}{author.region ? " · " + author.region : ""}</p>
+    <p class="newsroom-author-bio">{author.biography}</p>
+    {author.expertise.length > 0 && <p><strong>Expertise:</strong> {author.expertise.join(" · ")}</p>}
+    {author.avatar && <figure><img src={author.avatar.url} alt={author.avatar.alt}/><figcaption>{author.avatar.credit}</figcaption></figure>}
+    {author.socialLinks?.length ? <ul>{author.socialLinks.map((link) => <li><a href={link.url} rel="noopener noreferrer">{link.label}</a></li>)}</ul> : null}
+    {author.publicEmail && <p><a href={"mailto:" + author.publicEmail}>{author.publicEmail}</a></p>}
+    <section><h2>Published work</h2>{stories.length ? <ul>{stories.map((story) => <li><a href={base + "stories/" + story.slug + "/"}>{story.headline}</a></li>)}</ul> : <p>No published stories are currently associated with this profile.</p>}</section>
+  </article>
+</BaseLayout>

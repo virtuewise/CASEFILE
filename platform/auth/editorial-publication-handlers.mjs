@@ -62,7 +62,14 @@ export function createEditorialPublicationHandlers({ service, resolveWorkspaceRe
       if (!UUID.test(req.params.storyId) || invalidBody(body, ["expectedRevision","patch"])
         || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 1
         || !object(body.patch) || Object.keys(body.patch).length === 0
-        || Object.keys(body.patch).some((key) => !["slug","title","dek","section","format","body","privateNotes"].includes(key))) return sendJson(res, 400, { error: "invalid_editorial_update" });
+        || Object.keys(body.patch).some((key) => !["slug","title","dek","section","format","body","privateNotes"].includes(key))
+        || (body.patch.slug !== undefined && (typeof body.patch.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(body.patch.slug)))
+        || (body.patch.title !== undefined && (typeof body.patch.title !== "string" || !body.patch.title.trim() || body.patch.title.trim().length > 240))
+        || (body.patch.dek !== undefined && (typeof body.patch.dek !== "string" || body.patch.dek.length > 1200))
+        || (body.patch.section !== undefined && !sections.has(body.patch.section))
+        || (body.patch.format !== undefined && !formats.has(body.patch.format))
+        || (body.patch.body !== undefined && !Array.isArray(body.patch.body))
+        || (body.patch.privateNotes !== undefined && !object(body.patch.privateNotes))) return sendJson(res, 400, { error: "invalid_editorial_update" });
       return run(req, res, "investigation.update", (context) => service.saveDraft({ context, storyId: req.params.storyId, expectedRevision: body.expectedRevision, patch: body.patch }));
     },
     submit(req, res) {

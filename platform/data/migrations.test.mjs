@@ -147,6 +147,8 @@ test("public publication outbox accepts only allowlisted projection fields and e
 
 test("editorial transitions write append-only audit events and corrections remain immutable", () => {
   assert.match(editorialMigration, /CREATE FUNCTION casefile_audit_editorial_transition/);
+  assert.match(editorialMigration, /CREATE FUNCTION casefile_audit_editorial_outbox/);
+  assert.match(editorialMigration, /CREATE TRIGGER casefile_editorial_outbox_audit/);
   assert.match(editorialMigration, /INSERT INTO public\.casefile_audit_events/);
   assert.match(editorialMigration, /CREATE TRIGGER casefile_editorial_reviews_immutable/);
   assert.match(editorialMigration, /CREATE TRIGGER casefile_editorial_corrections_immutable/);

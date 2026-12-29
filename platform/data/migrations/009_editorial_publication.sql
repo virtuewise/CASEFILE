@@ -38,6 +38,10 @@ CREATE INDEX casefile_editorial_story_queue
   ON casefile_editorial_stories (workspace_id, status, updated_at DESC);
 CREATE INDEX casefile_editorial_story_assignee
   ON casefile_editorial_stories (workspace_id, assigned_editor_id, status, updated_at DESC);
+CREATE UNIQUE INDEX casefile_editorial_public_slug_unique
+  ON casefile_editorial_stories (slug) WHERE status = 'published';
+CREATE UNIQUE INDEX casefile_editorial_public_id_unique
+  ON casefile_editorial_stories ((publication_payload ->> 'id')) WHERE status = 'published';
 
 CREATE TABLE casefile_editorial_review_assignments (
   id uuid PRIMARY KEY,

@@ -271,6 +271,7 @@ export function createCasefileAuthServer({
   app.get("/api/session", accountReadRateLimit, handlers.session);
   app.get("/api/workspaces/:workspaceId/audit", workspaceReadRateLimit, auditHandlers.list);
   app.get("/api/workspaces/:workspaceId/editorial/stories", workspaceReadRateLimit, editorialPublicationHandlers.list);
+  app.get("/api/workspaces/:workspaceId/editorial/stories/:storyId", workspaceReadRateLimit, editorialPublicationHandlers.get);
   app.post("/api/workspaces/:workspaceId/editorial/stories", workspaceWriteRateLimit, requireSameOriginJson("128kb"), editorialPublicationHandlers.create);
   app.patch("/api/workspaces/:workspaceId/editorial/stories/:storyId", workspaceWriteRateLimit, requireSameOriginJson("256kb"), editorialPublicationHandlers.update);
   app.post("/api/workspaces/:workspaceId/editorial/stories/:storyId/submit", workspaceWriteRateLimit, requireSameOriginJson("2kb"), editorialPublicationHandlers.submit);

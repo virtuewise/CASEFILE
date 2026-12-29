@@ -1,137 +1,145 @@
 # CASEFILE
-## Independent Open-Source Investigations
 
-**Investigate carefully. Verify transparently. Show the evidence.**
+## Global news. Investigative journalism. Evidence-led reporting.
 
-CASEFILE is an independent, open-source research initiative documenting matters of public interest through lawful open-source research, source verification, evidence analysis, and clear visual explanation.
+**The world. Under investigation.**
 
-We go beyond storytelling. Each investigation is structured so readers can understand **what is known, how it is known, what remains uncertain, and where the underlying sources can be examined**.
+CASEFILE is a global digital newsroom and publishing platform for timely reporting, public-interest investigations, and independent editorial work. It is designed to bring breaking developments, crime watch, politics, public figures, business, culture, and international affairs into one coherent news experience.
 
-> **Our standard:** Evidence first. Conclusions second.
+Our editorial identity is built around a simple principle:
 
----
+> **The world is the story. Evidence is the standard. Journalism is the mission.**
 
-## What we do
+CASEFILE combines the reach and pace of a modern news publication with the discipline of an investigative records room. Readers should be able to distinguish what is confirmed, what is reported, what is alleged, and what remains unknown.
 
-- **Documented crime and unresolved cases** — examine credible records, public statements, court documents, and independently verifiable material.
-- **Digital investigations** — research publicly accessible websites, online scams, exposed claims, and digital activity without unauthorized access.
-- **Public-interest investigations** — analyze public records, institutional conduct, financial claims, and documented networks.
-- **Evidence reconstruction** — build sourced timelines, relationship maps, geospatial context, and claim-by-claim analyses.
-- **Visual intelligence** — produce evidence boards, explainers, infographics, documentary videos, and briefing presentations.
-- **Open archive** — preserve research notes, source references, methodology, corrections, and publication history.
+This repository contains the publishing application, editorial and investigative tooling, evidence workflows, governance documentation, and supporting services. It is a platform in development; the presence of a feature, workflow, connector, or design specification does not by itself mean a fully staffed global newsroom or production service is operational.
 
-## How an investigation is presented
+## Editorial coverage
 
-Every published case should include, where applicable:
+- **Crime Watch** — crime, public safety, court developments, organised crime reporting, cybercrime, fraud, scams, and digital abuse. Coverage must not imply guilt before a competent finding.
+- **Politics & Power** — governments, elections, public policy, institutions, diplomacy, and accountability.
+- **Breaking News** — significant developing events, clearly timestamped and updated as facts are confirmed.
+- **World & Geopolitics** — international affairs, conflicts, diplomacy, regional developments, and cross-border issues.
+- **Celebrities & Culture** — entertainment, public figures, media, arts, and cultural events, with respect for privacy and proportionality.
+- **Business & Economy** — companies, markets, technology, labour, consumer issues, and economic policy.
+- **Investigations** — long-form reporting, document-led inquiries, data journalism, explainers, and accountability projects.
+- **Science, Technology & Digital Life** — research, platforms, AI, cybersecurity, online communities, and technology's effects.
+- **Opinion & Analysis** — clearly labelled commentary and interpretation, separate from straight reporting.
+- **Newsletters & Briefings** — curated daily, weekly, topic-specific, and investigative editions.
 
-1. **Case overview** — scope, context, and the questions being examined.
-2. **Executive summary** — concise findings and their evidentiary limits.
-3. **Evidence register** — numbered items with provenance and relevance.
-4. **Source register** — original URLs, publisher, publication/retrieval dates, and archive references where available.
-5. **Timeline** — events with source references and confidence notes.
-6. **Entity and relationship map** — only relationships supported by cited material.
-7. **Visual exhibits** — annotated images, diagrams, maps, charts, and presentation assets.
-8. **Findings** — what the evidence supports, separated from interpretation.
-9. **Limitations and open questions** — gaps, contradictions, and unresolved points.
-10. **Change log** — corrections and material updates.
+Coverage is global by ambition, not by an unsupported claim of correspondent presence. Every story must identify its geographic context and sourcing limitations.
 
-Start with [the investigation template](templates/INVESTIGATION_TEMPLATE.md).
-See the [fictional end-to-end demonstration dossier](examples/README.md),
-[visual identity system](brand/README.md), [production system](production/README.md),
-and [public archive and editorial publishing workflow](archive/README.md) for
-the design language, evidence-board and chronology masters, publishing controls,
-and production templates. The pinned Node.js and Git versions are documented
-in [TOOLCHAIN.md](TOOLCHAIN.md).
+## What CASEFILE is building
 
-## Evidence language
+| Product area | Purpose |
+| --- | --- |
+| Public newsroom and archive | Discover, read, search, and browse published stories and investigations. |
+| Breaking-news desk | Publish timestamped updates with visible correction and update history. |
+| Investigative archive | Preserve approved dossiers, source registers, evidence, timelines, and findings. |
+| Editorial workspace | Support authenticated research, drafting, review, and publication workflows. |
+| Caseboard | Organise notes, sources, entities, timelines, and relationships for a story or investigation. |
+| AI-assisted research | Help organise and analyse material while keeping consequential decisions under human control. |
+| Newsletters | Package reporting into recurring and topic-specific reader editions. |
+| Visual journalism | Produce explainers, charts, maps, evidence boards, and presentation assets. |
 
-We use precise labels and explain them in context:
+Implementation status varies. Consult the [product and editorial strategy](docs/EDITORIAL_PLATFORM_STRATEGY.md), [Project Handbook](docs/wiki/README.md), and application documentation for the boundary between implemented, experimental, and planned capabilities.
 
-| Label          | Meaning                                                                             |
-| -------------- | ----------------------------------------------------------------------------------- |
-| **Verified**   | Independently corroborated by reliable evidence.                                    |
-| **Documented** | Directly supported by an identified primary source.                                 |
-| **Reported**   | Attributed to a named publisher or source; not necessarily independently confirmed. |
-| **Unverified** | Not independently established at publication time.                                  |
-| **Disputed**   | Credible sources or evidence materially conflict.                                   |
-| **Unknown**    | Available evidence does not establish the answer.                                   |
+## Editorial standards
 
-These labels describe the status of a claim or item, not a person's guilt or innocence.
+CASEFILE is not a rumour feed. Speed must never replace verification, and reach must never replace fairness.
 
-## Research principles
+1. **Evidence before spectacle.** Do not publish a consequential claim merely because it is viral or widely repeated.
+2. **Attribute precisely.** Identify the closest available source and distinguish primary records from commentary and aggregation.
+3. **Separate fact from allegation.** An accusation, arrest, charge, investigation, lawsuit, or political claim is not proof of guilt or wrongdoing.
+4. **Corroborate consequential claims.** Seek independent confirmation and disclose when sources rely on the same underlying material.
+5. **Show uncertainty.** Use clear labels such as Verified, Documented, Reported, Alleged, Disputed, Unverified, Inference, and Unknown.
+6. **Give people a fair opportunity to respond.** Seek comment on serious allegations and accurately describe attempts and responses.
+7. **Protect privacy and safety.** Avoid doxxing, unnecessary personal data, reckless identification, and foreseeable harm.
+8. **Correct visibly.** Preserve material correction notes and update timestamps.
+9. **Label journalism types.** News, analysis, opinion, sponsored material, satire, and AI-assisted content must not be confused.
+10. **Keep humans accountable.** AI may assist research and production, but it must not autonomously decide guilt, invent sources, or approve high-impact publication.
 
-- **Lawful and ethical:** use public or properly authorized material. No unauthorized access, credential theft, intrusion, harassment, or circumvention.
-- **Source-led:** link claims to the closest available original source; distinguish primary evidence from commentary.
-- **Corroborated:** seek independent confirmation for consequential claims.
-- **Careful with people:** allegations are not findings of guilt. Avoid unnecessary personal data, doxxing, and speculation about private individuals.
-- **Transparent:** disclose uncertainty, conflicts, methods, and material limitations.
-- **Reproducible:** preserve enough methodological detail for another researcher to assess the work, without exposing sensitive data or creating security risks.
-- **Correctable:** document corrections openly and promptly.
+Read [ETHICS.md](ETHICS.md), [METHODOLOGY.md](METHODOLOGY.md), and [governance/LEGAL_GOVERNANCE.md](governance/LEGAL_GOVERNANCE.md) before contributing.
 
-Read [ETHICS.md](ETHICS.md), [METHODOLOGY.md](METHODOLOGY.md), and the [Legal & Ethical Governance Framework](governance/LEGAL_GOVERNANCE.md) before contributing. The governance framework adds source-collection controls, privacy and retention safeguards, evidence-handling requirements, incident escalation, and publication review gates.
+## Claim status language
+
+| Label | Meaning |
+| --- | --- |
+| **Verified** | Independently corroborated by reliable evidence within the stated scope. |
+| **Documented** | Directly supported by an identified record or primary source. |
+| **Reported** | Attributed to a named publisher or source; not necessarily independently confirmed. |
+| **Alleged** | Asserted by a source or party but not established as fact. |
+| **Disputed** | Credible evidence or sources materially conflict. |
+| **Unverified** | Not independently substantiated at publication time. |
+| **Inference** | An analytical conclusion with reasoning and limits disclosed. |
+| **Unknown** | Available evidence does not resolve the question. |
+
+These labels describe claims and evidence, not a person's guilt or innocence.
+
+## Editorial workflow
+
+1. **Tip or assignment** — record the subject, public-interest rationale, urgency, and initial source.
+2. **Research and reporting** — gather lawful material, contact relevant parties, and preserve provenance.
+3. **Drafting** — separate confirmed facts, allegations, analysis, and unanswered questions.
+4. **Verification** — check names, dates, figures, quotations, media, links, context, and source independence.
+5. **Editorial and risk review** — assess fairness, privacy, legal exposure, safety, conflicts, and public interest.
+6. **Approval** — an authorised human editor records the decision and conditions.
+7. **Publication** — publish with category, region, byline, timestamps, source context, and update policy.
+8. **Monitoring and correction** — revise responsibly, record material changes, and preserve history.
+
+Breaking-news updates should state what is known, what is not yet known, and when the next meaningful update is expected. Do not fill gaps with speculation.
+
+## Visual identity
+
+The visual system is built around **deep crimson, crisp white, warm off-white, and dark charcoal**.
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| Crimson | `#A30D2D` | Brand accent, active navigation, restrained breaking-news emphasis |
+| Crimson dark | `#78091F` | Hover and pressed states |
+| White | `#FFFFFF` | Cards, reading surfaces, reverse text |
+| Paper | `#F5F3EF` | Main editorial canvas |
+| Charcoal | `#191919` | Primary text, masthead, dark navigation |
+| Slate | `#55565C` | Secondary text and metadata |
+| Rule | `#DEDAD4` | Dividers and subtle boundaries |
+
+Crimson is an identity colour, not a shortcut for declaring every story urgent. Reserve breaking-news treatments for genuinely significant developments. Status must also be communicated with text, not colour alone.
+
+See [brand/README.md](brand/README.md) for the design system.
 
 ## Repository map
 
 ```text
 CASEFILE/
-├── investigations/       # Published and active case folders
-├── templates/            # Reusable investigation templates
-├── brand/                # Identity guide, design tokens, and vector marks
-├── production/           # Production workflow and reusable exhibit masters
-├── archive/              # Separate Astro public publishing application
+├── archive/              # Public Astro publishing application
+├── brand/                # Brand identity, tokens, and vector assets
+├── docs/                 # Product strategy and project handbook
 ├── governance/           # Legal, privacy, collection, and editorial controls
-├── visual-standards/     # Exhibit and publication guidance
+├── investigations/       # Investigation records and working material
+├── platform/             # Services, APIs, intelligence, and security
+├── production/           # Editorial production workflow and exhibit masters
 ├── published-reports/    # Final public-facing reports
-├── CONTRIBUTING.md       # How to propose and contribute research
-├── ETHICS.md             # Safety, privacy, and publication principles
-├── METHODOLOGY.md        # Investigation workflow and evidence handling
-└── README.md
+├── templates/            # Reusable investigation templates
+├── visual-standards/     # Exhibit and publication guidance
+└── workbench/            # Editorial and investigation workspace
 ```
 
-## Case identifiers
+## Current public destinations
 
-Published investigations use stable identifiers such as `CF-2026-001`. Identifiers are assigned sequentially and should not encode a suspect's name or sensitive personal information.
+- [CASEFILE publication](https://virtuewise.github.io/CASEFILE/)
+- [Crime Watch](https://virtuewise.github.io/CASEFILE/crime-watch/)
+- [Workspace gateway](https://virtuewise.github.io/CASEFILE/workspace/)
 
-## Status of a case
+The workspace gateway depends on the separately deployed private application being configured. A public gateway or sign-in link is not proof that all private workspace services are live.
 
-Suggested workflow statuses:
+## Contributing
 
-- **Scoping** — research question and public-interest rationale are being defined.
-- **Researching** — sources are being collected and assessed.
-- **Under review** — claims, evidence, legal and safety considerations are being checked.
-- **Published** — a public report is available.
-- **Updated** — a published report has received a material revision.
-- **Archived** — work is no longer active; the record remains available.
-
-## Get involved
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or pull request. For usage questions, see [SUPPORT.md](SUPPORT.md).
-
-See the [Accessibility statement](ACCESSIBILITY.md), [accessibility issue register](ACCESSIBILITY-ISSUES.md), and [archive accessibility test protocol](archive/ACCESSIBILITY-TESTING.md) for scope, known barriers, remediation status and verification methods. Please do not submit private personal information, unlawfully obtained material, or unverified accusations.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening an issue or pull request. Do not submit private personal information, unlawfully obtained material, or unverified accusations as fact.
 
 ## Disclaimer
 
-CASEFILE is a research and documentation project, not a law-enforcement agency, court, or substitute for professional legal advice. Publication does not establish criminal liability. All findings are limited to the evidence and scope described in each report.
+CASEFILE is an independent publishing and research project, not a law-enforcement agency, court, or substitute for professional legal advice. Publication does not establish criminal liability. All reporting is limited by the evidence, sources, editorial review, and scope disclosed with each story.
 
 ## Licensing
 
-CASEFILE's designated software components are licensed under the
-[Apache License 2.0](LICENSE). This includes the validator and archive
-application software, within the scope defined in [LICENSES.md](LICENSES.md).
-
-**The software license does not cover investigative content.** Original
-dossiers, reports, research notes, evidence, exhibits, photographs, recordings,
-editorial writing, templates, brand assets, and third-party materials remain
-all rights reserved unless a separate file or written license expressly says
-otherwise. Public availability or inclusion in the archive does not grant
-permission to reproduce or redistribute that material.
-
-The CASEFILE name, logo, and wordmark are not licensed for use as another
-project's branding or to imply endorsement. See [NOTICE](NOTICE) and
-[LICENSES.md](LICENSES.md) for the detailed scope, exclusions, and contribution
-terms.
-
-
-## Project handbook
-
-The [CASEFILE Project Handbook](docs/wiki/README.md) documents the platform architecture, investigative workflow, evidence provenance, security boundaries, collection practices, AI governance, engineering standards and roadmap.
+Designated software components are licensed under the Apache License 2.0 within the scope defined in [LICENSES.md](LICENSES.md). Editorial content, dossiers, reports, evidence, photographs, recordings, exhibits, brand assets, and third-party materials are not automatically covered by the software licence and remain subject to their own rights and terms.

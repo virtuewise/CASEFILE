@@ -31,7 +31,7 @@ test("GitHub publisher writes only the public story projection to the generated 
   });
   const result = await publisher.publish(payload);
   assert.equal(requests.length, 2);
-  assert.match(requests[1].url, /contents\\/archive\\/src\\/data\\/editorial\\/generated\\/city-contracts\\.json/);
+  assert.match(requests[1].url, /contents\/archive\/src\/data\/editorial\/generated\/city-contracts\.json/);
   assert.equal(result.commitSha, "commit-sha");
   const written = JSON.parse(Buffer.from(JSON.parse(requests[1].options.body).content, "base64").toString("utf8"));
   assert.equal(written.status, "published");

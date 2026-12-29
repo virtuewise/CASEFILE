@@ -12,7 +12,7 @@ RUN npm --prefix archive run validate:publication
 RUN npm --prefix archive test
 RUN npm --prefix archive run build
 
-FROM nginx/nginx-unprivileged:1.30.9-alpine3.24-slim
+FROM nginx/nginx-unprivileged:1.31.10-alpine3.24-slim
 
 # Apply current Alpine security fixes to the final nginx runtime layer.
 USER root

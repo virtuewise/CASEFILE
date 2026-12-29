@@ -9,8 +9,8 @@ CREATE TABLE casefile_editorial_stories (
   slug text NOT NULL CHECK (slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$' AND length(slug) <= 160),
   title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 240),
   dek text NOT NULL DEFAULT '' CHECK (length(dek) <= 1200),
-  section text NOT NULL CHECK (section IN ('breaking-news','crime-watch','politics-power','world','business-economy','culture-celebrities','technology','investigations','opinion-analysis')),
-  format text NOT NULL CHECK (format IN ('news','breaking','explainer','analysis','investigation','interview','profile','fact-check','visual','live')),
+  section text NOT NULL CHECK (section IN ('breaking','crime-watch','politics','world','business','culture','technology','investigations','opinion')),
+  format text NOT NULL CHECK (format IN ('news','analysis','investigation','opinion','interview','explainer','live')),
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','changes_requested','approved','scheduled','published','withdrawn')),
   body jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(body) = 'array'),
   private_notes jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(private_notes) = 'object'),
@@ -30,8 +30,8 @@ CREATE TABLE casefile_editorial_stories (
   CHECK ((status = 'published') = (published_at IS NOT NULL)),
   CHECK (status <> 'scheduled' OR scheduled_for IS NOT NULL),
   CHECK (approved_by IS NULL OR approved_by <> author_id),
-  CHECK (publication_payload - ARRAY['slug','title','dek','section','format','author','publishedAt','updatedAt','body','corrections','topics','region','hero']::text[] = '{}'::jsonb),
-  CHECK (status <> 'published' OR (publication_payload ? 'slug' AND publication_payload ? 'title' AND publication_payload ? 'section' AND publication_payload ? 'body'))
+  CHECK (publication_payload - ARRAY['id','slug','headline','dek','section','format','authors','body','topics','location','heroImage','publishedAt','scheduledAt','createdAt','updatedAt','relatedStoryIds','liveUpdates','corrections']::text[] = '{}'::jsonb),
+  CHECK (status <> 'published' OR (publication_payload ? 'id' AND publication_payload ? 'slug' AND publication_payload ? 'headline' AND publication_payload ? 'section' AND publication_payload ? 'authors' AND publication_payload ? 'body'))
 );
 
 CREATE INDEX casefile_editorial_story_queue
@@ -85,7 +85,7 @@ CREATE TABLE casefile_editorial_publication_outbox (
   UNIQUE (story_id, story_revision, event_type),
   FOREIGN KEY (workspace_id, story_id)
     REFERENCES casefile_editorial_stories(workspace_id, id),
-  CHECK (public_payload ? 'slug' AND public_payload ? 'title' AND public_payload ? 'section'),
+  CHECK (public_payload ? 'id' AND public_payload ? 'slug' AND public_payload ? 'headline' AND public_payload ? 'section' AND public_payload ? 'authors'),
   CHECK (public_payload - ARRAY['slug','title','dek','section','format','author','publishedAt','updatedAt','body','corrections','topics','region','hero']::text[] = '{}'::jsonb)
 );
 CREATE INDEX casefile_editorial_outbox_pending

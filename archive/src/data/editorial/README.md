@@ -4,13 +4,21 @@ This directory defines the first version of CASEFILE's newsroom domain. It is de
 
 ## Story record
 
-The canonical public record is described by the JSON Schema at archive/schemas/story.schema.json and the TypeScript domain types in this directory. It covers stable identity and URL slug; headline and standfirst; section, format and lifecycle status; author profile IDs; structured article body blocks and credited media; topics and geographic metadata; related coverage and timestamped live updates; correction records; and editorial review and approval metadata.
+The canonical public record is described by the JSON Schema at
+`archive/schemas/story.schema.json` and the TypeScript domain types in this
+directory. It covers stable identity and URL slug; headline and standfirst;
+section, format and lifecycle status; author profile IDs; structured article
+body blocks and credited media; topics and geographic metadata; related
+coverage and timestamped live updates; correction records; and editorial
+review and approval metadata.
 
 ## Author profiles and section registry
 
 Author IDs are stable slugs, not display names. Public author profiles should contain only information the journalist has chosen and is authorised to publish. Private contact details, source identities, unpublished leads and internal review notes belong in the authenticated editorial backend, never in public story files.
 
-The section registry in sections.ts is the initial navigation taxonomy. It is data, not a claim that every section already has a live landing page or active reporting desk.
+The section registry in `sections.ts` is the initial navigation taxonomy. It is
+data, not a claim that every section already has a live landing page or active
+reporting desk.
 
 ## Publication invariants
 

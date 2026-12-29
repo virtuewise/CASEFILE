@@ -87,6 +87,21 @@ export function createEditorialPublicationService({ pool } = {}) {
       });
     },
 
+    async submitForReview({ context, storyId, expectedRevision }) {
+      assertUuid(storyId, "INVALID_STORY_ID");
+      return transaction(context, async (client) => {
+        const result = await client.query(
+          "UPDATE casefile_editorial_stories SET status = 'in_review', revision = revision + 1, updated_at = now() "
+          + "WHERE workspace_id = $1::uuid AND id = $2::uuid AND revision = $3 AND status IN ('draft','changes_requested') "
+          + "AND (author_id = $4::uuid OR EXISTS (SELECT 1 FROM casefile_workspace_memberships m WHERE m.workspace_id = $1::uuid AND m.user_id = $4::uuid AND m.status = 'active' AND m.role IN ('owner','administrator','editor'))) "
+          + "RETURNING id, workspace_id, slug, title, status, revision, updated_at",
+          [context.workspaceId, storyId, expectedRevision, context.actorId],
+        );
+        if (!result.rowCount) fail("REVISION_CONFLICT_OR_NOT_EDITABLE");
+        return result.rows[0];
+      });
+    },
+
     async assignReviewer({ context, storyId, reviewerId, reviewKind }) {
       assertUuid(storyId, "INVALID_STORY_ID");
       assertUuid(reviewerId, "INVALID_REVIEWER_ID");

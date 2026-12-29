@@ -30,12 +30,20 @@ if (canvas) {
     return { width: Math.max(320, rect.width), height: Math.max(420, rect.height) };
   }
 
+  function clampCards(width, height) {
+    for (const card of cards) {
+      card.x = Math.max(8, Math.min(Math.max(8, width - 178), card.x));
+      card.y = Math.max(8, Math.min(Math.max(8, height - 98), card.y));
+    }
+  }
+
   function resize() {
     const { width, height } = dimensions();
     const ratio = Math.max(1, window.devicePixelRatio || 1);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    clampCards(width, height);
     draw();
   }
 
@@ -123,9 +131,7 @@ if (canvas) {
       button.addEventListener("click", () => {
         if (connectMode && connectFrom !== null && connectFrom !== card.id) {
           addLink(connectFrom, card.id);
-          connectFrom = null;
-          connectMode = false;
-          connectButton.setAttribute("aria-pressed", "false");
+          setConnectMode(false);
         } else {
           selectedId = card.id;
           if (connectMode) connectFrom = card.id;
@@ -136,6 +142,13 @@ if (canvas) {
       item.append(button);
       cardList.append(item);
     }
+  }
+
+  function setConnectMode(enabled) {
+    connectMode = Boolean(enabled);
+    connectFrom = null;
+    connectButton.setAttribute("aria-pressed", String(connectMode));
+    connectButton.textContent = connectMode ? "Choose first card…" : "Connect cards";
   }
 
   function addLink(from, to) {
@@ -184,10 +197,11 @@ if (canvas) {
     if (connectMode) {
       if (connectFrom !== null && connectFrom !== card.id) {
         addLink(connectFrom, card.id);
-        connectFrom = null;
-        connectMode = false;
-        connectButton.setAttribute("aria-pressed", "false");
-      } else connectFrom = card.id;
+        setConnectMode(false);
+      } else {
+        connectFrom = card.id;
+        connectButton.textContent = "Choose second card…";
+      }
     } else {
       dragId = card.id;
       dragOffset = { x: point.x - card.x, y: point.y - card.y };
@@ -210,11 +224,21 @@ if (canvas) {
   canvas.addEventListener("pointerup", () => { dragId = null; });
   canvas.addEventListener("pointercancel", () => { dragId = null; });
   canvas.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && connectMode) {
+      event.preventDefault();
+      setConnectMode(false);
+      return;
+    }
     if ((event.key === "Delete" || event.key === "Backspace") && selectedId !== null) {
       event.preventDefault();
-      cards.splice(cards.findIndex((card) => card.id === selectedId), 1);
-      for (let index = links.length - 1; index >= 0; index--) {
-        if (links[index].from === selectedId || links[index].to === selectedId) links.splice(index, 1);
+      const index = cards.findIndex((card) => card.id === selectedId);
+      if (index === -1) {
+        selectedId = null;
+        return;
+      }
+      cards.splice(index, 1);
+      for (let linkIndex = links.length - 1; linkIndex >= 0; linkIndex--) {
+        if (links[linkIndex].from === selectedId || links[linkIndex].to === selectedId) links.splice(linkIndex, 1);
       }
       selectedId = null;
       renderList();
@@ -226,19 +250,13 @@ if (canvas) {
     if (event.key === "Enter") addCard();
   });
   connectButton.addEventListener("click", () => {
-    connectMode = !connectMode;
-    connectFrom = null;
-    connectButton.setAttribute("aria-pressed", String(connectMode));
-    connectButton.textContent = connectMode ? "Choose first card…" : "Connect cards";
+    setConnectMode(!connectMode);
   });
   resetButton.addEventListener("click", () => {
     cards.splice(0, cards.length);
     links.splice(0, links.length);
     selectedId = null;
-    connectFrom = null;
-    connectMode = false;
-    connectButton.setAttribute("aria-pressed", "false");
-    connectButton.textContent = "Connect cards";
+    setConnectMode(false);
     renderList();
     draw();
   });

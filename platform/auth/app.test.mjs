@@ -139,6 +139,11 @@ test("private workbench is served only after exact workspace membership is verif
     const script = await fetch(origin + "/app.js");
     assert.equal(script.status, 200);
     assert.match(await script.text(), /loadAuthenticatedWorkspaceContext/);
+    const caseboard = await fetch(origin + "/caseboard.js");
+    assert.equal(caseboard.status, 200);
+    assert.match(caseboard.headers.get("content-type"), /text\/javascript/);
+    assert.match(caseboard.headers.get("cache-control"), /no-store/);
+    assert.match(await caseboard.text(), /caseboard-canvas/);
     const unguardedDocument = await fetch(origin + "/index.html");
     assert.equal(unguardedDocument.status, 404);
   });

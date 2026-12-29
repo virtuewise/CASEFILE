@@ -239,6 +239,10 @@ export function createCasefileAuthServer({
     res.set({ "cache-control": "no-store", "content-type": "text/javascript; charset=utf-8", "x-content-type-options": "nosniff" });
     return res.sendFile(join(WORKBENCH_DIR, "app.js"), (error) => { if (error) next(error); });
   });
+  app.get("/caseboard.js", workbenchAssetRateLimit, (_req, res, next) => {
+    res.set({ "cache-control": "no-store", "content-type": "text/javascript; charset=utf-8", "x-content-type-options": "nosniff" });
+    return res.sendFile(join(WORKBENCH_DIR, "caseboard.js"), (error) => { if (error) next(error); });
+  });
   app.get("/account.css", (_req, res) => {
     res.set({ "cache-control": "public, max-age=300", "content-type": "text/css; charset=utf-8" });
     res.send(ACCOUNT_CSS);

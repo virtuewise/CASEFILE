@@ -30,6 +30,7 @@ Dependencies are pinned to exact published stable releases:
 
 - `@auth0/auth0-express` 1.0.1 — official Auth0 Express web SDK.
 - `express` 5.3.0 — active Express major release.
+- `express-rate-limit` 8.7.6 — route rate limiting.
 - `pg` 8.23.1 — PostgreSQL driver.
 
 Install and run from this directory:
@@ -182,7 +183,11 @@ private runtime role only these privileges:
 - `casefile_workspace_invitations`: SELECT, INSERT and UPDATE.
 - `casefile_workspace_memberships`: SELECT and INSERT for explicit owner membership.
 - `casefile_workspaces`: SELECT and INSERT for explicit individual-workspace creation.
-- `casefile_audit_events`: INSERT only for the workspace-creation audit event.
+- `casefile_research_records`: SELECT, INSERT and UPDATE (subject to RLS).
+- `casefile_intelligence_reviews`: SELECT, INSERT and UPDATE (subject to RLS).
+- `casefile_ai_investigation_findings`: SELECT and INSERT only (immutable trigger enforced).
+- `casefile_ai_investigation_reviews`: SELECT and INSERT only (append-only trigger enforced).
+- `casefile_audit_events`: SELECT and INSERT only (append-only trigger enforced).
 - EXECUTE on `casefile_has_workspace_access(uuid, text[])`,
   `casefile_is_workspace_owner(uuid)` and `casefile_identity_link_has_workspace_data(uuid,
   uuid)`, `casefile_exchange_workspace_invitation(text, text, uuid, timestamptz,

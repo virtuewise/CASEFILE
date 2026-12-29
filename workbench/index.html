@@ -28,7 +28,7 @@
         <button class="nav-item active" data-view="overview" aria-current="page"><span class="nav-icon">▦</span>Overview</button>
         <button class="nav-item" data-view="investigations"><span class="nav-icon">▤</span>Investigations <span class="nav-count" id="nav-investigation-count">00</span></button>
         <button class="nav-item" data-view="sources"><span class="nav-icon">⌑</span>Source register</button>
-        <button class="nav-item" data-view="intelligence"><span class="nav-icon">◉</span>Intelligence inbox <span class="nav-count">DEMO</span></button>
+        <button class="nav-item" data-view="intelligence"><span class="nav-icon">◉</span>Intelligence inbox <span class="nav-count">LIVE</span></button>
         <button class="nav-item" data-view="chronology"><span class="nav-icon">◷</span>Chronology</button>
         <button class="nav-item" data-view="entities"><span class="nav-icon">⌘</span>Entity map</button>
         <button class="nav-item" data-view="caseboard"><span class="nav-icon">▧</span>Caseboard <span class="nav-count">CANVAS</span></button>
@@ -55,7 +55,7 @@
 
       <section class="view active-view" data-panel="overview">
         <div class="page-heading">
-          <div><p class="eyebrow">PRIVATE WORKSPACE <span>·</span> AUTHENTICATED SESSION <span>·</span> ILLUSTRATIVE DASHBOARD DATA</p><h1>Research overview<span class="heading-period">.</span></h1><p class="lede">A clear view of active investigations, evidence coverage and the work that needs attention.</p></div>
+          <div><p class="eyebrow">PRIVATE WORKSPACE <span>·</span> AUTHENTICATED SESSION <span>·</span> LIVE INVESTIGATION REGISTER</p><h1>Research overview<span class="heading-period">.</span></h1><p class="lede">A clear view of active investigations, evidence coverage and the work that needs attention.</p></div>
           <button class="primary-button" id="new-investigation" type="button"><span>＋</span> New investigation</button>
         </div>
         <div class="metrics-grid" aria-label="Workspace summary">
@@ -183,6 +183,22 @@
       <label for="case-description">Initial scope (optional)</label><textarea id="case-description" name="description" maxlength="5000" rows="3" placeholder="Describe the research question and scope"></textarea>
       <div class="dialog-actions"><button class="secondary-button close-dialog" type="button">Cancel</button><button class="primary-button" type="submit">Create draft</button></div>
       <p id="new-feedback" class="dialog-feedback" aria-live="polite"></p>
+    </form>
+  </dialog>
+  <dialog id="help-dialog" class="new-dialog" aria-labelledby="help-dialog-title">
+    <form method="dialog">
+      <div class="dialog-top"><span class="eyebrow">METHODOLOGY / EVIDENCE STANDARD</span><button class="icon-button close-help-dialog" type="button" aria-label="Close">×</button></div>
+      <h2 id="help-dialog-title">Evidence first. Conclusions second.</h2>
+      <p>These labels describe the status of a claim or item, never a person's guilt or innocence.</p>
+      <ul class="evidence-label-list">
+        <li><strong>VERIFIED</strong>Independently corroborated by reliable evidence.</li>
+        <li><strong>DOCUMENTED</strong>Directly supported by an identified primary source.</li>
+        <li><strong>REPORTED</strong>Attributed to a named publisher or source; not independently confirmed.</li>
+        <li><strong>UNVERIFIED</strong>Not independently established at review time.</li>
+        <li><strong>DISPUTED</strong>Credible sources or evidence materially conflict.</li>
+        <li><strong>UNKNOWN</strong>Available evidence does not establish the answer.</li>
+      </ul>
+      <div class="dialog-actions"><button class="secondary-button close-help-dialog" type="button">Close</button></div>
     </form>
   </dialog>
   <script type="module" src="./app.js"></script>

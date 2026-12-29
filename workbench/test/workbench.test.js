@@ -109,8 +109,32 @@ test("caseboard module supports card creation, relationships and pointer movemen
   assert.equal(result.status, 0, result.stderr);
   assert.match(board, /function addCard/);
   assert.match(board, /function addLink/);
+  assert.match(board, /function setConnectMode/);
+  assert.match(board, /function clampCards/);
+  assert.match(board, /if \(index === -1\)/);
+  assert.match(board, /event\.key === "Escape"/);
   assert.match(board, /pointerdown/);
   assert.match(board, /pointermove/);
   assert.match(board, /aria-pressed/);
   assert.doesNotMatch(board, /localStorage|sessionStorage/);
+});
+
+test("AI investigator review UI validates URLs, shows amendments and gates decisions by role", () => {
+  assert.match(app, /function safeHttpsUrl/);
+  assert.match(app, /const href = safeHttpsUrl\(evidence\.url\)/);
+  assert.match(app, /record\.amended_findings\?\.summary/);
+  assert.match(app, /RECORDED DECISION:/);
+  assert.match(app, /activeWorkspaceRole !== "reviewer"/);
+  assert.match(app, /canRunAnalysis = \["owner", "administrator", "investigator", "editor"\]/);
+  assert.match(app, /void loadIntelligenceInbox\(payload\.data\.id\)/);
+  assert.match(app, /AI findings could not be loaded\. Reload to retry\./);
+  assert.match(app, /describeAIError/);
+});
+
+test("workbench uses an accessible methodology dialog instead of browser alerts", () => {
+  assert.match(html, /id="help-dialog"/);
+  assert.match(app, /helpDialog\.showModal\(\)/);
+  assert.doesNotMatch(app, /CASEFILE methodology and evidence definitions will be linked here/);
+  assert.doesNotMatch(html, /ILLUSTRATIVE DASHBOARD DATA/);
+  assert.doesNotMatch(html, />DEMO<\/span>/);
 });

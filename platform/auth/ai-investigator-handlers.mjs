@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { createModelSafetyGateway } from "../ai-safety/gateway.mjs";
 import { createAuthenticatedAIInvestigator } from "../ai-investigator/service.mjs";
 import { createPostgresAIInvestigationRepository } from "../data/postgres-ai-investigator-adapter.mjs";
@@ -102,8 +103,8 @@ export function createAIInvestigatorHandlers({ pool, resolveWorkspaceRequest, in
           const amended = body.amendedFindings;
           const originalKeys = Object.keys(original ?? {}).sort();
           const amendedKeys = Object.keys(amended).sort();
-          if (JSON.stringify(originalKeys) !== JSON.stringify(amendedKeys)
-            || amendedKeys.some((key) => key !== "summary" && JSON.stringify(amended[key]) !== JSON.stringify(original[key]))
+          if (!isDeepStrictEqual(originalKeys, amendedKeys)
+            || amendedKeys.some((key) => key !== "summary" && !isDeepStrictEqual(amended[key], original[key]))
             || typeof amended.summary !== "string" || !amended.summary.trim() || amended.summary.length > 4000) {
             await client.query("ROLLBACK");
             return send(res, 400, { error: "amendment_must_preserve_evidence_and_claims" });

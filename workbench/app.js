@@ -90,7 +90,12 @@ async function openInvestigation(investigationId, updateUrl = true) {
     if (updated) updated.textContent = new Date(record.updatedAt).toISOString();
     if (revision) revision.textContent = String(record.revision);
     showView("investigation-detail");
-    await loadAIFindings();
+    try {
+      await loadAIFindings();
+    } catch {
+      const aiStatus = document.querySelector("#ai-review-status");
+      if (aiStatus) aiStatus.textContent = "AI findings could not be loaded. Reload to retry.";
+    }
     if (updateUrl) {
       const url = new URL(window.location.href);
       url.searchParams.set("investigationId", investigationId);
@@ -286,6 +291,7 @@ newForm?.addEventListener("submit", async (event) => {
     investigations = [payload.data, ...investigations];
     renderInvestigationTables();
     populateIntelligenceInvestigations(payload.data.id);
+    void loadIntelligenceInbox(payload.data.id);
     newForm.reset();
     dialog.close();
     showView("investigations");
@@ -299,9 +305,27 @@ newForm?.addEventListener("submit", async (event) => {
   }
 });
 
+const helpDialog = document.querySelector("#help-dialog");
 document.querySelector("#help-button")?.addEventListener("click", () => {
-  window.alert("CASEFILE methodology and evidence definitions will be linked here in the integrated workbench.");
+  if (helpDialog) helpDialog.showModal();
 });
+document.querySelectorAll(".close-help-dialog").forEach((button) => {
+  button.addEventListener("click", () => helpDialog?.close());
+});
+helpDialog?.addEventListener("click", (event) => {
+  if (event.target === helpDialog) helpDialog.close();
+});
+
+function safeHttpsUrl(rawUrl) {
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) return null;
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
 
 
 // Persisted intelligence is always loaded through the authenticated workspace API.
@@ -680,6 +704,12 @@ async function loadAuthenticatedWorkspaceContext() {
     if (workspaceName) workspaceName.textContent = workspace.data.name;
     if (workspaceKind) workspaceKind.textContent = workspace.data.kind + " workspace · " + workspace.data.role;
     activeWorkspaceRole = workspace.data.role;
+    const runAIButton = document.querySelector("#run-ai-investigation");
+    if (runAIButton) {
+      const canRunAnalysis = ["owner", "administrator", "investigator", "editor"].includes(activeWorkspaceRole);
+      runAIButton.disabled = !canRunAnalysis;
+      runAIButton.title = canRunAnalysis ? "" : "Your current workspace role cannot run AI analysis.";
+    }
     if (status) status.textContent = "WORKSPACE ACCESS VERIFIED";
     if (detail) detail.textContent = "Role: " + workspace.data.role + " · Membership active";
     activeWorkspaceId = workspaceId;
@@ -699,6 +729,14 @@ async function loadAuthenticatedWorkspaceContext() {
   }
 }
 
+
+function describeAIError(errorCode, fallback) {
+  if (errorCode === "ai_runtime_not_configured") return "AI runtime and trusted evaluator are not configured on this server.";
+  if (errorCode === "ai_safety_review_required") return "AI safety gateway held this run for review. No finding was stored.";
+  if (errorCode === "forbidden") return "Your current workspace role does not permit this action.";
+  if (errorCode === "amendment_must_preserve_evidence_and_claims") return "Amendments may only edit the summary; evidence and claims must stay unchanged.";
+  return fallback;
+}
 
 async function loadAIFindings() {
   const list = document.querySelector("#ai-findings-list");
@@ -726,8 +764,11 @@ async function loadAIFindings() {
     card.className = "ai-finding-card";
     const heading = document.createElement("h3");
     heading.textContent = "Finding " + record.id.slice(0, 8) + " · " + (record.review_decision || "REVIEW REQUIRED").toUpperCase();
+    const displayedSummary = record.review_decision === "amend" && record.amended_findings?.summary
+      ? record.amended_findings.summary
+      : record.findings?.summary || "No summary supplied.";
     const summary = document.createElement("p");
-    summary.textContent = record.findings?.summary || "No summary supplied.";
+    summary.textContent = displayedSummary;
     const claims = document.createElement("ul");
     const evidenceById = new Map((record.findings?.evidenceManifest || []).map((evidence) => [evidence.evidenceId, evidence]));
     for (const claim of (record.findings?.claims || [])) {
@@ -739,8 +780,10 @@ async function loadAIFindings() {
       for (const ref of refs) {
         const evidence = evidenceById.get(ref.id);
         if (!evidence) continue;
+        const href = safeHttpsUrl(evidence.url);
+        if (!href) continue;
         const link = document.createElement("a");
-        link.href = evidence.url;
+        link.href = href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.textContent = " " + ref.kind + ": " + evidence.sourceId;
@@ -751,49 +794,78 @@ async function loadAIFindings() {
     const evidenceList = document.createElement("p");
     evidenceList.className = "footnote";
     evidenceList.textContent = "Evidence manifest: " + evidenceById.size + " validated source record(s). Source links above are provenance references, not endorsements.";
-    const rationale = document.createElement("textarea");
-    rationale.rows = 2;
-    rationale.maxLength = 4000;
-    rationale.placeholder = "Analyst rationale (required)";
-    rationale.setAttribute("aria-label", "Analyst rationale for finding " + record.id);
-    const amendment = document.createElement("textarea");
-    amendment.rows = 2;
-    amendment.maxLength = 4000;
-    amendment.placeholder = "Amended summary (required only for Amend)";
-    amendment.setAttribute("aria-label", "Amended summary for finding " + record.id);
-    const actions = document.createElement("div");
-    actions.className = "ai-review-actions";
-    for (const action of ["accept", "amend", "dismiss"]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = action === "accept" ? "primary-button" : "secondary-button";
-      button.textContent = action[0].toUpperCase() + action.slice(1);
-      button.disabled = Boolean(record.review_decision);
-      button.addEventListener("click", async () => {
-        if (!rationale.value.trim()) { rationale.focus(); return; }
-        if (action === "amend" && !amendment.value.trim()) { amendment.focus(); return; }
-        const body = { decision: action, rationale: rationale.value.trim() };
-        if (action === "amend") body.amendedFindings = { ...record.findings, summary: amendment.value.trim() };
-        button.disabled = true;
-        try {
-          const saved = await fetch("/api/workspaces/" + encodeURIComponent(activeWorkspaceId)
-            + "/investigations/" + encodeURIComponent(activeAIInvestigationId)
-            + "/ai-findings/" + encodeURIComponent(record.id) + "/review", {
-            method: "POST", credentials: "same-origin", cache: "no-store",
-            headers: { accept: "application/json", "content-type": "application/json" },
-            body: JSON.stringify(body),
-          });
-          if (saved.status === 401) { window.location.replace("/account?mode=login&returnTo=%2F"); return; }
-          if (!saved.ok) throw new Error("Review was not saved");
-          await loadAIFindings();
-        } catch {
-          button.disabled = false;
-          if (status) status.textContent = "Review was not saved. Retry; no local decision was recorded.";
-        }
-      });
-      actions.append(button);
+    card.append(heading, summary, claims, evidenceList);
+
+    if (record.review_decision) {
+      const reviewRecord = document.createElement("div");
+      reviewRecord.className = "ai-review-record";
+      const reviewLabel = document.createElement("strong");
+      const reviewedDate = record.reviewed_at ? " · " + formatUpdatedDate(record.reviewed_at) : "";
+      reviewLabel.textContent = "RECORDED DECISION: " + record.review_decision.toUpperCase() + reviewedDate;
+      const reviewRationale = document.createElement("p");
+      reviewRationale.textContent = record.review_rationale || "No rationale recorded.";
+      reviewRecord.append(reviewLabel, reviewRationale);
+      if (record.review_decision === "amend" && record.findings?.summary) {
+        const originalNote = document.createElement("p");
+        originalNote.className = "footnote";
+        originalNote.textContent = "Original AI summary (preserved immutably): " + record.findings.summary;
+        reviewRecord.append(originalNote);
+      }
+      card.append(reviewRecord);
+    } else if (activeWorkspaceRole !== "reviewer") {
+      const notice = document.createElement("p");
+      notice.className = "footnote";
+      notice.textContent = "Read-only view. An active reviewer membership is required to record an analyst decision.";
+      card.append(notice);
+    } else {
+      const rationale = document.createElement("textarea");
+      rationale.rows = 2;
+      rationale.maxLength = 4000;
+      rationale.placeholder = "Analyst rationale (required)";
+      rationale.setAttribute("aria-label", "Analyst rationale for finding " + record.id);
+      const amendment = document.createElement("textarea");
+      amendment.rows = 2;
+      amendment.maxLength = 4000;
+      amendment.placeholder = "Amended summary (required only for Amend)";
+      amendment.setAttribute("aria-label", "Amended summary for finding " + record.id);
+      const actions = document.createElement("div");
+      actions.className = "ai-review-actions";
+      for (const action of ["accept", "amend", "dismiss"]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = action === "accept" ? "primary-button" : "secondary-button";
+        button.textContent = action[0].toUpperCase() + action.slice(1);
+        button.addEventListener("click", async () => {
+          if (!rationale.value.trim()) { rationale.focus(); return; }
+          if (action === "amend" && !amendment.value.trim()) { amendment.focus(); return; }
+          const body = { decision: action, rationale: rationale.value.trim() };
+          if (action === "amend") body.amendedFindings = { ...record.findings, summary: amendment.value.trim() };
+          button.disabled = true;
+          try {
+            const saved = await fetch("/api/workspaces/" + encodeURIComponent(activeWorkspaceId)
+              + "/investigations/" + encodeURIComponent(activeAIInvestigationId)
+              + "/ai-findings/" + encodeURIComponent(record.id) + "/review", {
+              method: "POST", credentials: "same-origin", cache: "no-store",
+              headers: { accept: "application/json", "content-type": "application/json" },
+              body: JSON.stringify(body),
+            });
+            if (saved.status === 401) { window.location.replace("/account?mode=login&returnTo=%2F"); return; }
+            if (!saved.ok) {
+              const errorPayload = await saved.json().catch(() => null);
+              throw new Error(errorPayload?.error || "review_save_failed");
+            }
+            await loadAIFindings();
+          } catch (error) {
+            button.disabled = false;
+            if (status) {
+              status.textContent = describeAIError(error?.message, "Review was not saved. Retry; no local decision was recorded.");
+            }
+          }
+        });
+        actions.append(button);
+      }
+      card.append(rationale, amendment, actions);
     }
-    card.append(heading, summary, claims, evidenceList, rationale, amendment, actions);
     list.append(card);
   }
 }
@@ -801,6 +873,10 @@ document.querySelector("#run-ai-investigation")?.addEventListener("click", async
   const button = event.currentTarget;
   const status = document.querySelector("#ai-review-status");
   if (!activeWorkspaceId || !activeAIInvestigationId) return;
+  if (!["owner", "administrator", "investigator", "editor"].includes(activeWorkspaceRole)) {
+    if (status) status.textContent = "Your current workspace role cannot run AI analysis.";
+    return;
+  }
   button.disabled = true;
   if (status) status.textContent = "Running evidence-grounded analysis through the configured safety gateway…";
   try {
@@ -810,10 +886,15 @@ document.querySelector("#run-ai-investigation")?.addEventListener("click", async
       headers: { accept: "application/json", "content-type": "application/json" }, body: "{}",
     });
     if (response.status === 401) { window.location.replace("/account?mode=login&returnTo=%2F"); return; }
-    if (!response.ok) throw new Error("AI investigation is unavailable");
+    if (!response.ok) {
+      const errorPayload = await response.json().catch(() => null);
+      throw new Error(errorPayload?.error || "ai_investigation_unavailable");
+    }
     await loadAIFindings();
-  } catch {
-    if (status) status.textContent = "Analysis unavailable. Confirm runtime and trusted evaluator configuration; no finding was created.";
+  } catch (error) {
+    if (status) {
+      status.textContent = describeAIError(error?.message, "Analysis unavailable. Confirm runtime and trusted evaluator configuration; no finding was created.");
+    }
   } finally { button.disabled = false; }
 });
 

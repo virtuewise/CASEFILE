@@ -330,9 +330,35 @@ CREATE TRIGGER casefile_editorial_review_audit AFTER INSERT ON casefile_editoria
 CREATE TRIGGER casefile_editorial_correction_audit AFTER INSERT ON casefile_editorial_corrections
   FOR EACH ROW EXECUTE FUNCTION casefile_audit_editorial_record();
 
+CREATE FUNCTION casefile_audit_editorial_outbox()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $editorial_outbox_audit$
+DECLARE
+  actor uuid;
+BEGIN
+  actor := NULLIF(current_setting('casefile.actor_id', true), '')::uuid;
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    INSERT INTO public.casefile_audit_events (
+      id, workspace_id, actor_id, action, resource_type, resource_id,
+      occurred_at, request_id, summary, metadata
+    ) VALUES (
+      gen_random_uuid(), NEW.workspace_id, actor,
+      'editorial.publication.delivery.' || NEW.status,
+      'editorial_story', NEW.story_id::text, now(),
+      coalesce(nullif(current_setting('casefile.request_id', true), ''), txid_current()::text),
+      'Editorial publication delivery state changed',
+      jsonb_build_object('outboxId', NEW.id, 'attempts', NEW.attempts, 'status', NEW.status)
+    );
+  END IF;
+  RETURN NEW;
+END;
+$editorial_outbox_audit$;
+CREATE TRIGGER casefile_editorial_outbox_audit AFTER UPDATE ON casefile_editorial_publication_outbox
+  FOR EACH ROW EXECUTE FUNCTION casefile_audit_editorial_outbox();
+
 REVOKE ALL ON FUNCTION casefile_reject_editorial_history_mutation() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_guard_editorial_approval() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_enqueue_editorial_publication() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_audit_editorial_transition() FROM PUBLIC;
 REVOKE ALL ON FUNCTION casefile_audit_editorial_record() FROM PUBLIC;
+REVOKE ALL ON FUNCTION casefile_audit_editorial_outbox() FROM PUBLIC;
 COMMIT;

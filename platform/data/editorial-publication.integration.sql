@@ -167,4 +167,3 @@ $cross_tenant$;
 COMMIT;
 
 RESET ROLE;
-ROLLBACK;

@@ -224,7 +224,7 @@ BEGIN
      AND (NEW.body IS DISTINCT FROM OLD.body OR NEW.private_notes IS DISTINCT FROM OLD.private_notes
        OR NEW.title IS DISTINCT FROM OLD.title OR NEW.dek IS DISTINCT FROM OLD.dek
        OR NEW.slug IS DISTINCT FROM OLD.slug OR NEW.section IS DISTINCT FROM OLD.section
-       OR NEW.format IS DISTINCT FROM OLD.format) THEN
+       OR NEW.format IS DISTINCT FROM OLD.format OR NEW.publication_payload IS DISTINCT FROM OLD.publication_payload) THEN
     RAISE EXCEPTION 'CASEFILE published story content is immutable; use a correction or revision workflow' USING ERRCODE = '55000';
   END IF;
 

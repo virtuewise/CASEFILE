@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const REVIEW_KINDS = new Set(["verification", "legal", "editorial"]);
 const REVIEW_DECISIONS = new Set(["approved", "changes_requested", "rejected"]);
-const STORY_SECTIONS = new Set(["breaking-news", "crime-watch", "politics-power", "world", "business-economy", "culture-celebrities", "technology", "investigations", "opinion-analysis"]);
-const STORY_FORMATS = new Set(["news", "breaking", "explainer", "analysis", "investigation", "interview", "profile", "fact-check", "visual", "live"]);
-const PUBLIC_KEYS = new Set(["slug", "title", "dek", "section", "format", "author", "publishedAt", "updatedAt", "body", "corrections", "topics", "region", "hero"]);
+const STORY_SECTIONS = new Set(["breaking", "crime-watch", "politics", "world", "business", "culture", "technology", "investigations", "opinion"]);
+const STORY_FORMATS = new Set(["news", "analysis", "investigation", "opinion", "interview", "explainer", "live"]);
+const PUBLIC_KEYS = new Set(["id", "slug", "headline", "dek", "section", "format", "authors", "body", "topics", "location", "heroImage", "publishedAt", "scheduledAt", "createdAt", "updatedAt", "relatedStoryIds", "liveUpdates", "corrections"]);
 
 function fail(code) { const error = new Error(code); error.code = code; throw error; }
 function assertUuid(value, code) { if (typeof value !== "string" || !UUID.test(value)) fail(code); }
@@ -16,10 +16,14 @@ function assertContext(context) {
 function assertPlainObject(value) { return value !== null && typeof value === "object" && !Array.isArray(value); }
 function validatePublicPayload(payload) {
   if (!assertPlainObject(payload) || Object.keys(payload).some((key) => !PUBLIC_KEYS.has(key))) fail("INVALID_PUBLIC_PAYLOAD");
-  for (const key of ["slug", "title", "section", "body"]) if (!Object.hasOwn(payload, key)) fail("INVALID_PUBLIC_PAYLOAD");
-  if (typeof payload.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(payload.slug)
-    || typeof payload.title !== "string" || !payload.title.trim()
-    || !STORY_SECTIONS.has(payload.section) || !Array.isArray(payload.body)) fail("INVALID_PUBLIC_PAYLOAD");
+  for (const key of ["id", "slug", "headline", "dek", "section", "format", "authors", "body", "createdAt", "updatedAt"]) if (!Object.hasOwn(payload, key)) fail("INVALID_PUBLIC_PAYLOAD");
+  if (typeof payload.id !== "string" || !/^STORY-[0-9]{4,}$/.test(payload.id)
+    || typeof payload.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(payload.slug)
+    || typeof payload.headline !== "string" || payload.headline.trim().length < 12 || payload.headline.length > 180
+    || typeof payload.dek !== "string" || payload.dek.trim().length < 20 || payload.dek.length > 320
+    || !STORY_SECTIONS.has(payload.section) || !STORY_FORMATS.has(payload.format)
+    || !Array.isArray(payload.authors) || payload.authors.length < 1 || payload.authors.some((author) => typeof author !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(author))
+    || !Array.isArray(payload.body) || typeof payload.createdAt !== "string" || typeof payload.updatedAt !== "string") fail("INVALID_PUBLIC_PAYLOAD");
   return payload;
 }
 

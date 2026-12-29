@@ -146,6 +146,15 @@ test("public publication outbox accepts only allowlisted projection fields and e
   assert.doesNotMatch(editorialMigration, /INSERT INTO public\.casefile_editorial_publication_outbox[\s\S]*?NEW\.body/);
 });
 
+test("AI finding and review reads are bound to the active actor membership in the row workspace", () => {
+  for (const [sql, table] of [[aiReviewMigration, "casefile_ai_investigation_reviews"], [aiReviewMigration, "casefile_ai_investigation_reviews"]]) {
+    assert.match(sql, new RegExp("membership\\\\.workspace_id = " + table + "\\\\.workspace_id"));
+    assert.match(sql, /membership\\.user_id = NULLIF\\(current_setting\\('casefile\\.actor_id', true\\), ''\\)::uuid/);
+    assert.match(sql, /membership\\.status = 'active'/);
+  }
+  assert.match(aiReviewMigration, /CREATE POLICY casefile_ai_reviews_select/);
+});
+
 test("editors can read editorial audit history without exposing unrelated workspace audit events", () => {
   assert.match(editorialMigration, /CREATE POLICY casefile_editorial_audit_read ON casefile_audit_events FOR SELECT/);
   assert.match(editorialMigration, /resource_type = 'editorial_story'[\s\S]*?casefile_has_workspace_access\(workspace_id, ARRAY\['owner','administrator','editor','reviewer'\]\)/);

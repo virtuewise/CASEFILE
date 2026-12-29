@@ -11,7 +11,7 @@ const latest = investigations.slice(0, 6);
 <BaseLayout title="The world. Under investigation." description="The world is the story. Evidence is the standard. Journalism is the mission.">
   <div class="newsroom-breaking"><i></i><strong>CASEFILE / GLOBAL NEWSROOM</strong><span>Evidence before spectacle</span></div>
   <nav class="newsroom-sections" aria-label="Editorial sections">
-    {newsroomSections.map((section) => <a href={base + (section.id === "crime-watch" ? "crime-watch/" : section.id === "investigations" ? "investigations/" : section.id === "opinion" ? "methodology/" : "intelligence/")}>{section.title}</a>)}
+    {newsroomSections.map((section) => <a href={base + ("sections/" + section.slug + "/")}>{section.title}</a>)}
   </nav>
   <section class="newsroom-masthead"><p>INDEPENDENT JOURNALISM · GLOBAL COVERAGE</p><h1>THE WORLD.<br/><em>UNDER INVESTIGATION.</em></h1><h2>The world is the story. Evidence is the standard. Journalism is the mission.</h2></section>
   {lead && <section class="newsroom-lead"><a class="newsroom-lead-art" href={base + "investigations/" + lead.slug + "/"}><span>THE LEAD / CASEFILE INVESTIGATION</span><b>CF</b><small>{lead.id} · DOCUMENTED / ATTRIBUTED / REVIEWED</small></a><div><p class="newsroom-kicker">{lead.topic} · LEAD REPORT</p><h2><a href={base + "investigations/" + lead.slug + "/"}>{lead.title}</a></h2>{lead.subtitle && <h3>{lead.subtitle}</h3>}<p>{lead.summary}</p><a class="newsroom-link" href={base + "investigations/" + lead.slug + "/"}>Read the investigation ↗</a></div></section>}

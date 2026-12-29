@@ -167,6 +167,14 @@ CREATE POLICY casefile_editorial_outbox_update ON casefile_editorial_publication
 
 CREATE POLICY casefile_editorial_correction_read ON casefile_editorial_corrections FOR SELECT
   USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer']));
+-- Editors need to inspect editorial audit history while the baseline audit policy
+-- intentionally withholds general workspace audit events from the editor role.
+CREATE POLICY casefile_editorial_audit_read ON casefile_audit_events FOR SELECT
+  USING (
+    resource_type = 'editorial_story'
+    AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer'])
+  );
+
 CREATE POLICY casefile_editorial_correction_create ON casefile_editorial_corrections FOR INSERT
   WITH CHECK (
     corrected_by = NULLIF(current_setting('casefile.actor_id', true), '')::uuid

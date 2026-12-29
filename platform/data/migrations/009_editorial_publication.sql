@@ -1,0 +1,173 @@
+-- CASEFILE editorial drafting, review, approval and public publication outbox.
+-- Private story bodies and source material never enter the public outbox.
+BEGIN;
+
+CREATE TABLE casefile_editorial_stories (
+  id uuid PRIMARY KEY,
+  workspace_id uuid NOT NULL REFERENCES casefile_workspaces(id),
+  investigation_id text,
+  slug text NOT NULL CHECK (slug ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$' AND length(slug) <= 160),
+  title text NOT NULL CHECK (length(btrim(title)) BETWEEN 1 AND 240),
+  dek text NOT NULL DEFAULT '' CHECK (length(dek) <= 1200),
+  section text NOT NULL CHECK (section IN ('breaking-news','crime-watch','politics-power','world','business-economy','culture-celebrities','technology','investigations','opinion-analysis')),
+  format text NOT NULL CHECK (format IN ('news','breaking','explainer','analysis','investigation','interview','profile','fact-check','visual','live')),
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','in_review','changes_requested','approved','scheduled','published','withdrawn')),
+  body jsonb NOT NULL DEFAULT '[]'::jsonb CHECK (jsonb_typeof(body) = 'array'),
+  private_notes jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(private_notes) = 'object'),
+  author_id uuid NOT NULL REFERENCES casefile_users(id),
+  assigned_editor_id uuid REFERENCES casefile_users(id),
+  revision integer NOT NULL DEFAULT 1 CHECK (revision > 0),
+  approved_by uuid REFERENCES casefile_users(id),
+  approved_at timestamptz,
+  scheduled_for timestamptz,
+  published_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (workspace_id, slug),
+  UNIQUE (workspace_id, id),
+  CHECK ((status IN ('approved','scheduled','published')) = (approved_by IS NOT NULL AND approved_at IS NOT NULL)),
+  CHECK ((status = 'published') = (published_at IS NOT NULL)),
+  CHECK (status <> 'scheduled' OR scheduled_for IS NOT NULL),
+  CHECK (approved_by IS NULL OR approved_by <> author_id)
+);
+
+CREATE INDEX casefile_editorial_story_queue
+  ON casefile_editorial_stories (workspace_id, status, updated_at DESC);
+CREATE INDEX casefile_editorial_story_assignee
+  ON casefile_editorial_stories (workspace_id, assigned_editor_id, status, updated_at DESC);
+
+CREATE TABLE casefile_editorial_reviews (
+  id uuid PRIMARY KEY,
+  workspace_id uuid NOT NULL,
+  story_id uuid NOT NULL,
+  reviewer_id uuid NOT NULL REFERENCES casefile_users(id),
+  review_kind text NOT NULL CHECK (review_kind IN ('verification','legal','editorial')),
+  decision text NOT NULL CHECK (decision IN ('approved','changes_requested','rejected')),
+  rationale text NOT NULL CHECK (length(btrim(rationale)) BETWEEN 1 AND 4000),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  FOREIGN KEY (workspace_id, story_id)
+    REFERENCES casefile_editorial_stories(workspace_id, id)
+);
+CREATE INDEX casefile_editorial_reviews_story
+  ON casefile_editorial_reviews (workspace_id, story_id, review_kind, created_at DESC);
+
+CREATE TABLE casefile_editorial_publication_outbox (
+  id uuid PRIMARY KEY,
+  workspace_id uuid NOT NULL,
+  story_id uuid NOT NULL,
+  story_revision integer NOT NULL CHECK (story_revision > 0),
+  event_type text NOT NULL CHECK (event_type IN ('publish','update','correction','withdraw')),
+  public_payload jsonb NOT NULL CHECK (jsonb_typeof(public_payload) = 'object'),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','processing','published','failed')),
+  attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  processed_at timestamptz,
+  UNIQUE (story_id, story_revision, event_type),
+  FOREIGN KEY (workspace_id, story_id)
+    REFERENCES casefile_editorial_stories(workspace_id, id),
+  CHECK (public_payload ? 'slug' AND public_payload ? 'title' AND public_payload ? 'section'),
+  CHECK (public_payload - ARRAY['slug','title','dek','section','format','author','publishedAt','updatedAt','body','corrections','topics','region','hero']::text[] = '{}'::jsonb)
+);
+CREATE INDEX casefile_editorial_outbox_pending
+  ON casefile_editorial_publication_outbox (created_at, id) WHERE status IN ('pending','failed');
+
+CREATE TABLE casefile_editorial_corrections (
+  id uuid PRIMARY KEY,
+  workspace_id uuid NOT NULL,
+  story_id uuid NOT NULL,
+  correction text NOT NULL CHECK (length(btrim(correction)) BETWEEN 1 AND 4000),
+  corrected_at timestamptz NOT NULL DEFAULT now(),
+  corrected_by uuid NOT NULL REFERENCES casefile_users(id),
+  FOREIGN KEY (workspace_id, story_id)
+    REFERENCES casefile_editorial_stories(workspace_id, id)
+);
+CREATE INDEX casefile_editorial_corrections_story
+  ON casefile_editorial_corrections (workspace_id, story_id, corrected_at DESC);
+
+ALTER TABLE casefile_editorial_stories ENABLE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_stories FORCE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_reviews ENABLE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_reviews FORCE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_publication_outbox ENABLE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_publication_outbox FORCE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_corrections ENABLE ROW LEVEL SECURITY;
+ALTER TABLE casefile_editorial_corrections FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY casefile_editorial_story_read ON casefile_editorial_stories FOR SELECT
+  USING (casefile_has_workspace_access(workspace_id, NULL));
+CREATE POLICY casefile_editorial_story_create ON casefile_editorial_stories FOR INSERT
+  WITH CHECK (author_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+    AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','investigator','editor']));
+CREATE POLICY casefile_editorial_story_update ON casefile_editorial_stories FOR UPDATE
+  USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','investigator','editor']))
+  WITH CHECK (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','investigator','editor']));
+
+CREATE POLICY casefile_editorial_review_read ON casefile_editorial_reviews FOR SELECT
+  USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer']));
+CREATE POLICY casefile_editorial_review_create ON casefile_editorial_reviews FOR INSERT
+  WITH CHECK (
+    reviewer_id = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+    AND casefile_has_workspace_access(workspace_id,
+      CASE WHEN review_kind = 'editorial' THEN ARRAY['owner','administrator','editor'] ELSE ARRAY['owner','administrator','editor','reviewer'] END)
+  );
+
+CREATE POLICY casefile_editorial_outbox_read ON casefile_editorial_publication_outbox FOR SELECT
+  USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor']));
+CREATE POLICY casefile_editorial_outbox_update ON casefile_editorial_publication_outbox FOR UPDATE
+  USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor']))
+  WITH CHECK (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor']));
+
+CREATE POLICY casefile_editorial_correction_read ON casefile_editorial_corrections FOR SELECT
+  USING (casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor','reviewer']));
+CREATE POLICY casefile_editorial_correction_create ON casefile_editorial_corrections FOR INSERT
+  WITH CHECK (
+    corrected_by = NULLIF(current_setting('casefile.actor_id', true), '')::uuid
+    AND casefile_has_workspace_access(workspace_id, ARRAY['owner','administrator','editor'])
+  );
+
+-- Review decisions and corrections are append-only evidence of editorial actions.
+CREATE FUNCTION casefile_reject_editorial_history_mutation()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $editorial_history$
+BEGIN
+  RAISE EXCEPTION 'CASEFILE editorial review and correction history is append-only' USING ERRCODE = '55000';
+END;
+$editorial_history$;
+CREATE TRIGGER casefile_editorial_reviews_immutable BEFORE UPDATE OR DELETE ON casefile_editorial_reviews
+  FOR EACH ROW EXECUTE FUNCTION casefile_reject_editorial_history_mutation();
+CREATE TRIGGER casefile_editorial_reviews_no_truncate BEFORE TRUNCATE ON casefile_editorial_reviews
+  FOR EACH STATEMENT EXECUTE FUNCTION casefile_reject_editorial_history_mutation();
+CREATE TRIGGER casefile_editorial_corrections_immutable BEFORE UPDATE OR DELETE ON casefile_editorial_corrections
+  FOR EACH ROW EXECUTE FUNCTION casefile_reject_editorial_history_mutation();
+CREATE TRIGGER casefile_editorial_corrections_no_truncate BEFORE TRUNCATE ON casefile_editorial_corrections
+  FOR EACH STATEMENT EXECUTE FUNCTION casefile_reject_editorial_history_mutation();
+
+-- Approval is a separate human decision, by someone other than the author,
+-- and requires successful verification, legal and editorial review records.
+CREATE FUNCTION casefile_guard_editorial_approval()
+RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $editorial_approval$
+DECLARE
+  review_count integer;
+BEGIN
+  IF NEW.status IN ('approved','scheduled','published') AND
+     (TG_OP = 'INSERT' OR OLD.status NOT IN ('approved','scheduled','published')) THEN
+    IF NEW.approved_by IS NULL OR NEW.approved_by = NEW.author_id THEN
+      RAISE EXCEPTION 'CASEFILE authors cannot approve their own stories' USING ERRCODE = '42501';
+    END IF;
+    SELECT count(DISTINCT review_kind) INTO review_count
+      FROM public.casefile_editorial_reviews
+      WHERE workspace_id = NEW.workspace_id AND story_id = NEW.id
+        AND decision = 'approved';
+    IF review_count <> 3 THEN
+      RAISE EXCEPTION 'CASEFILE requires approved verification, legal and editorial reviews' USING ERRCODE = '23514';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$editorial_approval$;
+CREATE TRIGGER casefile_editorial_approval_guard BEFORE INSERT OR UPDATE ON casefile_editorial_stories
+  FOR EACH ROW EXECUTE FUNCTION casefile_guard_editorial_approval();
+
+REVOKE ALL ON casefile_editorial_stories, casefile_editorial_reviews,
+  casefile_editorial_publication_outbox, casefile_editorial_corrections FROM PUBLIC;
+REVOKE ALL ON FUNCTION casefile_reject_editorial_history_mutation() FROM PUBLIC;
+COMMIT;

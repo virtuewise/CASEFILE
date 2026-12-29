@@ -1,50 +1,10 @@
 ---
-interface Props {
-  title: string;
-  description?: string;
-  indexable?: boolean;
-}
-const { title, description = "Independent open-source investigations. Evidence first. Conclusions second.", indexable: indexableProp } = Astro.props;
+interface Props { title: string; description?: string; indexable?: boolean; }
+const { title, description = "The world. Under investigation. Independent journalism grounded in evidence.", indexable: indexableProp } = Astro.props;
 const currentPath = Astro.url.pathname;
 const baseUrl = import.meta.env.BASE_URL;
 const indexablePage = indexableProp ?? true;
+const nav = [{label:"Home",href:baseUrl},{label:"Breaking News",href:`${baseUrl}crime-watch/`},{label:"Crime Watch",href:`${baseUrl}crime-watch/`},{label:"World",href:`${baseUrl}intelligence/`},{label:"Investigations",href:`${baseUrl}investigations/`},{label:"Intelligence",href:`${baseUrl}intelligence/`},{label:"Methodology",href:`${baseUrl}methodology/`}];
 ---
-<!doctype html>
-<html lang="en" data-theme="matrix">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <meta name="theme-color" content="#040705" />
-    <meta name="cf-base-url" content={import.meta.env.BASE_URL} />
-    <title>{title} · CASEFILE</title>
-    <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
-  </head>
-  <body>
-    <canvas class="cf-matrix-rain" aria-hidden="true"></canvas>
-    <div class="cf-matrix-scanlines" aria-hidden="true"></div>
-    <div class="cf-scroll-progress" aria-hidden="true"><div class="cf-scroll-progress-bar"></div></div>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <a class="brand" href={baseUrl}>
-        <span class="brand-mark" aria-hidden="true">C</span>
-        <span><strong>CASEFILE</strong><small>INDEPENDENT OPEN-SOURCE INVESTIGATIONS</small></span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href={baseUrl} aria-current={currentPath === baseUrl || currentPath === "/" ? "page" : undefined}>Archive</a>
-        <a href={`${baseUrl}intelligence/`} aria-current={currentPath.startsWith(`${baseUrl}intelligence/`) ? "page" : undefined}>Intelligence</a>
-        <a href={`${baseUrl}methodology/`} aria-current={currentPath.startsWith(`${baseUrl}methodology/`) ? "page" : undefined}>Methodology</a>
-        <a href={`${baseUrl}breach-check/`} aria-current={currentPath.startsWith(`${baseUrl}breach-check/`) ? "page" : undefined}>Breach check</a>
-        <a href={`${baseUrl}crime-watch/`} aria-current={currentPath.startsWith(`${baseUrl}crime-watch/`) ? "page" : undefined}>Crime watch</a>
-        <a href={`${baseUrl}workspace/`} aria-current={currentPath.startsWith(`${baseUrl}workspace/`) ? "page" : undefined}>Sign in / Register</a>
-        <a href="https://github.com/virtuewise/CASEFILE" target="_blank" rel="noreferrer">Research repository ↗</a>
-      </nav>
-    </header>
-    <main id="main" tabindex="-1" data-pagefind-body={indexablePage ? true : undefined}><slot /></main>
-    <footer class="site-footer">
-      <div><strong>CASEFILE</strong><p>Investigate carefully. Verify transparently. Show the evidence.</p></div>
-      <p>Independent research archive · Evidence first. Conclusions second.</p>
-    </footer>
-    <script src="../scripts/casefile-motion.ts"></script>
-  </body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="description" content={description}/><meta name="theme-color" content="#a30d2d"/><meta name="cf-base-url" content={baseUrl}/><title>{title} · CASEFILE</title><link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`}/></head>
+<body class="casefile-newsroom"><a class="skip-link" href="#main">Skip to content</a><header class="site-header newsroom-header"><a class="brand newsroom-brand" href={baseUrl}><span class="brand-mark" aria-hidden="true">C</span><span><strong>CASEFILE</strong><small>THE WORLD. UNDER INVESTIGATION.</small></span></a><nav aria-label="Main navigation">{nav.map((item)=><a href={item.href} aria-current={currentPath===item.href||(item.href!==baseUrl&&currentPath.startsWith(item.href))?"page":undefined}>{item.label}</a>)}<a href={`${baseUrl}breach-check/`}>Breach check</a><a class="newsroom-account" href={`${baseUrl}workspace/`}>Sign in / Register</a></nav></header><main id="main" tabindex="-1" data-pagefind-body={indexablePage?true:undefined}><slot/></main><footer class="site-footer newsroom-footer"><div><strong>CASEFILE</strong><p>The world is the story. Evidence is the standard. Journalism is the mission.</p></div><p>Independent journalism · Evidence before spectacle · Corrections remain visible</p></footer></body></html>

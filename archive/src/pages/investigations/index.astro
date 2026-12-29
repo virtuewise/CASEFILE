@@ -1,0 +1,18 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { investigations } from "../../data/investigations";
+import "../../styles/global.css";
+import "../../styles/newsroom.css";
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout title="Investigations" description="Published CASEFILE investigations, grounded in evidence and editorial review.">
+  <section class="newsroom-masthead">
+    <p class="newsroom-date">CASEFILE / LONG-FORM REPORTING</p>
+    <h1>Investigations<span>.</span></h1>
+    <p class="newsroom-deck">Evidence-led dossiers, source registers and documented findings. Each public record remains subject to its stated limitations and review status.</p>
+  </section>
+  <section id="investigation-archive" class="newsroom-latest" aria-labelledby="investigation-archive-title">
+    <div class="newsroom-section-heading"><div><p class="newsroom-section-tag">THE PUBLIC RECORD</p><h2 id="investigation-archive-title">Published investigations</h2></div><span>{investigations.length} published records</span></div>
+    {investigations.length ? <div class="newsroom-story-grid">{investigations.map((item) => <article class="newsroom-story-card"><div class="newsroom-story-copy"><p class="newsroom-section-tag">{item.topic} · {item.published ?? "Publication date not supplied"}</p><h3><a href={base + "investigations/" + item.slug + "/"}>{item.title}</a></h3><p>{item.summary}</p><a class="newsroom-read-link" href={base + "investigations/" + item.slug + "/"}>Read investigation ↗</a></div></article>)}</div> : <p class="newsroom-empty">No investigation dossiers have cleared publication review yet.</p>}
+  </section>
+</BaseLayout>

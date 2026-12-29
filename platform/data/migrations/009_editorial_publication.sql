@@ -188,10 +188,22 @@ CREATE FUNCTION casefile_guard_editorial_approval()
 RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog, public AS $editorial_approval$
 DECLARE
   review_count integer;
+  actor uuid;
+  actor_role text;
 BEGIN
+  actor := NULLIF(current_setting('casefile.actor_id', true), '')::uuid;
+  SELECT role INTO actor_role FROM public.casefile_workspace_memberships
+    WHERE workspace_id = NEW.workspace_id AND user_id = actor AND status = 'active';
+
+  IF NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('approved','scheduled','published','withdrawn') THEN
+    IF actor_role NOT IN ('owner','editor') THEN
+      RAISE EXCEPTION 'CASEFILE publication transitions require an authorised editor' USING ERRCODE = '42501';
+    END IF;
+  END IF;
+
   IF NEW.status IN ('approved','scheduled','published') AND
      (TG_OP = 'INSERT' OR OLD.status NOT IN ('approved','scheduled','published')) THEN
-    IF NEW.approved_by IS NULL OR NEW.approved_by = NEW.author_id THEN
+    IF NEW.approved_by IS NULL OR NEW.approved_by <> actor OR NEW.approved_by = NEW.author_id THEN
       RAISE EXCEPTION 'CASEFILE authors cannot approve their own stories' USING ERRCODE = '42501';
     END IF;
     SELECT count(*) INTO review_count FROM (
@@ -203,6 +215,11 @@ BEGIN
     IF review_count <> 3 THEN
       RAISE EXCEPTION 'CASEFILE requires approved verification, legal and editorial reviews' USING ERRCODE = '23514';
     END IF;
+  END IF;
+
+  IF NEW.publication_payload IS DISTINCT FROM OLD.publication_payload
+     AND (NEW.status <> 'published' OR actor_role NOT IN ('owner','editor')) THEN
+    RAISE EXCEPTION 'CASEFILE public projection can only be set by an authorised publisher' USING ERRCODE = '42501';
   END IF;
   RETURN NEW;
 END;

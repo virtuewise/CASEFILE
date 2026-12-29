@@ -3,7 +3,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { investigations } from "../../data/investigations";
 import "../../styles/global.css";
 
-const categories = [
+export function getStaticPaths() {
+  const categories = [
   { id: "piracy", title: "Digital piracy ecosystems", eyebrow: "COPYRIGHT & DISTRIBUTION", intro: "Research into unauthorised distribution of films, television, music, games and other protected works. CASEFILE documents public evidence and impact without linking to infringing services.", questions: ["What public reporting establishes the distribution model?", "Which claims are corroborated by independent sources?", "What is known about monetisation and rights-holder impact?", "Which jurisdictional or attribution questions remain unresolved?"], terms: ["piracy", "copyright", "streaming", "distribution"] },
   { id: "music", title: "Music and media exploitation", eyebrow: "MUSIC & CREATOR ABUSE", intro: "Investigations into artist impersonation, fraudulent streaming activity, counterfeit releases, unauthorised uploads and deceptive monetisation.", questions: ["Is the artist, label or distributor identity independently verified?", "Are streaming or sales anomalies supported by reliable data?", "Have rights holders or platforms issued attributable statements?", "What is allegation versus confirmed platform action?"], terms: ["music", "artist", "streaming", "media"] },
   { id: "film", title: "Film and audiovisual abuse", eyebrow: "FILM, TV & STREAMING", intro: "Public-interest research into illicit streaming claims, deceptive subscription funnels, fake download portals and consumer harm.", questions: ["Are the service and its operators reliably identified?", "What consumer terms, billing practices or complaints are documented?", "Are technical claims independently corroborated?", "What legal or jurisdictional context applies?"], terms: ["film", "movie", "television", "streaming"] },
@@ -14,7 +15,6 @@ const categories = [
   { id: "malware", title: "Malware and cyber extortion", eyebrow: "MALICIOUS CAMPAIGNS", intro: "Documentary coverage of ransomware, malicious campaigns, botnet reporting and extortion incidents without publishing instructions or enabling material.", questions: ["What indicators have reputable responders published?", "What is known about victim impact and recovery?", "Are attribution claims supported or explicitly provisional?", "Which technical details should be withheld to avoid enabling harm?"], terms: ["malware", "ransomware", "botnet", "extortion"] },
   { id: "marketplaces", title: "Illicit online marketplaces", eyebrow: "MARKETPLACE ABUSE", intro: "Research into public evidence of marketplaces dealing in stolen, counterfeit or otherwise illegal goods and services, with jurisdiction and victim-impact context.", questions: ["What evidence establishes the alleged goods or services?", "Are listings, operators and transactions independently verified?", "What enforcement or court records are available?", "How can reporting avoid amplifying the marketplace?"], terms: ["marketplace", "counterfeit", "stolen", "illicit"] },
 ];
-export function getStaticPaths() {
   return categories.map((category) => ({ params: { category: category.id }, props: { category } }));
 }
 const { category } = Astro.props;
